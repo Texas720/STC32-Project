@@ -57,19 +57,19 @@
  ******************************************************************************/
 
 /*====================== 1. 相机参数（必须按实车标定！）======================*/
-#define Camera_TiltAngle    20.0f   /* 俯角：光轴与水平面的夹角，单位：度       */
-#define Camera_Height       200.0f  /* 镜头光心离地高度，单位：mm（卷尺量）     */
+#define Camera_TiltAngle    20.0f   // 俯角：光轴与水平面的夹角，单位：度       
+#define Camera_Height       200.0f  // 镜头光心离地高度，单位：mm（卷尺量）     
 
-#define CAM_FX              150.0f  /* 横向像素焦距 F_x = α·f                    */
-#define CAM_FY              150.0f  /* 纵向像素焦距 F_y = β·f（方形像元时相等） */
-#define CAM_CX              94.0f   /* 主点列坐标 c_x（先用图宽的一半）          */
-#define CAM_CY              60.0f   /* 主点行坐标 c_y（先用图高的一半）          */
+#define CAM_FX              150.0f  // 横向像素焦距 F_x = α·f                    
+#define CAM_FY              150.0f  // 纵向像素焦距 F_y = β·f（方形像元时相等） 
+#define CAM_CX              94.0f   // 主点列坐标 c_x（先用图宽的一半）          
+#define CAM_CY              60.0f   // 主点行坐标 c_y（先用图高的一半）          
 
 /*====================== 2. 俯视图参数（这是设计值，不是标定值）======================*/
-#define IPM_W               90      /* 宽：多少列                                 */
-#define IPM_H               60      /* 高：多少行                                 */
-#define IPM_REAL_MM         10      /* 1 格 = 地面上的多少 mm                     */
-#define IPM_NEAR_MM         250     /* 最下面一行（i = IPM_H-1）离车多远，单位 mm */
+#define IPM_W               90      // 宽：多少列                                 
+#define IPM_H               60      // 高：多少行                                 
+#define IPM_REAL_MM         10      // 1 格 = 地面上的多少 mm                     
+#define IPM_NEAR_MM         250     // 最下面一行（i = IPM_H-1）离车多远，单位 mm 
 
 /* 最远一行离车多远（算出来给注释看，不参与运算）：250 + 59×10 = 840mm */
 #define IPM_FAR_MM          ( IPM_NEAR_MM + ( IPM_H - 1 ) * IPM_REAL_MM )
@@ -77,11 +77,16 @@
 /*====================== 3. 对外接口 ======================*/
 extern uint8 IPM_Image[IPM_H][IPM_W];
 
-/* 建表。开机调一次；改了上面任何一个参数都要重新调。 */
+
+/*
+说明：作用是建立俯视图与斜视图的映射表
+*/
 void IPM_Init(void);
 
-/* 每帧调用。threshold 直接传 Otsu 算出来的 Final_Gray。
- * 不要把俯视图拿去重做一次 Otsu——两侧的黑角会把阈值拉偏。 */
+/*
+说明：作用是对逆透视的画面进行二值化
+输入：大津法算出的阈值
+*/
 void IPM_Run(uint8 threshold);
 
 /* 自检 1：有多少行的 v 落在源图 [0,120) 里，正常应该是 IPM_H（60）。
