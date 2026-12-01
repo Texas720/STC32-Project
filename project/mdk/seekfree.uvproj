@@ -919,6 +919,16 @@
               <FileType>5</FileType>
               <FilePath>..\..\Harderware\RingElement.h</FilePath>
             </File>
+            <File>
+              <FileName>IPM.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Harderware\IPM.c</FilePath>
+            </File>
+            <File>
+              <FileName>IPM.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\Harderware\IPM.h</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

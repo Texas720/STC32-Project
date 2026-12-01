@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  pit                                                                21/11/26  17:07:47  PAGE 1   
+C251 COMPILER V5.60.0,  pit                                                                01/12/26  17:36:57  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE pit
@@ -66,7 +66,7 @@ stmt  level    source
    54   1      
    55   1          //计算帧数
    56   1          if (++TIM0_Count >= 1000)
-C251 COMPILER V5.60.0,  pit                                                                21/11/26  17:07:47  PAGE 2   
+C251 COMPILER V5.60.0,  pit                                                                01/12/26  17:36:57  PAGE 2   
 
    57   1          {
    58   2              tft180_show_uint16(0,80,Angle_Set);

@@ -68,6 +68,7 @@
 #include "Motor.h"
 #include "Encoder.h"
 #include "Element.h"
+#include "IPM.h"
 
 #define LED1                    (IO_P52 )
 
@@ -92,6 +93,7 @@ extern int16 Temp_Error;
 
 
 extern uint16 Angle_Set;
+
 //找到的最佳阈值
 uint8 Final_Gray;
 int16 Out = 0;
@@ -114,8 +116,8 @@ void tft180_showcolorTest(void)
 
 void main(void)
 {
-		uint8 i;                        
-		uint8 j;
+		// uint8 i;                        
+		// uint8 j;
 		uint8 K = 0;
 		uint8 FPS = 0; 
 		uint8 Flag1 ;
@@ -131,6 +133,7 @@ void main(void)
 		pit_ms_init(TIM3_PIT, 1000, pit_tim2);
 		Motor_Init();
 		Encoder_Init();
+		IPM_Init();
 		
 
 	while (1)
@@ -159,32 +162,35 @@ void main(void)
 				Final_Gray = Normal_Gray(mt9v03x_image);
 			}
 			
-			//灰度图二值化
-			for(i = 0 ; i < GRAY_H; i ++)				//行数（下采样后）
-			{
-				for(j = 0; j < GRAY_W; j ++)			//列数（下采样后）
-				{
-					if(mt9v03x_image[i * 2][j * 2] > Final_Gray)
-					{
-						Image1[j][i] = WHITE;			// Image1 是 [列][行]，与 Find_Edge 的用法保持一致
-					}
-					else
-					{
-						Image1[j][i] = BLACK;
-					}
-				}
+			IPM_Run(Final_Gray);
+			tft180_show_gray_image(0,0,IPM_Image[0],IPM_W,IPM_H,IPM_W,IPM_H,0);
+			// //灰度图二值化
+			// for(i = 0 ; i < GRAY_H; i ++)				//行数（下采样后）
+			// {
+			// 	for(j = 0; j < GRAY_W; j ++)			//列数（下采样后）
+			// 	{
+			// 		if(mt9v03x_image[i * 2][j * 2] > Final_Gray)
+			// 		{
+			// 			Image1[j][i] = WHITE;			// Image1 是 [列][行]，与 Find_Edge 的用法保持一致
+			// 		}
+			// 		else
+			// 		{
+			// 			Image1[j][i] = BLACK;
+			// 		}
+			// 	}
 
-			}
+			// }
 			// 直接显示原灰度图并按阈值二值，避免把列优先的 Image1 当行优先数组读取
-			tft180_show_gray_image(0, 0, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W / 2, MT9V03X_H / 2, Final_Gray);
-			Find_Edge();
-			Find_KeyPoint(L_Edge, R_Edge);
-			Find_MidLine();
-			//紫色前瞻线在主循环画（Find_Error 在 3ms 中断里，画屏会和这里的灰度图传输冲突）
-			for(j = 0; j < GRAY_W; j ++)
-			{
-				tft180_draw_point(j, Forward_LookingLine_Out, RGB565_PURPLE);
-			}
+			// tft180_show_gray_image(0, 0, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W / 2, MT9V03X_H / 2, Final_Gray);
+			// tft180_show_gray_image(0, 0, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W / 2, MT9V03X_H / 2, 0);
+			// Find_Edge();
+			// Find_KeyPoint(L_Edge, R_Edge);
+			// Find_MidLine();
+			// //紫色前瞻线在主循环画（Find_Error 在 3ms 中断里，画屏会和这里的灰度图传输冲突）
+			// for(j = 0; j < GRAY_W; j ++)
+			// {
+			// 	tft180_draw_point(j, Forward_LookingLine_Out, RGB565_PURPLE);
+			// }
 			FPS ++ ;
 		}
 

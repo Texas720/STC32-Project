@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  main                                                               22/11/26  17:26:53  PAGE 1   
+C251 COMPILER V5.60.0,  main                                                               01/12/26  17:41:00  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE main
@@ -66,7 +66,7 @@ stmt  level    source
    50          * 欢迎各位使用并传播本程序 但修改内容时必须保留逐飞科技的版权声明（即本
              -声明）
    51          *
-C251 COMPILER V5.60.0,  main                                                               22/11/26  17:26:53  PAGE 2   
+C251 COMPILER V5.60.0,  main                                                               01/12/26  17:41:00  PAGE 2   
 
    52          * 文件名称          
    53          * 公司名称          成都逐飞科技有限公司
@@ -88,152 +88,159 @@ stmt  level    source
    68          #include "Motor.h"
    69          #include "Encoder.h"
    70          #include "Element.h"
-   71          
-   72          #define LED1                    (IO_P52 )
-   73          
-   74          #define WIFI_SSID_TEST          "TP-LINK_5FFF"
-   75          #define WIFI_PASSWORD_TEST      NULL
-   76          #define WHITE  0xFF
-   77          #define BLACK  0x00
-   78          #define interval_OTSU           4
-   79          int Output;
-   80          
-   81          int16 kp,kd;
-   82          
-   83          int16 yaw=0;
-   84          int16 acc_y=0;
-   85          int16 acc_y_filt;
-   86          
-   87          //找到的边界
-   88          extern int16 L_Edge[GRAY_H];
-   89          extern int16 R_Edge[GRAY_H];
-   90          // extern uint8 Servo_ReturnNormal;                   //[已注释] 舵机回正标志
-   91          extern int16 Temp_Error;
-   92          
+   71          #include "IPM.h"
+   72          
+   73          #define LED1                    (IO_P52 )
+   74          
+   75          #define WIFI_SSID_TEST          "TP-LINK_5FFF"
+   76          #define WIFI_PASSWORD_TEST      NULL
+   77          #define WHITE  0xFF
+   78          #define BLACK  0x00
+   79          #define interval_OTSU           4
+   80          int Output;
+   81          
+   82          int16 kp,kd;
+   83          
+   84          int16 yaw=0;
+   85          int16 acc_y=0;
+   86          int16 acc_y_filt;
+   87          
+   88          //找到的边界
+   89          extern int16 L_Edge[GRAY_H];
+   90          extern int16 R_Edge[GRAY_H];
+   91          // extern uint8 Servo_ReturnNormal;                   //[已注释] 舵机回正标志
+   92          extern int16 Temp_Error;
    93          
-   94          extern uint16 Angle_Set;
-   95          //找到的最佳阈值
-   96          uint8 Final_Gray;
-   97          int16 Out = 0;
-   98          
-   99          void tft180_showcolorTest(void)
-  100          {
-  101   1        uint8 i = 0;
-  102   1        uint16 color[3];
-  103   1        color[0] = RGB565_RED;
-  104   1        color[1] = RGB565_PINK;
-  105   1        color[2] = RGB565_BLUE;
-  106   1        for(i = 0; i < 3; i ++)
-  107   1        {
-  108   2          tft180_clear(color[i]);
-  109   2          tft180_show_string(60,60,"Texas720");
-  110   2          system_delay_ms(500);
-  111   2        } 
-  112   1      }
-  113          
-  114          
-  115          void main(void)
-  116          {
-C251 COMPILER V5.60.0,  main                                                               22/11/26  17:26:53  PAGE 3   
+   94          
+   95          extern uint16 Angle_Set;
+   96          
+   97          //找到的最佳阈值
+   98          uint8 Final_Gray;
+   99          int16 Out = 0;
+  100          
+  101          void tft180_showcolorTest(void)
+  102          {
+  103   1        uint8 i = 0;
+  104   1        uint16 color[3];
+  105   1        color[0] = RGB565_RED;
+  106   1        color[1] = RGB565_PINK;
+  107   1        color[2] = RGB565_BLUE;
+  108   1        for(i = 0; i < 3; i ++)
+  109   1        {
+  110   2          tft180_clear(color[i]);
+  111   2          tft180_show_string(60,60,"Texas720");
+  112   2          system_delay_ms(500);
+  113   2        } 
+  114   1      }
+  115          
+  116          
+C251 COMPILER V5.60.0,  main                                                               01/12/26  17:41:00  PAGE 3   
 
-  117   1          uint8 i;                        
-  118   1          uint8 j;
-  119   1          uint8 K = 0;
-  120   1          uint8 FPS = 0; 
-  121   1          uint8 Flag1 ;
-  122   1          clock_init(SYSTEM_CLOCK_96M);         // 时钟配置及系统初始化<务必保留>
-  123   1          debug_init();                           // 调试串口信息初始化
-  124   1          mt9v03x_init();
-  125   1          mt9v03x_set_exposure_time(100);
-  126   1          tft180_init();
-  127   1          Servo_Init();
-  128   1          Key_Init();
-  129   1          pit_ms_init(TIM1_PIT, 3, pit_tim0);
-  130   1          pit_ms_init(TIM2_PIT, 10, pit_tim1);
-  131   1          pit_ms_init(TIM3_PIT, 1000, pit_tim2);
-  132   1          Motor_Init();
-  133   1          Encoder_Init();
-  134   1          
-  135   1      
-  136   1        while (1)
-  137   1        {
-  138   2          Flag1 = Tick;                       // 读 1s 节拍标志
-  139   2          // tft180_show_string(20,62,"LS");
-  140   2          // tft180_show_string(20,92,"RS");
-  141   2          // tft180_show_int16(40, 62, L_Speed);
-  142   2          // tft180_show_int16(40, 92, R_Speed);
-  143   2          
-  144   2          if(Flag1 == 1)
-  145   2          {
-  146   3            Tick = 0;
-  147   3            tft180_show_uint8(60,130,FPS);    //1s 到，显示并清零帧计数
-  148   3            FPS = 0;
-  149   3      
-  150   3          }
-  151   2      
-  152   2          if(mt9v03x_finish_flag == 1)
-  153   2          {
-  154   3            K ++;
-  155   3            mt9v03x_finish_flag = 0;                 // 清除帧完成标志，等待下一帧
-  156   3            if(K == 2)
-  157   3            {
-  158   4              K = 0;
-  159   4              Final_Gray = Normal_Gray(mt9v03x_image);
-  160   4            }
-  161   3            
-  162   3            //灰度图二值化
-  163   3            for(i = 0 ; i < GRAY_H; i ++)       //行数（下采样后）
-  164   3            {
-  165   4              for(j = 0; j < GRAY_W; j ++)      //列数（下采样后）
-  166   4              {
-  167   5                if(mt9v03x_image[i * 2][j * 2] > Final_Gray)
-  168   5                {
-  169   6                  Image1[j][i] = WHITE;     // Image1 是 [列][行]，与 Find_Edge 的用法保持一致
-  170   6                }
-  171   5                else
-  172   5                {
-  173   6                  Image1[j][i] = BLACK;
-  174   6                }
-  175   5              }
-  176   4      
-  177   4            }
-  178   3            // 直接显示原灰度图并按阈值二值，避免把列优先的 Image1 当行优先数组读取
-  179   3            tft180_show_gray_image(0, 0, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W / 2, MT9V03X_H / 2, Fin
-             -al_Gray);
-  180   3            Find_Edge();
-  181   3            Find_KeyPoint(L_Edge, R_Edge);
-C251 COMPILER V5.60.0,  main                                                               22/11/26  17:26:53  PAGE 4   
+  117          void main(void)
+  118          {
+  119   1          // uint8 i;                        
+  120   1          // uint8 j;
+  121   1          uint8 K = 0;
+  122   1          uint8 FPS = 0; 
+  123   1          uint8 Flag1 ;
+  124   1          clock_init(SYSTEM_CLOCK_96M);         // 时钟配置及系统初始化<务必保留>
+  125   1          debug_init();                           // 调试串口信息初始化
+  126   1          mt9v03x_init();
+  127   1          mt9v03x_set_exposure_time(100);
+  128   1          tft180_init();
+  129   1          Servo_Init();
+  130   1          Key_Init();
+  131   1          pit_ms_init(TIM1_PIT, 3, pit_tim0);
+  132   1          pit_ms_init(TIM2_PIT, 10, pit_tim1);
+  133   1          pit_ms_init(TIM3_PIT, 1000, pit_tim2);
+  134   1          Motor_Init();
+  135   1          Encoder_Init();
+  136   1          IPM_Init();
+  137   1          
+  138   1      
+  139   1        while (1)
+  140   1        {
+  141   2          Flag1 = Tick;                       // 读 1s 节拍标志
+  142   2          // tft180_show_string(20,62,"LS");
+  143   2          // tft180_show_string(20,92,"RS");
+  144   2          // tft180_show_int16(40, 62, L_Speed);
+  145   2          // tft180_show_int16(40, 92, R_Speed);
+  146   2          
+  147   2          if(Flag1 == 1)
+  148   2          {
+  149   3            Tick = 0;
+  150   3            tft180_show_uint8(60,130,FPS);    //1s 到，显示并清零帧计数
+  151   3            FPS = 0;
+  152   3      
+  153   3          }
+  154   2      
+  155   2          if(mt9v03x_finish_flag == 1)
+  156   2          {
+  157   3            K ++;
+  158   3            mt9v03x_finish_flag = 0;                 // 清除帧完成标志，等待下一帧
+  159   3            if(K == 2)
+  160   3            {
+  161   4              K = 0;
+  162   4              Final_Gray = Normal_Gray(mt9v03x_image);
+  163   4            }
+  164   3            
+  165   3            IPM_Run(Final_Gray);
+  166   3            tft180_show_gray_image(0,0,IPM_Image[0],IPM_W,IPM_H,IPM_W,IPM_H,0);
+  167   3            // //灰度图二值化
+  168   3            // for(i = 0 ; i < GRAY_H; i ++)        //行数（下采样后）
+  169   3            // {
+  170   3            //  for(j = 0; j < GRAY_W; j ++)      //列数（下采样后）
+  171   3            //  {
+  172   3            //    if(mt9v03x_image[i * 2][j * 2] > Final_Gray)
+  173   3            //    {
+  174   3            //      Image1[j][i] = WHITE;     // Image1 是 [列][行]，与 Find_Edge 的用法保持一致
+  175   3            //    }
+  176   3            //    else
+  177   3            //    {
+  178   3            //      Image1[j][i] = BLACK;
+  179   3            //    }
+  180   3            //  }
+  181   3      
+  182   3            // }
+C251 COMPILER V5.60.0,  main                                                               01/12/26  17:41:00  PAGE 4   
 
-  182   3            Find_MidLine();
-  183   3            //紫色前瞻线在主循环画（Find_Error 在 3ms 中断里，画屏会和这里的灰度图传输
-             -冲突）
-  184   3            for(j = 0; j < GRAY_W; j ++)
-  185   3            {
-  186   4              tft180_draw_point(j, Forward_LookingLine_Out, RGB565_PURPLE);
-  187   4            }
-  188   3            FPS ++ ;
-  189   3          }
-  190   2      
-  191   2      
-  192   2          //   tft180_show_int16(0,90,Turn_Result);
-  193   2          //   tft180_show_uint8(0,130,RE_State);
-  194   2            
-  195   2            
-  196   2        }
-  197   1        
-  198   1      
-  199   1      
-  200   1      }
+  183   3            // 直接显示原灰度图并按阈值二值，避免把列优先的 Image1 当行优先数组读取
+  184   3            // tft180_show_gray_image(0, 0, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W / 2, MT9V03X_H / 2, 
+             -Final_Gray);
+  185   3            // tft180_show_gray_image(0, 0, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W / 2, MT9V03X_H / 2, 
+             -0);
+  186   3            // Find_Edge();
+  187   3            // Find_KeyPoint(L_Edge, R_Edge);
+  188   3            // Find_MidLine();
+  189   3            // //紫色前瞻线在主循环画（Find_Error 在 3ms 中断里，画屏会和这里的灰度图传
+             -输冲突）
+  190   3            // for(j = 0; j < GRAY_W; j ++)
+  191   3            // {
+  192   3            //  tft180_draw_point(j, Forward_LookingLine_Out, RGB565_PURPLE);
+  193   3            // }
+  194   3            FPS ++ ;
+  195   3          }
+  196   2      
+  197   2      
+  198   2          //   tft180_show_int16(0,90,Turn_Result);
+  199   2          //   tft180_show_uint8(0,130,RE_State);
+  200   2            
+  201   2            
+  202   2        }
+  203   1        
+  204   1      
+  205   1      
+  206   1      }
 
 
 Module Information          Static   Overlayable
 ------------------------------------------------
   code size            =    ------     ------
-  ecode size           =       647     ------
+  ecode size           =       519     ------
   data size            =    ------     ------
   idata size           =    ------     ------
   pdata size           =    ------     ------
-  xdata size           =        15          7
+  xdata size           =        15          6
   xdata-const size     =    ------     ------
   edata size           =    ------     ------
   bit size             =    ------     ------

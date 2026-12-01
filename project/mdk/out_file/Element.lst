@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 1   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE Element
@@ -66,7 +66,7 @@ stmt  level    source
    49          static int8 L_expansionX_Plus[5] = {1, 1, 0, -1, -1};     //膨胀时，对当前点周围5个点进行�
              -�测
    50          static int8 L_expansionY_Plus[5] = {0, -1, -1, -1, 0};
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 2   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 2   
 
    51          
    52          static int8 R_expansionX_Plus[5] = {-1, -1, 0, 1, 1};
@@ -134,7 +134,7 @@ stmt  level    source
   111   2              Last_F_PointX = 0;
   112   2              Last_F_PointY = 0;
   113   2              E_LastValid = 0;
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 3   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 3   
 
   114   2              F_LastValid = 0;
   115   2              if(AB_StateFlag == 0)                      //A,B点丢失，连续帧确认防抖
@@ -202,7 +202,7 @@ stmt  level    source
   177   4                    Cross_State = Cross_State_ABExist; 
   178   4                    AB_Exist_Count = 0; 
   179   4                  }
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 4   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 4   
 
   180   3                  
   181   3              }
@@ -270,7 +270,7 @@ stmt  level    source
   242   2              if((A_Y != Key_Row - 1) && L_Edge[A_Y] != -1 && L_Edge[Key_Row] != -1 )               // 分母�
              -�限保护：A_Y=Key_Row-1 时分母为 0 会除零
   243   2              {
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 5   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 5   
 
   244   3                  Temp_KL = ((int32)(L_Edge[A_Y + 1] - L_Edge[Key_Row]) * 100) / (Key_Row - (int16)A_Y - 1);
   245   3                  KL = Temp_KL;
@@ -338,7 +338,7 @@ stmt  level    source
   301          
   302          /*=========只有A点的响应=========*/
   303          uint8 Cross_State_OnlyA_Action(uint16 A_X, uint16 A_Y)
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 6   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 6   
 
   304          {
   305   1          
@@ -406,7 +406,7 @@ stmt  level    source
              -��
   364   2              {
   365   3                  Base_X = A_X;
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 7   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 7   
 
   366   3                  Base_Y = A_Y;
   367   3              }
@@ -474,7 +474,7 @@ stmt  level    source
              -Gap行判定右边界点F
   425   1          if(B_Y > 3 && B_Y < GRAY_H && B_X > 0 && B_X < GRAY_W)
   426   1          {
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 8   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 8   
 
   427   2              // for(j = B_X; j > 2; j --)              
   428   2              for(j = B_X; j > (Mid_Linex - 10); j --)   //必要：限制搜索宽度
@@ -542,7 +542,7 @@ stmt  level    source
   487   3                  if(Rx_Plus > GRAY_W - 3)
   488   3                  {
   489   4                      Rx_Plus = GRAY_W - 3;
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 9   
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 9   
 
   490   4                  }
   491   3                  Out_Flag = Check_A_or_B_ConfirmLoseOne(1,i);
@@ -610,7 +610,7 @@ stmt  level    source
   553   3              }
   554   2      
   555   2              E_PointY = E_PointY - Cross_Top_Gap;    //统一成上移后的判定行，斜率/补线起点都
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 10  
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 10  
 
              -用它
   556   2      
@@ -678,7 +678,7 @@ stmt  level    source
   616   1      
   617   1          //双侧都合规且高差在范围内时，暂存锚点供后续帧兜底用
   618   1          if(Normal_EPoitn_Flag == 1 && Normal_FPoitn_Flag == 1 && ((E_PointY >= F_PointY ? (E_PointY - F_Point
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 11  
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 11  
 
              -Y) : (F_PointY - E_PointY)) <= FindEF_Span))
   619   1          {
@@ -746,7 +746,7 @@ stmt  level    source
   678   4                      break;
   679   4                  }
   680   3              }
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 12  
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 12  
 
   681   2          }
   682   1         
@@ -814,7 +814,7 @@ stmt  level    source
   742   4                  } 
   743   3                  R_Edge[j] = Rx_Plus;
   744   3                  tft180_draw_point((R_Edge[j]), j,RGB565_BLUE);
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 13  
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 13  
 
   745   3              }
   746   2              else
@@ -882,7 +882,7 @@ stmt  level    source
   807   4                      {
   808   5                          Qualified_Num = 0;
   809   5                          Out_AorBlose_Flag = 1;
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 14  
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 14  
 
   810   5                      }
   811   4                  }
@@ -950,7 +950,7 @@ stmt  level    source
   873   3                  if(Now_Line_Width >= Min_Roadwidth && Now_Line_Width <= Max_RoadWidth)      //检测赛道长
              -度是否在合理范围
   874   3                  {
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 15  
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 15  
 
   875   4                      Qualified_Num ++;
   876   4                  }
@@ -1018,7 +1018,7 @@ stmt  level    source
   937   2      
   938   2              if(White_Length >= WhiteBlock_Num)
   939   2              {
-C251 COMPILER V5.60.0,  Element                                                            21/11/26  17:07:47  PAGE 16  
+C251 COMPILER V5.60.0,  Element                                                            01/12/26  17:36:58  PAGE 16  
 
   940   3                  Quali_Times ++;
   941   3              }

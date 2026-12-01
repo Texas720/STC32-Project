@@ -1,0 +1,269 @@
+C251 COMPILER V5.60.0,  IPM                                                                01/12/26  17:40:42  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE IPM
+OBJECT MODULE PLACED IN .\out_file\IPM.obj
+COMPILER INVOKED BY: E:\Keil5\C251\BIN\C251.EXE ..\..\Harderware\IPM.c LARGE FLOAT64 ROM(HUGE) WARNINGLEVEL(3) OPTIMIZE(
+                    -SIZE) BROWSE INCDIR(..\..\libraries\zf_common;..\..\libraries\zf_components;..\..\libraries\zf_device;..\..\libraries\zf
+                    -_driver;..\user;..\code;..\..\libraries\zf_components\stc32g_usb_lib;..\..\libraries\zf_components\seekfree_assistant;..
+                    -\..\Harderware) DEBUG PRINT(.\out_file\IPM.lst) TABS(2) OBJECT(.\out_file\IPM.obj) 
+
+stmt  level    source
+
+    1          #include "IPM.h"
+    2          #include "zf_common_headfile.h"
+    3          #include "math.h"
+    4          
+    5          #define WHITE           0xFF
+    6          #define BLACK           0x00
+    7          
+    8          /* 表里的"看不见"标记。u 落在源图外面时存这个值。
+    9           * 用 255 是因为源图只有 188 列，0~187 已经占满，255 一定不会撞上。 */
+   10          #define IPM_U_NONE      255
+   11          
+   12          /*==============================================================================
+   13           *  两张表
+   14           *
+   15           *  IPM_U[i][j] : 俯视图第 i 行第 j 格 → 源图第几列（0~187，255 = 看不见）
+   16           *  IPM_V[i]    : 俯视图第 i 行     → 源图第几行（整行共用）
+   17           *
+   18           *  为什么 V 只要一维？
+   19           *      v = F_y·(Yr/Zr) + c_y
+   20           *      分子 Yr 和分母 Zr 都只由 Y 决定（见下面的②），
+   21           *      而同一行的 Y 是同一个数 ⟹ 整行的 v 必然相同。
+   22           *      这不是近似——公式里根本没有 j。
+   23           *
+   24           *  为什么 U 要二维？
+   25           *      u = F_x·(Xr/Zr) + c_x
+   26           *      Xr 随列号变（X_Exist = (j - 44.5)·10），所以每格都不一样。
+   27           *      注意：其实 u 对 j 是一次函数，理论上每行只要存"起点"和"步长"两个数就
+             -够了
+   28           *      （那就是之前的 u0 + du 版本）。这里选择每格存一个，是为了让代码和公�
+             -��
+   29           *      一一对应、方便对照检查；代价是多花 5400 字节。
+   30           *
+   31           *  内存：IPM_U 5400 + IPM_V 120 + IPM_Image 5400 = 10920 字节
+   32           *============================================================================*/
+   33          static uint8 IPM_U[IPM_H][IPM_W];    //存放俯视图转变到原图对应的列数
+   34          static int16 IPM_V[IPM_H];           //存放俯视图转变到原图对应的行数
+   35          
+   36          //输出
+   37          uint8 IPM_Image[IPM_H][IPM_W];       //俯视图图像
+   38          
+   39          
+   40          void IPM_Init(void)
+   41          {
+   42   1          int16 i;
+   43   1          int16 j;
+   44   1      
+   45   1          float Conversion;               //角度转弧度                              
+   46   1          float ST;                       //sinθ                                    
+   47   1          float CS;                       //cosθ                                    
+   48   1          float Y_Exist;                  // 这一行在地面上，车前多远                 
+   49   1          float X_Exist;                  // 这一格在地面上，左右偏多少               
+   50   1          float Xr;                       // 相机坐标系 x                            
+   51   1          float Yr;                       // 相机坐标系 y                            
+   52   1          float Zr;                       // 相机坐标系 z,是光轴上的长度                  
+   53   1          float u;                        // 投到源图上的列                          
+   54   1          float v;                        // 投到源图上的行                          
+C251 COMPILER V5.60.0,  IPM                                                                01/12/26  17:40:42  PAGE 2   
+
+   55   1          int16 increase_U;               // u 四舍五入后的整数列                    
+   56   1      
+   57   1          //转化为弧度
+   58   1          Conversion = Camera_TiltAngle * 0.0174532925f;
+   59   1      
+   60   1          ST = sin(Conversion);
+   61   1          CS = cos(Conversion);
+   62   1      
+   63   1          /*
+   64   1          地面点在地面系里是 (0, Y, 0)。
+   65   1          先平移到"以光心为原点"：(0, Y, −h)
+   66   1          再乘 R_12 =  ⎡1    0     0  ⎤
+   67   1                      ⎢0  −sinθ −cosθ⎥
+   68   1                      ⎣0   cosθ −sinθ⎦
+   69   1          */
+   70   1      
+   71   1          for (i = (IPM_H - 1); i >= 0; i--)
+   72   1          {
+   73   2       
+   74   2              Y_Exist = (float)IPM_NEAR_MM + (float)IPM_REAL_MM * (float)(IPM_H - 1 - i);
+   75   2      
+   76   2      
+   77   2              Yr = (-ST * Y_Exist) + (CS * Camera_Height);
+   78   2              Zr = ( CS * Y_Exist) + (ST * Camera_Height);
+   79   2      
+   80   2              //转换单位
+   81   2              v = (CAM_FY * Yr) / Zr + CAM_CY;
+   82   2      
+   83   2              /* +0.5 再取整 = 四舍五入（直接截断会让正数整体偏小半个像素） */
+   84   2              IPM_V[i] = (int16)(v + 0.5f);
+   85   2      
+   86   2              for (j = 0; j < IPM_W; j++)
+   87   2              {
+   88   3                  //这一格在地上左右偏多少
+   89   3                  X_Exist = ((float)j - (float)(IPM_W - 1) * 0.5f) * (float)IPM_REAL_MM;
+   90   3                  Xr = X_Exist;
+   91   3                  u = (CAM_FX * Xr) / Zr + CAM_CX;
+   92   3                  increase_U = (int16)(u + 0.5f);
+   93   3                  if (increase_U >= 0 && increase_U < MT9V03X_W)
+   94   3                  {
+   95   4                      IPM_U[i][j] = (uint8)increase_U;      //储存当前行的X值映射到原图像的X值
+   96   4                  }
+   97   3                  else
+   98   3                  {
+   99   4                      IPM_U[i][j] = IPM_U_NONE;               //超出映射范围，无效
+  100   4                  }
+  101   3              }
+  102   2          }
+  103   1      }
+  104           
+  105          
+  106          /*
+  107          说明：输入值为计算好的灰度值
+  108          */
+  109          void IPM_Run(uint8 threshold)
+  110          {
+  111   1          uint16 i;
+  112   1          uint16 j;
+  113   1          int16  Get_V;   //转换到原图时，对应的行
+  114   1          uint8  Get_U;   //转化到原图时，对应的列
+  115   1          uint8 *src;     //原图第Get_V行的首地址
+  116   1          uint8 *dst;     //俯视图里第i行的首地址
+  117   1      
+  118   1          for (i = 0; i < IPM_H; i++)
+  119   1          {
+  120   2              dst = &IPM_Image[i][0];   //取得第i行的起始地址
+C251 COMPILER V5.60.0,  IPM                                                                01/12/26  17:40:42  PAGE 3   
+
+  121   2      
+  122   2              Get_V = IPM_V[i];         //获取映射到原图的行位置
+  123   2      
+  124   2              //整行都在源图外面：直接填白，跳过这一行
+  125   2              if (Get_V < 0 || Get_V >= MT9V03X_H)
+  126   2              {
+  127   3                  //从当前地址开始，往后把这一行的像素全部置1
+  128   3                  for (j = 0; j < IPM_W; j++)
+  129   3                  {
+  130   4                      *(dst + j) = WHITE;      
+  131   4                  }
+  132   3                  continue;
+  133   3              }
+  134   2      
+  135   2              //整行都落在源图的同一行上，所以指针只取一次，内层只挪列 
+  136   2              src = &mt9v03x_image[Get_V][0];             //初值为该行第一个像素点地址
+  137   2      
+  138   2              for (j = 0; j < IPM_W; j++)
+  139   2              {
+  140   3                  Get_U = IPM_U[i][j];     //获取映射到该行的列位置
+  141   3      
+  142   3                  if (Get_U != IPM_U_NONE)
+  143   3                  {
+  144   4                      *(dst + j) = (*(src + Get_U) > threshold) ? WHITE : BLACK;
+  145   4                      //*(src + Get_U)意味取出从Get_V行第一个像素开始，向后移动Get_U个字节
+             -的值
+  146   4                  }
+  147   3                  else
+  148   3                  {
+  149   4                      /* 视野外一定要填白。
+  150   4                       * 填黑会被 Find_Edge 当成赛道黑线，左右边线全乱——这是最容易踩
+             -的坑。 */
+  151   4                      dst[j] = WHITE;
+  152   4                  }
+  153   3              }
+  154   2          }
+  155   1      }
+  156          
+  157          /*==============================================================================
+  158           *  自检 1：有多少行的 v 落在源图里
+  159           *============================================================================*/
+  160          uint16 IPM_CheckRows(void)
+  161          {
+  162   1          uint16 i;
+  163   1          uint16 n = 0;
+  164   1      
+  165   1          for (i = 0; i < IPM_H; i++)
+  166   1          {
+  167   2              if (IPM_V[i] >= 0 && IPM_V[i] < MT9V03X_H)
+  168   2              {
+  169   3                  n++;
+  170   3              }
+  171   2          }
+  172   1      
+  173   1          return n;
+  174   1      }
+  175          
+  176          /*==============================================================================
+  177           *  自检 2：有多少格落在源图里
+  178           *============================================================================*/
+  179          uint16 IPM_CheckCells(void)
+  180          {
+  181   1          uint16 i;
+  182   1          uint16 j;
+  183   1          uint16 n = 0;
+  184   1      
+C251 COMPILER V5.60.0,  IPM                                                                01/12/26  17:40:42  PAGE 4   
+
+  185   1          for (i = 0; i < IPM_H; i++)
+  186   1          {
+  187   2              for (j = 0; j < IPM_W; j++)
+  188   2              {
+  189   3                  if (IPM_U[i][j] != IPM_U_NONE)
+  190   3                  {
+  191   4                      n++;
+  192   4                  }
+  193   3              }
+  194   2          }
+  195   1      
+  196   1          return n;
+  197   1      }
+  198          
+  199          /*==============================================================================
+  200           *  调试用：把俯视图画到屏幕上
+  201           *
+  202           *  因为 IPM_Image 已经是 [行][列]，可以直接交给 tft180_show_gray_image，
+  203           *  不需要转置、也不需要逐点打（那样要 5400 次，很慢）。
+  204           *
+  205           *  这里传 threshold = 127：
+  206           *      IPM_Image 里只有 0x00 和 0xFF，比 127 大的就是白，小的就是黑。
+  207           *
+  208           *  正常应该看到：
+  209           *    · 中间一条竖直的白带（赛道）
+  210           *    · 两侧有黑线，且两条黑线是竖直的、相互平行、间距处处相等
+  211           *    · 最下面几行两侧是纯白（相机近距离看不到那么宽，属于正常）
+  212           *
+  213           *  如果看到梯形 / 菱形 / 歪的，回去查 h、θ、yaw。
+  214           *============================================================================*/
+  215          void IPM_Debug_Show(uint16 x0, uint16 y0)
+  216          {
+  217   1          tft180_show_gray_image(x0, y0,
+  218   1                                 IPM_Image[0],        /* 首地址，行优先 */
+  219   1                                 IPM_W, IPM_H,        /* 源图宽、高 */
+  220   1                                 IPM_W, IPM_H,        /* 屏幕上的宽、高（1:1） */
+  221   1                                 127);                /* 二值化的阈值 */
+  222   1      }
+*** WARNING C183 IN LINE 58 OF ..\..\Harderware\IPM.c: dead assignment eliminated
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =    ------     ------
+  ecode size           =       743     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =     10920         28
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)
