@@ -38,7 +38,7 @@
 
 /*====================== 相机参数(需标定)======================*/
 #define Camera_TiltAngle    17.0f   // 俯角：光轴与水平面的夹角，单位：度       
-#define Camera_Height       252.0f  // 镜头光心离地高度，单位：mm（卷尺量）     
+#define Camera_Height       245.0f  // 镜头光心离地高度，单位：mm（卷尺量）     
 
 #define CAM_FX              116.46924f  // 横向像素焦距 F_x = α·f                    
 #define CAM_FY              116.46924f  // 纵向像素焦距 F_y = β·f
@@ -48,13 +48,23 @@
 /*====================== 俯视图参数======================*/
 #define IPM_W               90      // 宽：多少列                                 
 #define IPM_H               60      // 高：多少行                                 
-#define IPM_REAL_MM         10      // 1 格 = 地面上的多少 mm                     
+#define IPM_REAL_MM         20      // 1 格 = 地面上的多少 mm                     
 #define IPM_NEAR_MM         250     // 最下面一行离车多远，单位 mm 
 #define IPM_FAR_MM          ( IPM_NEAR_MM + ( IPM_H - 1 ) * IPM_REAL_MM )
 
 /*====================== 3. 对外接口 ======================*/
 extern uint8 IPM_Image[IPM_H][IPM_W];
-
+extern int16 IPM_L_Edge[IPM_H];                            //储存俯视图左边界
+extern int16 IPM_R_Edge[IPM_H];                            //储存俯视图右边界
+extern int16 IPM_Mid_Line[IPM_H];                          //储存俯视图中线
+extern uint16 Mapping_PointA_X;	
+extern uint16 Mapping_PointA_Y;
+extern uint16 Mapping_PointB_X;
+extern uint16 Mapping_PointB_Y;
+extern uint16 IPM_Length_A;							//俯视图中的十字宽度
+extern uint16 IPM_Length_B;							//同上
+extern uint8 Mapping_PointA_Valid;
+extern uint8 Mapping_PointB_Valid;
 
 /*
 说明：作用是建立俯视图与斜视图的映射表
@@ -67,6 +77,16 @@ void IPM_Init(void);
 */
 void IPM_Run(uint8 threshold);
 
+/*
+说明：将斜视图中的一个地面点映射到俯视图。
+输入：gray_x / gray_y 为斜视图列、行；输出为俯视图行、列。
+返回：1 表示成功，0 表示无效或超出俯视图范围，此时输出行列均为 -1。
+*/
+uint8 IPM_MapGrayToTop(int16 gray_x, int16 gray_y, int16 *ipm_row, int16 *ipm_col);
+void IPM_FindEdge(void);
+void IPM_FindMidLine(void);
+void IPM_Find_LenghtAB(uint8 Vallue1, uint8 Vallue2);
+
 /* 自检 1：有多少行的 v 落在源图 [0,120) 里，正常应该是 IPM_H（60）。
  *         返回 0 说明 Camera_Height / Camera_TiltAngle 离实际太远，表是废的。 */
 uint16 IPM_CheckRows(void);
@@ -76,8 +96,5 @@ uint16 IPM_CheckRows(void);
  *         90×60 的配置下，正常大约 3000~4500（55%~85%）。 */
 uint16 IPM_CheckCells(void);
 
-/* 调试用：把俯视图画到屏幕上（1:1，走 tft180_show_gray_image，很快）。
- * x0 / y0 是左上角坐标，比如 IPM_Debug_Show(0, 0)。 */
-void IPM_Debug_Show(uint16 x0, uint16 y0);
 
 #endif

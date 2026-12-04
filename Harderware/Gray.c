@@ -2,6 +2,7 @@
 #include <string.h>
 #include "Gray.h"
 #include "Element.h"
+#include "IPM.h"
 
 #define WHITE 0xFF
 #define BLACK 0x00
@@ -17,7 +18,7 @@
 #define Min_RoadWeidth    34				//最小赛道宽度，当宽度小于这个值，过远，得到的中线不考虑
 #define Forward_LookingLine_Max   30        //前瞻行的最大值
 #define Forward_LookingLine_Min   50        //前瞻行的最小值
-#define Frame_Mind     (GRAY_W >> 1)		//设定的中心
+#define Frame_Mind     (IPM_W >> 1)		//俯视图中心
 #define Confirm_Delay    3                  //确认角点存在的延迟
 static const uint8 Weight[9] = {60, 70, 80, 90, 100, 90, 80, 70,  60};           //前瞻区域的权重
 
@@ -218,8 +219,6 @@ void Find_Edge(void)   //直接处理全局 Image1（[列][行] 的二值图）
 
 	while(LH >= 0 && NOFind_DiffFlagL == 0 && step < 400)
 	{
-
-		tft180_draw_point(LW, LH, RGB565_GREEN);
 		if(Fake_Edge != 1)
 		{
 			L_Edge[LH] = LW;			// 角标是行数，内容是列数
@@ -366,8 +365,6 @@ void Find_Edge(void)   //直接处理全局 Image1（[列][行] 的二值图）
 	
 	while(RH >= 0 && NOFind_DiffFlagR == 0 && step1 < 400)
 	{
-
-		tft180_draw_point(RW, RH, RGB565_CYAN);  //青色
 		if(Fake_Edge != 1)
 		{
 			R_Edge[RH] = RW;
@@ -539,14 +536,6 @@ void Find_KeyPoint(int16 L_Edge[GRAY_H] , int16 R_Edge[GRAY_H])
 		//找到A点才显示并计算左探针长度，未找到则跳过
 		if(Found_A == 1)
 		{
-			for(i = 1; i <= 3; i ++)
-			{
-				for(j = 1; j <= 3; j ++)
-				{
-					tft180_draw_point(AX + j , AY - i, RGB565_PINK);  //显示A点
-				}
-			}
-			
 			//从A点向上找边界
 			for(i = AY - 1; i > 2; i -- )
 			{
@@ -588,15 +577,7 @@ void Find_KeyPoint(int16 L_Edge[GRAY_H] , int16 R_Edge[GRAY_H])
 
 		//找到B点才显示并计算右探针长度
 		if(Found_B == 1)
-		{
-			for(i = 1; i <= 3; i ++)
-			{
-				for(j = -2; j <= 0; j ++)
-				{
-					tft180_draw_point(BX + j, BY - i, RGB565_BROWN);            //显示B点
-				}
-			}
-			
+		{	
 			for(i = BY - 1; i > 2; i -- )
 			{
 				if(Image1[BX][i] == WHITE && Image1[BX][i - 1] == BLACK && Image1[BX][i - 2] == BLACK)
@@ -639,13 +620,17 @@ void Find_KeyPoint(int16 L_Edge[GRAY_H] , int16 R_Edge[GRAY_H])
 		OnlyA_or_B = 2; 
 	}
 
+	
 }
 
-void Find_MidLine(void)
+/*
+说明：用于在原始斜视图的视角下寻找元素
+结果交给俯视图相关逻辑，补线放在俯视图中
+*/
+void Normal_Image_StatusCheck(void)
 {
-	int16 i = 0;
-	//找中线
-	memset(Mid_Line , -1 , sizeof(Mid_Line));						//初始化为-1
+	Mapping_Point_To_IPM(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);      //把斜视图中找到的角点映射到俯视图
+	
 	if(Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B) == 2)    //判断为十字
 	{
 		Cross_Statemachine(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);
@@ -654,54 +639,86 @@ void Find_MidLine(void)
 	{
 		//圆环状态机
 	}
-	
+}
 
-	for(i = GRAY_H - 1 ; i >= 0 ; i --)
+//重映射
+void Mapping_Point_To_IPM(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_AorB_StateFlag)
+{
+	uint8 i;
+	uint8 j;
+	int16 IPM_Row;   //内部暂存的Y
+	int16 IPM_Col;	 //内部暂存的X
+
+	Mapping_PointA_Valid = 0;          //若映射有效则置1
+	Mapping_PointB_Valid = 0;		   //若映射有效则置1
+
+	if(AB_StateFlag == 1)
 	{
-		if(L_Edge[i] >= 0 && R_Edge[i] > 0 )						//假如，左右两边都可以找到边界（左边界贴在图像第0列也是合法的）
+		if(IPM_MapGrayToTop(A_X, A_Y, &IPM_Row, &IPM_Col) == 1)
 		{
-			Mid_Line[i] = (L_Edge[i] + R_Edge[i]) >> 1;
-		}
-		else if(RE_State == Cross_State_OnlyA && L_Edge[i] >= 0 && i >= 30 && i <= 49)
-		{
-			Mid_Line[i] = L_Edge[i] + Half_Width[i - 30];			//OnlyA：左侧为人为补出的边界，右侧丢线时用半宽兜底
-			// Mid_Line[i] = (L_Edge[i] + GRAY_W) >> 1;					//OnlyA：左侧为人为补出的边界，右侧丢线时用半宽兜底
-			if(Mid_Line[i] >= GRAY_H)
+			Mapping_PointA_Y = IPM_Row;
+			Mapping_PointA_X = IPM_Col;
+			Mapping_PointA_Valid = 1;
+			for(i = 0; i < 3; i ++)
 			{
-				Mid_Line[i] = -1;                                   //超出边界，失效
+				for(j = 0; j < 3; j ++)
+				{
+					tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
+				}
 			}
+
 		}
-		else if(RE_State == Cross_State_OnlyB && R_Edge[i] >= 0 && i >= 30 && i <= 49)
+		if(IPM_MapGrayToTop(B_X, B_Y, &IPM_Row, &IPM_Col) == 1)
 		{
-			Mid_Line[i] = R_Edge[i] - Half_Width[i - 30];
-			// Mid_Line[i] = R_Edge[i] >> 1;
-			if(Mid_Line[i] <= 0)
+			Mapping_PointB_Y = IPM_Row;
+			Mapping_PointB_X = IPM_Col;
+			Mapping_PointB_Valid = 1;
+			for(i = 0; i < 3; i ++)
 			{
-				Mid_Line[i] = -1;                                   //超出边界，失效
+				for(j = 0; j < 3; j ++)
+				{
+					tft180_draw_point((Mapping_PointB_X - j), (Mapping_PointB_Y - i), RGB565_BROWN);
+				}
 			}
-		}
-		else if(R_Edge[i] < 0 && L_Edge[i] >= 0)					//右侧丢线且左侧有效（含左边界贴第0列）
-		{
-			if(i >= GRAY_H - 10)
-			{ 
-				Mid_Line[i] = (L_Edge[i] + GRAY_W) >> 1; 
-			}			
-		}
-		else if(L_Edge[i] <= 0 && R_Edge[i] > 0)					//左侧丢线且右侧有效
-		{
-			if(i >= GRAY_H - 10)
-			{
-				Mid_Line[i] = R_Edge[i] >> 1;
-			}
-		}
-		
-		if(Mid_Line[i] >= 0 )										//左右都丢线时为-1，不画，防止画到界外
-		{
-			tft180_draw_point(Mid_Line[i], i, 0xF800 );				// 坐标为下采样后的坐标，可直接显示
 		}
 	}
-}
+	else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 1) //只有A点
+	{
+		if(IPM_MapGrayToTop(A_X, A_Y, &IPM_Row, &IPM_Col) == 1)
+		{
+			Mapping_PointA_Y = IPM_Row;
+			Mapping_PointA_X = IPM_Col;
+			Mapping_PointA_Valid = 1;
+			for(i = 0; i < 3; i ++)
+			{
+				for(j = 0; j < 3; j ++)
+				{
+					tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
+				}
+			}
+		}
+	}
+	else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 2) //只有B点
+	{
+		if(IPM_MapGrayToTop(B_X, B_Y, &IPM_Row, &IPM_Col) == 1)
+		{
+			Mapping_PointB_Y = IPM_Row;
+			Mapping_PointB_X = IPM_Col;
+			Mapping_PointB_Valid = 1;
+			for(i = 0; i < 3; i ++)
+			{
+				for(j = 0; j < 3; j ++)
+				{
+					tft180_draw_point((Mapping_PointB_X - j), (Mapping_PointB_Y - i), RGB565_BROWN);
+				}
+			}
+		}
+	}
 	
+	IPM_Find_LenghtAB(Mapping_PointA_Valid, Mapping_PointB_Valid);
+}
+
+
 int16 Find_Error(int16 Mid_Line[], int16 L_Edge[], int16 R_Edge[])
 {
 	uint8 Lose_LineTimes  = 0 ;                       //丢线次数
@@ -715,7 +732,7 @@ int16 Find_Error(int16 Mid_Line[], int16 L_Edge[], int16 R_Edge[])
 
 	RL_Result = 0;
 	Curve_deviation_threshold = 0;			  //判断区域上下两部分权重偏差（语句须在声明之后，C251 C89 规则）
-	for(i = (GRAY_H - 2); i > 0; i --)				//从底部开始找					
+	for(i = (IPM_H - 2); i > 0; i --)				//从俯视图底部开始找					
 	{
 		if(Mid_Line[i] < 0)
 		{
@@ -723,7 +740,7 @@ int16 Find_Error(int16 Mid_Line[], int16 L_Edge[], int16 R_Edge[])
 			if(Lose_LineTimes >= Max_LoseLineTimes)      //计算丢线次数
 			{
 				Lose_LineTimes = 0;
-				End_Line = GRAY_H - 10;							
+				End_Line = IPM_H - 10;							
 				break;
 			}
 		}
@@ -789,8 +806,6 @@ int16 Find_Error(int16 Mid_Line[], int16 L_Edge[], int16 R_Edge[])
 	}
 	return Error_Out;
 }
-
-
 
 /*
 传入参数 1—4 A,B点的坐标

@@ -3,6 +3,7 @@
 #include "Servo.h"
 #include "Motor.h"
 #include "Element.h"
+#include "IPM.h"
 #include "Key.h"
 
 // #define Servo_RunningTimes   400      //[已注释] 400 × 3ms = 1200ms 硬打方向时长
@@ -31,7 +32,7 @@ uint8 Tick = 0;                       // 1s 节拍标志：中断置1，主循�
 
 void pit_tim0(void)
 {
-    Temp_Error = Find_Error(Mid_Line, L_Edge, R_Edge);   
+    Temp_Error = Find_Error(IPM_Mid_Line, IPM_L_Edge, IPM_R_Edge);   
     Turn_Result = Servo_pidTurn(Temp_Error);  
 }
 

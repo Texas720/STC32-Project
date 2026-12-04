@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 1   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE Gray
@@ -14,969 +14,983 @@ stmt  level    source
     2          #include <string.h>
     3          #include "Gray.h"
     4          #include "Element.h"
-    5          
-    6          #define WHITE 0xFF
-    7          #define BLACK 0x00
-    8          #define Min_Length 8            //竖向最小长度，用于判断是否为十字路口
-    9          
-   10          #define GRAY_NUM    (GRAY_W * GRAY_H)       //总共取得的点的数量
-   11          
-   12          #define Max_DifAB 4             //判断为路口时A ,B点的最大高度差
-   13          #define Key_Row   (GRAY_H - 6)        //取边界基准点所在的行
-   14          
-   15          //找偏差值相关
-   16          #define Max_LoseLineTimes 5                 //找偏差时最大丢线行数，多余这个行数判断�
+    5          #include "IPM.h"
+    6          
+    7          #define WHITE 0xFF
+    8          #define BLACK 0x00
+    9          #define Min_Length 8            //竖向最小长度，用于判断是否为十字路口
+   10          
+   11          #define GRAY_NUM    (GRAY_W * GRAY_H)       //总共取得的点的数量
+   12          
+   13          #define Max_DifAB 4             //判断为路口时A ,B点的最大高度差
+   14          #define Key_Row   (GRAY_H - 6)        //取边界基准点所在的行
+   15          
+   16          //找偏差值相关
+   17          #define Max_LoseLineTimes 5                 //找偏差时最大丢线行数，多余这个行数判断�
              -�找到的中点不可信
-   17          #define Min_RoadWeidth    34        //最小赛道宽度，当宽度小于这个值，过远，得到的中�
+   18          #define Min_RoadWeidth    34        //最小赛道宽度，当宽度小于这个值，过远，得到的中�
              -�不考虑
-   18          #define Forward_LookingLine_Max   30        //前瞻行的最大值
-   19          #define Forward_LookingLine_Min   50        //前瞻行的最小值
-   20          #define Frame_Mind     (GRAY_W >> 1)    //设定的中心
-   21          #define Confirm_Delay    3                  //确认角点存在的延迟
-   22          static const uint8 Weight[9] = {60, 70, 80, 90, 100, 90, 80, 70,  60};           //前瞻区域的权重
-   23          
-   24          /*=================赛道半宽================*/
-   25          //半宽从30行一直到第50行
-   26          static uint16 Half_Width[21] = {13, 14, 15, 19, 20, 20,
-   27                          23, 23, 24, 24, 24, 25,
-   28                          26, 27, 28, 30, 31, 33,
-   29                          33, 33, 34 };
-   30          
-   31          // 左侧方向偏移
-   32          static const int8 LX_Plus[8] = { 1,  1,  0, -1, -1, -1,  0,  1};
-   33          static const int8 LY_Plus[8] = { 0, -1, -1, -1,  0,  1,  1,  1};
-   34          //右侧方向偏移
-   35          static const int8 RX_Plus[8] = {-1, -1,  0,  1,  1,  1,  0, -1};
-   36          static const int8 RY_Plus[8] = { 0, -1, -1, -1,  0,  1,  1,  1};
-   37          
-   38          //用于记录角点存在的帧数
-   39          static uint8 Key_PointExisi_Flag = 0;
-   40          
-   41          //用于储存找到的左,右边线
-   42          int16 L_Edge[GRAY_H];
-   43          int16 R_Edge[GRAY_H];
-   44          
-   45          //用于边线显示
-   46          uint16 LW_Update = 0;
-   47          uint16 LW_UpdateLast = 0;
-   48          uint8 L_Times = 0;
-   49          uint16 RW_Update = 0;
-   50          uint8 R_Times = 0;
-   51          uint16 RW_UpdateLast = 0;
-   52          
-   53          //找到的角点
-   54          uint16 AX = 0;
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 2   
+   19          #define Forward_LookingLine_Max   30        //前瞻行的最大值
+   20          #define Forward_LookingLine_Min   50        //前瞻行的最小值
+   21          #define Frame_Mind     (IPM_W >> 1)   //俯视图中心
+   22          #define Confirm_Delay    3                  //确认角点存在的延迟
+   23          static const uint8 Weight[9] = {60, 70, 80, 90, 100, 90, 80, 70,  60};           //前瞻区域的权重
+   24          
+   25          /*=================赛道半宽================*/
+   26          //半宽从30行一直到第50行
+   27          static uint16 Half_Width[21] = {13, 14, 15, 19, 20, 20,
+   28                          23, 23, 24, 24, 24, 25,
+   29                          26, 27, 28, 30, 31, 33,
+   30                          33, 33, 34 };
+   31          
+   32          // 左侧方向偏移
+   33          static const int8 LX_Plus[8] = { 1,  1,  0, -1, -1, -1,  0,  1};
+   34          static const int8 LY_Plus[8] = { 0, -1, -1, -1,  0,  1,  1,  1};
+   35          //右侧方向偏移
+   36          static const int8 RX_Plus[8] = {-1, -1,  0,  1,  1,  1,  0, -1};
+   37          static const int8 RY_Plus[8] = { 0, -1, -1, -1,  0,  1,  1,  1};
+   38          
+   39          //用于记录角点存在的帧数
+   40          static uint8 Key_PointExisi_Flag = 0;
+   41          
+   42          //用于储存找到的左,右边线
+   43          int16 L_Edge[GRAY_H];
+   44          int16 R_Edge[GRAY_H];
+   45          
+   46          //用于边线显示
+   47          uint16 LW_Update = 0;
+   48          uint16 LW_UpdateLast = 0;
+   49          uint8 L_Times = 0;
+   50          uint16 RW_Update = 0;
+   51          uint8 R_Times = 0;
+   52          uint16 RW_UpdateLast = 0;
+   53          
+   54          //找到的角点
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 2   
 
-   55          uint16 AY = 0;
-   56          
-   57          uint16 BX = 0;
-   58          uint16 BY = 0;
-   59            
-   60          uint16 EX = 0;        //十字路口远端左侧点
-   61          uint16 EY = 0;
-   62            
-   63          uint16 FX = 0;        //十字路口远端右侧点
-   64          uint16 FY = 0;
-   65          uint8  AB_Exist = 0;    //检查A,B是否存在
-   66          uint8  OnlyA_or_B = 0;      //十字部分只看到单个角点的标志位      1：只有A点        2�
+   55          uint16 AX = 0;
+   56          uint16 AY = 0;
+   57          
+   58          uint16 BX = 0;
+   59          uint16 BY = 0;
+   60            
+   61          uint16 EX = 0;        //十字路口远端左侧点
+   62          uint16 EY = 0;
+   63            
+   64          uint16 FX = 0;        //十字路口远端右侧点
+   65          uint16 FY = 0;
+   66          uint8  AB_Exist = 0;    //检查A,B是否存在
+   67          uint8  OnlyA_or_B = 0;      //十字部分只看到单个角点的标志位      1：只有A点        2�
              -�� 只有B点
-   67          uint8  Out_CrossFlag = 0;   //退出十字的标志位
-   68          
-   69          //补线距离
-   70          uint16 Length_A = 0;
-   71          uint16 Length_B = 0;
-   72          
-   73          //截止行
-   74          uint8 End_Line = 0;                     //截至行
-   75          
-   76          //储存找到的中线
-   77          int16 Mid_Line[GRAY_H];
-   78          
-   79          //偏差计算
-   80          int16 Error_Out = 0;
-   81          uint16 Forward_LookingLine_Out = 42;  //前瞻行，导出给主循环画线用（Find_Error 在中断里�
+   68          uint8  Out_CrossFlag = 0;   //退出十字的标志位
+   69          
+   70          //补线距离
+   71          uint16 Length_A = 0;
+   72          uint16 Length_B = 0;
+   73          
+   74          //截止行
+   75          uint8 End_Line = 0;                     //截至行
+   76          
+   77          //储存找到的中线
+   78          int16 Mid_Line[GRAY_H];
+   79          
+   80          //偏差计算
+   81          int16 Error_Out = 0;
+   82          uint16 Forward_LookingLine_Out = 42;  //前瞻行，导出给主循环画线用（Find_Error 在中断里�
              -��不能画屏）
-   82          int16 Curve_deviation_threshold = 0;                //统计上下部分偏差值
-   83          int16 RL_Result = 0;                                //退出判据处的赛道宽度，导出给主循环
+   83          int16 Curve_deviation_threshold = 0;                //统计上下部分偏差值
+   84          int16 RL_Result = 0;                                //退出判据处的赛道宽度，导出给主循环
              -显示
-   84          
-   85          static uint16 Gray_Hist[256] = {0};
-   86          uint8 Image1[GRAY_W][GRAY_H] = {0};     //二值化之后的图片（下采样后 94 x 60）
-   87          uint8 NOFind_DiffFlagL = 0;             //假如置1 ，表示丢线
-   88          uint8 NOFind_DiffFlagR = 0;             //假如置1 ，表示丢线
-   89          
-   90          /*====================================标准的大津法==============================*/
-   91          uint8 Normal_Gray(uint8 frame[MT9V03X_H][MT9V03X_W])  //注意输入的是灰度图
-   92          {
-   93   1        uint16 i;
-   94   1        uint16 j;
-   95   1        uint8 Temp_Gray;
-   96   1        uint32 Total_Gray = 0;      //全局灰度和
-   97   1        uint32 w0 = 0;          //阈值以下像素数
-   98   1        uint32 w1 = 0;
-   99   1        uint32 sum0 = 0;        //阈值以下灰度和
-  100   1        uint16 m0 = 0;          //阈值以下灰度均值
-  101   1        uint16 m1 = 0;          //阈值以上灰度均值
-  102   1        uint16 d = 0;         //两类均值的差
-  103   1        uint32 score = 0;       //类间方差（放大后）
-  104   1        uint32 best = 0;        //记录遍历过程中找到的最大值
-  105   1        uint8  Low_gray = 0;      //记录最佳阈值（0~255）
-  106   1      
-  107   1        /*============对取得的灰度图进行下采样============*/
-  108   1        for (i = 0 ;i < MT9V03X_H; i += 2)
-  109   1        {
-  110   2          for(j = 0 ; j< MT9V03X_W; j += 2)
-  111   2          {
-  112   3            Temp_Gray = frame[i][j];            //临时变量，用于读取灰度值
-  113   3            Gray_Hist[Temp_Gray] ++ ;     //获取直方图
-  114   3            Total_Gray += Temp_Gray;      
-  115   3          }
-  116   2        }
-  117   1      
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 3   
+   85          
+   86          static uint16 Gray_Hist[256] = {0};
+   87          uint8 Image1[GRAY_W][GRAY_H] = {0};     //二值化之后的图片（下采样后 94 x 60）
+   88          uint8 NOFind_DiffFlagL = 0;             //假如置1 ，表示丢线
+   89          uint8 NOFind_DiffFlagR = 0;             //假如置1 ，表示丢线
+   90          
+   91          /*====================================标准的大津法==============================*/
+   92          uint8 Normal_Gray(uint8 frame[MT9V03X_H][MT9V03X_W])  //注意输入的是灰度图
+   93          {
+   94   1        uint16 i;
+   95   1        uint16 j;
+   96   1        uint8 Temp_Gray;
+   97   1        uint32 Total_Gray = 0;      //全局灰度和
+   98   1        uint32 w0 = 0;          //阈值以下像素数
+   99   1        uint32 w1 = 0;
+  100   1        uint32 sum0 = 0;        //阈值以下灰度和
+  101   1        uint16 m0 = 0;          //阈值以下灰度均值
+  102   1        uint16 m1 = 0;          //阈值以上灰度均值
+  103   1        uint16 d = 0;         //两类均值的差
+  104   1        uint32 score = 0;       //类间方差（放大后）
+  105   1        uint32 best = 0;        //记录遍历过程中找到的最大值
+  106   1        uint8  Low_gray = 0;      //记录最佳阈值（0~255）
+  107   1      
+  108   1        /*============对取得的灰度图进行下采样============*/
+  109   1        for (i = 0 ;i < MT9V03X_H; i += 2)
+  110   1        {
+  111   2          for(j = 0 ; j< MT9V03X_W; j += 2)
+  112   2          {
+  113   3            Temp_Gray = frame[i][j];            //临时变量，用于读取灰度值
+  114   3            Gray_Hist[Temp_Gray] ++ ;     //获取直方图
+  115   3            Total_Gray += Temp_Gray;      
+  116   3          }
+  117   2        }
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 3   
 
-  118   1        /*
-  119   1        Gray_Hist[i]
-  120   1        |
+  118   1      
+  119   1        /*
+  120   1        Gray_Hist[i]
   121   1        |
   122   1        |
   123   1        |
   124   1        |
-  125   1        —— —— —— ———— —— —— —— i
-  126   1        */
-  127   1      
-  128   1        for( i = 0; i <= 255; i ++)
-  129   1        {
-  130   2          w1 = GRAY_NUM - w0;      //w1,阈值以上像素个数
-  131   2          if(w0 > 0 && w1 > 0)    // 防止w0或w1为0
-  132   2          {
-  133   3            m0 = (uint16)(sum0 / w0);         //背景（阈值以下）的整数均值（暗区）
-  134   3            m1 = (uint16)((Total_Gray - sum0) / w1);  //前景的整数均值（亮区）
-  135   3            if(m0 > m1)
-  136   3            {
-  137   4              d = m0 - m1;
-  138   4            }
-  139   3            else
-  140   3            {
-  141   4              d = m1 - m0;
-  142   4            }
-  143   3            // 类间方差 ∝ w0*w1*d*d，先右移 8 位防止 32 位溢出（比较大小结果不变）
-  144   3            score = (((w0 * w1) >> 8) * d) * d;
-  145   3            if(score > best)
-  146   3            {
-  147   4              best     = score;
-  148   4              Low_gray = (uint8)i;
-  149   4            }
-  150   3          }
-  151   2          // 为下一个阈值做增量
-  152   2          w0   += Gray_Hist[i];
-  153   2          sum0 += i * Gray_Hist[i];
-  154   2        }
-  155   1        memset (Gray_Hist ,0,sizeof(Gray_Hist));//显示一帧后对储存灰度频率的数组清零，防止�
+  125   1        |
+  126   1        —— —— —— ———— —— —— —— i
+  127   1        */
+  128   1      
+  129   1        for( i = 0; i <= 255; i ++)
+  130   1        {
+  131   2          w1 = GRAY_NUM - w0;      //w1,阈值以上像素个数
+  132   2          if(w0 > 0 && w1 > 0)    // 防止w0或w1为0
+  133   2          {
+  134   3            m0 = (uint16)(sum0 / w0);         //背景（阈值以下）的整数均值（暗区）
+  135   3            m1 = (uint16)((Total_Gray - sum0) / w1);  //前景的整数均值（亮区）
+  136   3            if(m0 > m1)
+  137   3            {
+  138   4              d = m0 - m1;
+  139   4            }
+  140   3            else
+  141   3            {
+  142   4              d = m1 - m0;
+  143   4            }
+  144   3            // 类间方差 ∝ w0*w1*d*d，先右移 8 位防止 32 位溢出（比较大小结果不变）
+  145   3            score = (((w0 * w1) >> 8) * d) * d;
+  146   3            if(score > best)
+  147   3            {
+  148   4              best     = score;
+  149   4              Low_gray = (uint8)i;
+  150   4            }
+  151   3          }
+  152   2          // 为下一个阈值做增量
+  153   2          w0   += Gray_Hist[i];
+  154   2          sum0 += i * Gray_Hist[i];
+  155   2        }
+  156   1        memset (Gray_Hist ,0,sizeof(Gray_Hist));//显示一帧后对储存灰度频率的数组清零，防止�
              -�度值累计
-  156   1        return Low_gray;
-  157   1      }
-  158          
+  157   1        return Low_gray;
+  158   1      }
   159          
-  160          void Find_Edge(void)   //直接处理全局 Image1（[列][行] 的二值图）
-  161          {
-  162   1        int16  LH;      //当前行号
-  163   1        int16  LW;      //当前边界列号
-  164   1        int16  RH;
-  165   1        int16  RW;
-  166   1        uint8  Lfound;    // 置0 ，表示进入丢线逻辑
-  167   1        uint8  Rfound;
-  168   1        int16  LastX_L;   //上一个边界点
-  169   1        int16  LastY_L;
-  170   1        int16  LastX_R;
-  171   1        int16  LastY_R;
-  172   1        int16  step;    //步数计数
-  173   1        int16  step1;
-  174   1        int16  nx;
-  175   1        int16  ny;
-  176   1        int16  y;
-  177   1        int16  r;
-  178   1        int16  x_right;
-  179   1        int16  x_left;
-  180   1        uint8  re_found;  //重新找到线的标志位
-  181   1        uint8  Fake_Edge = 0;   //如果是在边界点处向上延伸得到的LX，那么这个标志位置1
-  182   1        int16  i;
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 4   
+  160          
+  161          void Find_Edge(void)   //直接处理全局 Image1（[列][行] 的二值图）
+  162          {
+  163   1        int16  LH;      //当前行号
+  164   1        int16  LW;      //当前边界列号
+  165   1        int16  RH;
+  166   1        int16  RW;
+  167   1        uint8  Lfound;    // 置0 ，表示进入丢线逻辑
+  168   1        uint8  Rfound;
+  169   1        int16  LastX_L;   //上一个边界点
+  170   1        int16  LastY_L;
+  171   1        int16  LastX_R;
+  172   1        int16  LastY_R;
+  173   1        int16  step;    //步数计数
+  174   1        int16  step1;
+  175   1        int16  nx;
+  176   1        int16  ny;
+  177   1        int16  y;
+  178   1        int16  r;
+  179   1        int16  x_right;
+  180   1        int16  x_left;
+  181   1        uint8  re_found;  //重新找到线的标志位
+  182   1        uint8  Fake_Edge = 0;   //如果是在边界点处向上延伸得到的LX，那么这个标志位置1
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 4   
 
-  183   1        int16  j;
-  184   1      
+  183   1        int16  i;
+  184   1        int16  j;
   185   1      
-  186   1        /*===================把储存边界点的数组全部置为-1，防止中线错误出现===============
+  186   1      
+  187   1        /*===================把储存边界点的数组全部置为-1，防止中线错误出现===============
              -======*/
-  187   1        memset(L_Edge, -1, sizeof(L_Edge));
-  188   1        memset(R_Edge, -1, sizeof(R_Edge));
-  189   1      
+  188   1        memset(L_Edge, -1, sizeof(L_Edge));
+  189   1        memset(R_Edge, -1, sizeof(R_Edge));
   190   1      
-  191   1        AB_Exist = 0;
-  192   1        Length_A = 0;
-  193   1        Length_B = 0;
-  194   1        /*========================================左侧寻线=========================================*/
-  195   1        LH = GRAY_H - 1;    //当前行号
-  196   1        LW = 0;         //当前边界列号
-  197   1        NOFind_DiffFlagL = 0; //每帧开始时清除丢线标志
-  198   1        Lfound = 1;       // 置0 ，表示进入丢线逻辑
-  199   1        //找第一个边界
-  200   1        for(i = GRAY_W / 2; i > 0 ; i --)
-  201   1        {
-  202   2          if(Image1[i][LH] == WHITE && Image1[i - 1][LH] == BLACK)
-  203   2          {
-  204   3            LW = i;
-  205   3            Fake_Edge = 0;
-  206   3            break ;
-  207   3          }
-  208   2          else if(i == 1)
-  209   2          {
-  210   3            Lfound = 0;
-  211   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
+  191   1      
+  192   1        AB_Exist = 0;
+  193   1        Length_A = 0;
+  194   1        Length_B = 0;
+  195   1        /*========================================左侧寻线=========================================*/
+  196   1        LH = GRAY_H - 1;    //当前行号
+  197   1        LW = 0;         //当前边界列号
+  198   1        NOFind_DiffFlagL = 0; //每帧开始时清除丢线标志
+  199   1        Lfound = 1;       // 置0 ，表示进入丢线逻辑
+  200   1        //找第一个边界
+  201   1        for(i = GRAY_W / 2; i > 0 ; i --)
+  202   1        {
+  203   2          if(Image1[i][LH] == WHITE && Image1[i - 1][LH] == BLACK)
+  204   2          {
+  205   3            LW = i;
+  206   3            Fake_Edge = 0;
+  207   3            break ;
+  208   3          }
+  209   2          else if(i == 1)
+  210   2          {
+  211   3            Lfound = 0;
+  212   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
              -�实边界
-  212   3          }
-  213   2        }
-  214   1      
-  215   1        LastX_L = 0;
-  216   1        LastY_L = 0;
-  217   1        step = 0;
-  218   1      
-  219   1        while(LH >= 0 && NOFind_DiffFlagL == 0 && step < 400)
-  220   1        {
-  221   2      
-  222   2          tft180_draw_point(LW, LH, RGB565_GREEN);
-  223   2          if(Fake_Edge != 1)
-  224   2          {
-  225   3            L_Edge[LH] = LW;      // 角标是行数，内容是列数
-  226   3          }
-  227   2          
-  228   2          step++;
-  229   2          Lfound = 0;
-  230   2      
-  231   2          //假如爬到图像边缘并且图像上方是白色，那么向上延伸即可
-  232   2          if(LW <= 2 && LH >= 3 && (Image1[LW][LH - 1] == WHITE || Image1[LW][LH - 3] == WHITE))//检测上方是
+  213   3          }
+  214   2        }
+  215   1      
+  216   1        LastX_L = 0;
+  217   1        LastY_L = 0;
+  218   1        step = 0;
+  219   1      
+  220   1        while(LH >= 0 && NOFind_DiffFlagL == 0 && step < 400)
+  221   1        {
+  222   2          if(Fake_Edge != 1)
+  223   2          {
+  224   3            L_Edge[LH] = LW;      // 角标是行数，内容是列数
+  225   3          }
+  226   2          
+  227   2          step++;
+  228   2          Lfound = 0;
+  229   2      
+  230   2          //假如爬到图像边缘并且图像上方是白色，那么向上延伸即可
+  231   2          if(LW <= 2 && LH >= 3 && (Image1[LW][LH - 1] == WHITE || Image1[LW][LH - 3] == WHITE))//检测上方是
              -否为白色像素
-  233   2          {
-  234   3            LastX_L = LW;
-  235   3            LastY_L = LH;
-  236   3            LH = LH - 1;
-  237   3            Fake_Edge = 1;               //虚假的边界
-  238   3            Lfound = 1;
-  239   3          }
-  240   2      
-  241   2          //逆时针搜索
-  242   2          if(Lfound == 0)
-  243   2          {
-  244   3            for(i = 0; i < 8; i++)       //设置寻找点的坐标偏移
-  245   3            {
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 5   
+  232   2          {
+  233   3            LastX_L = LW;
+  234   3            LastY_L = LH;
+  235   3            LH = LH - 1;
+  236   3            Fake_Edge = 1;               //虚假的边界
+  237   3            Lfound = 1;
+  238   3          }
+  239   2      
+  240   2          //逆时针搜索
+  241   2          if(Lfound == 0)
+  242   2          {
+  243   3            for(i = 0; i < 8; i++)       //设置寻找点的坐标偏移
+  244   3            {
+  245   4              nx = LW + LX_Plus[i];
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 5   
 
-  246   4              nx = LW + LX_Plus[i];
-  247   4              ny = LH + LY_Plus[i];
-  248   4      
-  249   4              //越界检查
-  250   4              if(nx < 1 || nx >= GRAY_W || ny < 0 || ny >= GRAY_H)
-  251   4              {
-  252   5                continue;
-  253   5              }
-  254   4              //不返回上一个点，防止两个点之间来回震荡
-  255   4              if(nx == LastX_L && ny == LastY_L)
-  256   4              {
-  257   5                continue;
-  258   5              }
-  259   4      
-  260   4              if((Image1[nx][ny] == WHITE && Image1[nx - 1][ny] == BLACK)
-  261   4                 || (ny < GRAY_H - 1 && (Image1[nx][ny] == WHITE && Image1[nx][ny + 1] == BLACK) ) )//针对横向�
+  246   4              ny = LH + LY_Plus[i];
+  247   4      
+  248   4              //越界检查
+  249   4              if(nx < 1 || nx >= GRAY_W || ny < 0 || ny >= GRAY_H)
+  250   4              {
+  251   5                continue;
+  252   5              }
+  253   4              //不返回上一个点，防止两个点之间来回震荡
+  254   4              if(nx == LastX_L && ny == LastY_L)
+  255   4              {
+  256   5                continue;
+  257   5              }
+  258   4      
+  259   4              if((Image1[nx][ny] == WHITE && Image1[nx - 1][ny] == BLACK)
+  260   4                 || (ny < GRAY_H - 1 && (Image1[nx][ny] == WHITE && Image1[nx][ny + 1] == BLACK) ) )//针对横向�
              -�边界判断,(此时，只检测下边界，上边界舍弃)
-  262   4              {
-  263   5                LastX_L  = LW;
-  264   5                LastY_L  = LH;
-  265   5                LW = nx;
-  266   5                LH = ny;
-  267   5                Lfound = 1;
-  268   5                Fake_Edge = 0;
-  269   5                break ;
-  270   5              }
-  271   4            }
-  272   3          }
-  273   2      
-  274   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
-  275   2          if(Lfound == 0 && LH > 0)
-  276   2          {
-  277   3            y = LH ;
-  278   3            for(r = 2; r <= 3 && !Lfound; r++)
-  279   3            {
-  280   4              x_right = LW + r;
-  281   4              x_left  = LW - r;
-  282   4      
-  283   4              if(x_right >= 2 && x_right < GRAY_W - 1 &&
-  284   4                 Image1[x_right][y] == WHITE && Image1[x_right - 1][y] == BLACK)
-  285   4              {
-  286   5                LastX_L = LW;
-  287   5                LastY_L = LH;
-  288   5                LW = x_right;
-  289   5                LH = y;
-  290   5                L_Edge[LH] = LW;    // 角标是行数，内容是列数
-  291   5                Fake_Edge = 0;
-  292   5                Lfound = 1;
-  293   5                break ;
-  294   5              }
-  295   4              if(x_left >= 2 && x_left < GRAY_W - 1 &&
-  296   4                 Image1[x_left][y] == WHITE && Image1[x_left - 1][y] == BLACK)
-  297   4              {
-  298   5                LastX_L = LW;
-  299   5                LastY_L = LH;
-  300   5                LW = x_left;
-  301   5                LH = y;
-  302   5                L_Edge[LH] = LW;    // 角标是行数，内容是列数
-  303   5                Fake_Edge = 0;
-  304   5                Lfound = 1;
-  305   5                break ;
-  306   5              }
-  307   4            }
-  308   3          }
-  309   2      
-  310   2          //丢线逻辑
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 6   
+  261   4              {
+  262   5                LastX_L  = LW;
+  263   5                LastY_L  = LH;
+  264   5                LW = nx;
+  265   5                LH = ny;
+  266   5                Lfound = 1;
+  267   5                Fake_Edge = 0;
+  268   5                break ;
+  269   5              }
+  270   4            }
+  271   3          }
+  272   2      
+  273   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
+  274   2          if(Lfound == 0 && LH > 0)
+  275   2          {
+  276   3            y = LH ;
+  277   3            for(r = 2; r <= 3 && !Lfound; r++)
+  278   3            {
+  279   4              x_right = LW + r;
+  280   4              x_left  = LW - r;
+  281   4      
+  282   4              if(x_right >= 2 && x_right < GRAY_W - 1 &&
+  283   4                 Image1[x_right][y] == WHITE && Image1[x_right - 1][y] == BLACK)
+  284   4              {
+  285   5                LastX_L = LW;
+  286   5                LastY_L = LH;
+  287   5                LW = x_right;
+  288   5                LH = y;
+  289   5                L_Edge[LH] = LW;    // 角标是行数，内容是列数
+  290   5                Fake_Edge = 0;
+  291   5                Lfound = 1;
+  292   5                break ;
+  293   5              }
+  294   4              if(x_left >= 2 && x_left < GRAY_W - 1 &&
+  295   4                 Image1[x_left][y] == WHITE && Image1[x_left - 1][y] == BLACK)
+  296   4              {
+  297   5                LastX_L = LW;
+  298   5                LastY_L = LH;
+  299   5                LW = x_left;
+  300   5                LH = y;
+  301   5                L_Edge[LH] = LW;    // 角标是行数，内容是列数
+  302   5                Fake_Edge = 0;
+  303   5                Lfound = 1;
+  304   5                break ;
+  305   5              }
+  306   4            }
+  307   3          }
+  308   2      
+  309   2          //丢线逻辑
+  310   2          if(Lfound == 0)
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 6   
 
-  311   2          if(Lfound == 0)
-  312   2          {
-  313   3            NOFind_DiffFlagL = 1;   //丢线
-  314   3            re_found = 0 ;        //重新找到线的标志位
-  315   3      
-  316   3            //进入丢线逻辑，从最后一次找到边界的位置向上找
-  317   3            for (i = LH - 1 ; i >= 0 && re_found == 0; i--)
-  318   3            {
-  319   4              //横向方向寻找
-  320   4              for (j = GRAY_W / 2 ; j >= 1; j--)
-  321   4              {
-  322   5                if ((Image1[j][i] == WHITE && Image1[j - 1 ][i] == BLACK)
-  323   5                   || (Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK))
-  324   5                {
-  325   6                  LW = j;
-  326   6                  LH = i;
-  327   6                  L_Edge[LH] = LW;
-  328   6                  NOFind_DiffFlagL = 0 ;
-  329   6                  Fake_Edge = 0;
-  330   6                  re_found = 1 ;
-  331   6                  break ;
-  332   6                }
-  333   5              }
-  334   4            }
-  335   3          }
-  336   2         }
-  337   1      
-  338   1        //重置
-  339   1        LH = GRAY_H - 1;
-  340   1      
-  341   1        /*===================右侧寻线==================*/
-  342   1        RH = GRAY_H - 1;    //当前行号
-  343   1        RW = GRAY_W - 1;        //底边没有找到，那么初始值应该设置为最右侧          
-  344   1        NOFind_DiffFlagR = 0; //每帧开始时清除丢线标志
-  345   1        Rfound = 1;       //置0，表示进入丢线逻辑
-  346   1      
-  347   1        //找第一个边界
-  348   1        for(i = GRAY_W / 2; i <= GRAY_W - 2 ; i ++)
-  349   1        {
-  350   2          if(Image1[i][RH] == WHITE && Image1[i + 1][RH] == BLACK)
-  351   2          {
-  352   3            RW = i;
-  353   3            Fake_Edge = 0; 
-  354   3            break ;
-  355   3          }
-  356   2          else if(i == GRAY_W - 2)
-  357   2          {
-  358   3            Rfound = 0;
-  359   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
+  311   2          {
+  312   3            NOFind_DiffFlagL = 1;   //丢线
+  313   3            re_found = 0 ;        //重新找到线的标志位
+  314   3      
+  315   3            //进入丢线逻辑，从最后一次找到边界的位置向上找
+  316   3            for (i = LH - 1 ; i >= 0 && re_found == 0; i--)
+  317   3            {
+  318   4              //横向方向寻找
+  319   4              for (j = GRAY_W / 2 ; j >= 1; j--)
+  320   4              {
+  321   5                if ((Image1[j][i] == WHITE && Image1[j - 1 ][i] == BLACK)
+  322   5                   || (Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK))
+  323   5                {
+  324   6                  LW = j;
+  325   6                  LH = i;
+  326   6                  L_Edge[LH] = LW;
+  327   6                  NOFind_DiffFlagL = 0 ;
+  328   6                  Fake_Edge = 0;
+  329   6                  re_found = 1 ;
+  330   6                  break ;
+  331   6                }
+  332   5              }
+  333   4            }
+  334   3          }
+  335   2         }
+  336   1      
+  337   1        //重置
+  338   1        LH = GRAY_H - 1;
+  339   1      
+  340   1        /*===================右侧寻线==================*/
+  341   1        RH = GRAY_H - 1;    //当前行号
+  342   1        RW = GRAY_W - 1;        //底边没有找到，那么初始值应该设置为最右侧          
+  343   1        NOFind_DiffFlagR = 0; //每帧开始时清除丢线标志
+  344   1        Rfound = 1;       //置0，表示进入丢线逻辑
+  345   1      
+  346   1        //找第一个边界
+  347   1        for(i = GRAY_W / 2; i <= GRAY_W - 2 ; i ++)
+  348   1        {
+  349   2          if(Image1[i][RH] == WHITE && Image1[i + 1][RH] == BLACK)
+  350   2          {
+  351   3            RW = i;
+  352   3            Fake_Edge = 0; 
+  353   3            break ;
+  354   3          }
+  355   2          else if(i == GRAY_W - 2)
+  356   2          {
+  357   3            Rfound = 0;
+  358   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
              -�实边界
-  360   3          }
-  361   2        }
-  362   1        
-  363   1        LastX_R = 0;
-  364   1        LastY_R = 0;
-  365   1        step1 = 0;
-  366   1        
-  367   1        while(RH >= 0 && NOFind_DiffFlagR == 0 && step1 < 400)
-  368   1        {
-  369   2      
-  370   2          tft180_draw_point(RW, RH, RGB565_CYAN);  //青色
-  371   2          if(Fake_Edge != 1)
-  372   2          {
-  373   3            R_Edge[RH] = RW;
-  374   3          }
-  375   2          step1++;
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 7   
+  359   3          }
+  360   2        }
+  361   1        
+  362   1        LastX_R = 0;
+  363   1        LastY_R = 0;
+  364   1        step1 = 0;
+  365   1        
+  366   1        while(RH >= 0 && NOFind_DiffFlagR == 0 && step1 < 400)
+  367   1        {
+  368   2          if(Fake_Edge != 1)
+  369   2          {
+  370   3            R_Edge[RH] = RW;
+  371   3          }
+  372   2          step1++;
+  373   2          Rfound = 0;   //初始时，清零，保证逻辑可以正常进入
+  374   2      
+  375   2          //爬到图像右边界且上方是白色,贴着图像边缘直接向上延伸
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 7   
 
-  376   2          Rfound = 0;   //初始时，清零，保证逻辑可以正常进入
-  377   2      
-  378   2          //爬到图像右边界且上方是白色,贴着图像边缘直接向上延伸
-  379   2          if(RW >= GRAY_W - 3 && RH >= 3 && (Image1[RW][RH - 1] == WHITE || Image1[RW][RH - 3] == WHITE))
-  380   2          {
-  381   3            LastX_R = RW;
-  382   3            LastY_R = RH;
-  383   3            RH = RH - 1;
-  384   3            Fake_Edge = 1;
-  385   3            Rfound = 1;
-  386   3          }
-  387   2      
-  388   2          //顺时针搜索
-  389   2          if(Rfound == 0)
-  390   2          {
-  391   3            for(i = 0; i < 8; i++)
-  392   3            {
-  393   4              nx = RW + RX_Plus[i];
-  394   4              ny = RH + RY_Plus[i];
-  395   4      
-  396   4              //越界检查
-  397   4              if(nx < 1 || nx >= GRAY_W - 1 || ny < 0 || ny >= GRAY_H)
-  398   4              {
-  399   5                continue;
-  400   5              }
-  401   4              //不返回上一个点，防止两个点之间来回震荡
-  402   4              if(nx == LastX_R && ny == LastY_R)
-  403   4              {
-  404   5                continue;
-  405   5              }
-  406   4      
-  407   4              if((Image1[nx][ny] == WHITE && Image1[nx + 1][ny] == BLACK)
-  408   4                 ||( ny < GRAY_H - 1 && (Image1[nx][ny] == WHITE  &&  Image1[nx][ny + 1] == BLACK) ) )
-  409   4              {
-  410   5                LastX_R  = RW;
-  411   5                LastY_R  = RH;
-  412   5                RW = nx;
-  413   5                RH = ny;
-  414   5                R_Edge[RH] = RW;
-  415   5                Fake_Edge = 0;
-  416   5                Rfound = 1;
-  417   5                break ;
-  418   5              }
-  419   4            }
-  420   3          }
-  421   2      
-  422   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
-  423   2          if(Rfound == 0 && RH > 0)
-  424   2          {
-  425   3            y = RH;
-  426   3            for(r = 2; r <= 3 && !Rfound; r++)
-  427   3            {
-  428   4              x_right = RW + r;
-  429   4              x_left  = RW - r;
-  430   4      
-  431   4              if(x_right >= 2 && x_right < GRAY_W - 1 &&
-  432   4                 Image1[x_right][y] == WHITE && Image1[x_right + 1][y] == BLACK)
-  433   4              {
-  434   5                LastX_R = RW;
-  435   5                LastY_R = RH;
-  436   5                RW = x_right;
-  437   5                RH = y;
-  438   5                R_Edge[RH] = RW;
-  439   5                Fake_Edge = 0;
-  440   5                Rfound = 1;
-  441   5                break ;
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 8   
+  376   2          if(RW >= GRAY_W - 3 && RH >= 3 && (Image1[RW][RH - 1] == WHITE || Image1[RW][RH - 3] == WHITE))
+  377   2          {
+  378   3            LastX_R = RW;
+  379   3            LastY_R = RH;
+  380   3            RH = RH - 1;
+  381   3            Fake_Edge = 1;
+  382   3            Rfound = 1;
+  383   3          }
+  384   2      
+  385   2          //顺时针搜索
+  386   2          if(Rfound == 0)
+  387   2          {
+  388   3            for(i = 0; i < 8; i++)
+  389   3            {
+  390   4              nx = RW + RX_Plus[i];
+  391   4              ny = RH + RY_Plus[i];
+  392   4      
+  393   4              //越界检查
+  394   4              if(nx < 1 || nx >= GRAY_W - 1 || ny < 0 || ny >= GRAY_H)
+  395   4              {
+  396   5                continue;
+  397   5              }
+  398   4              //不返回上一个点，防止两个点之间来回震荡
+  399   4              if(nx == LastX_R && ny == LastY_R)
+  400   4              {
+  401   5                continue;
+  402   5              }
+  403   4      
+  404   4              if((Image1[nx][ny] == WHITE && Image1[nx + 1][ny] == BLACK)
+  405   4                 ||( ny < GRAY_H - 1 && (Image1[nx][ny] == WHITE  &&  Image1[nx][ny + 1] == BLACK) ) )
+  406   4              {
+  407   5                LastX_R  = RW;
+  408   5                LastY_R  = RH;
+  409   5                RW = nx;
+  410   5                RH = ny;
+  411   5                R_Edge[RH] = RW;
+  412   5                Fake_Edge = 0;
+  413   5                Rfound = 1;
+  414   5                break ;
+  415   5              }
+  416   4            }
+  417   3          }
+  418   2      
+  419   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
+  420   2          if(Rfound == 0 && RH > 0)
+  421   2          {
+  422   3            y = RH;
+  423   3            for(r = 2; r <= 3 && !Rfound; r++)
+  424   3            {
+  425   4              x_right = RW + r;
+  426   4              x_left  = RW - r;
+  427   4      
+  428   4              if(x_right >= 2 && x_right < GRAY_W - 1 &&
+  429   4                 Image1[x_right][y] == WHITE && Image1[x_right + 1][y] == BLACK)
+  430   4              {
+  431   5                LastX_R = RW;
+  432   5                LastY_R = RH;
+  433   5                RW = x_right;
+  434   5                RH = y;
+  435   5                R_Edge[RH] = RW;
+  436   5                Fake_Edge = 0;
+  437   5                Rfound = 1;
+  438   5                break ;
+  439   5              }
+  440   4              if(x_left >= 2 && x_left < GRAY_W - 1 &&
+  441   4                 Image1[x_left][y] == WHITE && Image1[x_left + 1][y] == BLACK)
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 8   
 
-  442   5              }
-  443   4              if(x_left >= 2 && x_left < GRAY_W - 1 &&
-  444   4                 Image1[x_left][y] == WHITE && Image1[x_left + 1][y] == BLACK)
-  445   4              {
-  446   5                LastX_R = RW;
-  447   5                LastY_R = RH;
-  448   5                RW = x_left;
-  449   5                RH = y;
-  450   5                R_Edge[RH] = RW;
-  451   5                Fake_Edge = 0;
-  452   5                Rfound = 1;
-  453   5                break ;
-  454   5              }
-  455   4            }
-  456   3          }
-  457   2      
-  458   2          if(Rfound == 0 )
-  459   2          {
-  460   3            NOFind_DiffFlagR = 1;   //丢线
-  461   3            re_found = 0;       //重新找到线的标志位
-  462   3            for(i = RH - 1 ; i >= 0 && re_found == 0; i--)
-  463   3            {
-  464   4              for(j = GRAY_W / 2 ; j <= GRAY_W - 2 ; j++)
-  465   4              {
-  466   5                if ((Image1[j][i] == WHITE && Image1[j + 1 ][i] == BLACK)
-  467   5                  || (Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK))
-  468   5                {
-  469   6                  RW = j;
-  470   6                  RH = i;
-  471   6                  R_Edge[RH] = RW;
-  472   6                  Fake_Edge = 0;
-  473   6                  NOFind_DiffFlagR = 0 ;
-  474   6                  re_found = 1 ;  //重新找到线
-  475   6                  break ;
-  476   6                }
-  477   5              }
-  478   4            }
-  479   3          }
-  480   2           }
-  481   1      
-  482   1        //重置
-  483   1        RH = GRAY_H - 1;
-  484   1      }
-  485          
-  486          
-  487          void Find_KeyPoint(int16 L_Edge[GRAY_H] , int16 R_Edge[GRAY_H])
-  488          {
-  489   1        /*===============图像处理====================*/
-  490   1        //1.首先逆透视再用向量法
-  491   1        //2.传统一点，直接处理
-  492   1      
-  493   1        /*
-  494   1         1方法
-  495   1        */
-  496   1      
-  497   1        /*2方法*/
-  498   1        //定义十字路口处，靠近摄像头的边的直角为A点，右侧为B点 ，
-  499   1        
-  500   1        uint8  Found_A = 0;     //A点找到标志
-  501   1        uint8  Found_B = 0;     //B点找到标志
-  502   1        uint16 CY = 0;        //从A向上找到的黑白交界处的黑点
-  503   1        uint16 DY = 0;        //类似
-  504   1        int16  i;
-  505   1        int16  j;
-  506   1        uint16 Dif_AB = 0;      //A,B两点的行差
-  507   1      
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 9   
+  442   4              {
+  443   5                LastX_R = RW;
+  444   5                LastY_R = RH;
+  445   5                RW = x_left;
+  446   5                RH = y;
+  447   5                R_Edge[RH] = RW;
+  448   5                Fake_Edge = 0;
+  449   5                Rfound = 1;
+  450   5                break ;
+  451   5              }
+  452   4            }
+  453   3          }
+  454   2      
+  455   2          if(Rfound == 0 )
+  456   2          {
+  457   3            NOFind_DiffFlagR = 1;   //丢线
+  458   3            re_found = 0;       //重新找到线的标志位
+  459   3            for(i = RH - 1 ; i >= 0 && re_found == 0; i--)
+  460   3            {
+  461   4              for(j = GRAY_W / 2 ; j <= GRAY_W - 2 ; j++)
+  462   4              {
+  463   5                if ((Image1[j][i] == WHITE && Image1[j + 1 ][i] == BLACK)
+  464   5                  || (Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK))
+  465   5                {
+  466   6                  RW = j;
+  467   6                  RH = i;
+  468   6                  R_Edge[RH] = RW;
+  469   6                  Fake_Edge = 0;
+  470   6                  NOFind_DiffFlagR = 0 ;
+  471   6                  re_found = 1 ;  //重新找到线
+  472   6                  break ;
+  473   6                }
+  474   5              }
+  475   4            }
+  476   3          }
+  477   2           }
+  478   1      
+  479   1        //重置
+  480   1        RH = GRAY_H - 1;
+  481   1      }
+  482          
+  483          
+  484          void Find_KeyPoint(int16 L_Edge[GRAY_H] , int16 R_Edge[GRAY_H])
+  485          {
+  486   1        /*===============图像处理====================*/
+  487   1        //1.首先逆透视再用向量法
+  488   1        //2.传统一点，直接处理
+  489   1      
+  490   1        /*
+  491   1         1方法
+  492   1        */
+  493   1      
+  494   1        /*2方法*/
+  495   1        //定义十字路口处，靠近摄像头的边的直角为A点，右侧为B点 ，
+  496   1        
+  497   1        uint8  Found_A = 0;     //A点找到标志
+  498   1        uint8  Found_B = 0;     //B点找到标志
+  499   1        uint16 CY = 0;        //从A向上找到的黑白交界处的黑点
+  500   1        uint16 DY = 0;        //类似
+  501   1        int16  i;
+  502   1        int16  j;
+  503   1        uint16 Dif_AB = 0;      //A,B两点的行差
+  504   1      
+  505   1      
+  506   1        AB_Exist = 0;
+  507   1        OnlyA_or_B = 0;
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 9   
 
-  508   1      
-  509   1        AB_Exist = 0;
-  510   1        OnlyA_or_B = 0;
-  511   1        Length_A = 0;     //每帧清零，避免上一帧陈旧值导致 A_Y-i 无符号下溢越界
-  512   1        Length_B = 0;
-  513   1        
-  514   1      
-  515   1        //找A点
-  516   1        if(L_Edge[Key_Row] >= 2 && L_Edge[Key_Row] <= GRAY_W - 3 )    
-  517   1        {
-  518   2          AX = L_Edge[Key_Row];   //初始值设置为底边的边界点，并以此向上延伸
-  519   2      
-  520   2          //找A点
-  521   2          for(i = Key_Row; i > 2; i--)
-  522   2          {
-  523   3            for(j = AX; j < GRAY_W - 2; j ++)
-  524   3            {
-  525   4              if(Image1[j][i] == WHITE && Image1[j - 2][i] == BLACK)
-  526   4              {
-  527   5                AX = j - 2;   //找黑点
-  528   5                break;
-  529   5              }
-  530   4            }
-  531   3            if(Image1[AX][i] == BLACK && Image1[AX][i - 2] == WHITE && Image1[AX][i - 3] == WHITE)//当前黑点�
+  508   1        Length_A = 0;     //每帧清零，避免上一帧陈旧值导致 A_Y-i 无符号下溢越界
+  509   1        Length_B = 0;
+  510   1        
+  511   1      
+  512   1        //找A点
+  513   1        if(L_Edge[Key_Row] >= 2 && L_Edge[Key_Row] <= GRAY_W - 3 )    
+  514   1        {
+  515   2          AX = L_Edge[Key_Row];   //初始值设置为底边的边界点，并以此向上延伸
+  516   2      
+  517   2          //找A点
+  518   2          for(i = Key_Row; i > 2; i--)
+  519   2          {
+  520   3            for(j = AX; j < GRAY_W - 2; j ++)
+  521   3            {
+  522   4              if(Image1[j][i] == WHITE && Image1[j - 2][i] == BLACK)
+  523   4              {
+  524   5                AX = j - 2;   //找黑点
+  525   5                break;
+  526   5              }
+  527   4            }
+  528   3            if(Image1[AX][i] == BLACK && Image1[AX][i - 2] == WHITE && Image1[AX][i - 3] == WHITE)//当前黑点�
              -�上方连续2行白（与右侧对称，抗噪）
-  532   3            {
-  533   4              AY = i;
-  534   4              Found_A = 1;             //找到A点
-  535   4              break;
-  536   4            }
-  537   3          }
-  538   2        
-  539   2          //找到A点才显示并计算左探针长度，未找到则跳过
-  540   2          if(Found_A == 1)
-  541   2          {
-  542   3            for(i = 1; i <= 3; i ++)
-  543   3            {
-  544   4              for(j = 1; j <= 3; j ++)
-  545   4              {
-  546   5                tft180_draw_point(AX + j , AY - i, RGB565_PINK);  //显示A点
+  529   3            {
+  530   4              AY = i;
+  531   4              Found_A = 1;             //找到A点
+  532   4              break;
+  533   4            }
+  534   3          }
+  535   2        
+  536   2          //找到A点才显示并计算左探针长度，未找到则跳过
+  537   2          if(Found_A == 1)
+  538   2          {
+  539   3            //从A点向上找边界
+  540   3            for(i = AY - 1; i > 2; i -- )
+  541   3            {
+  542   4              if(Image1[AX][i] == WHITE && Image1[AX][i - 2] == BLACK)
+  543   4              {
+  544   5                CY = i - 1;
+  545   5                Length_A = AY - CY;
+  546   5                break;
   547   5              }
   548   4            }
-  549   3            
-  550   3            //从A点向上找边界
-  551   3            for(i = AY - 1; i > 2; i -- )
-  552   3            {
-  553   4              if(Image1[AX][i] == WHITE && Image1[AX][i - 2] == BLACK)
-  554   4              {
-  555   5                CY = i - 1;
-  556   5                Length_A = AY - CY;
-  557   5                break;
-  558   5              }
-  559   4            }
-  560   3          }
-  561   2      
-  562   2        }
-  563   1      
-  564   1      
-  565   1      
-  566   1        //找B点
-  567   1        if(R_Edge[Key_Row] >= 1 && R_Edge[Key_Row] <= GRAY_W - 3)     
-  568   1        {
-  569   2          BX = R_Edge[Key_Row];
-  570   2          //找B点
-  571   2          for(i = Key_Row; i > 2; i--)
-  572   2          {
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 10  
+  549   3          }
+  550   2      
+  551   2        }
+  552   1      
+  553   1      
+  554   1      
+  555   1        //找B点
+  556   1        if(R_Edge[Key_Row] >= 1 && R_Edge[Key_Row] <= GRAY_W - 3)     
+  557   1        {
+  558   2          BX = R_Edge[Key_Row];
+  559   2          //找B点
+  560   2          for(i = Key_Row; i > 2; i--)
+  561   2          {
+  562   3            for(j = BX; j >= 1; j--)
+  563   3            {
+  564   4              if(Image1[j][i] == WHITE && Image1[j + 2][i] == BLACK)
+  565   4              {
+  566   5                BX = j + 2;
+  567   5                break;
+  568   5              }
+  569   4            }
+  570   3            if(Image1[BX][i] == BLACK && (Image1[BX][i - 2] == WHITE && Image1[BX][i - 3] == WHITE))
+  571   3            {
+  572   4              BY = i;
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 10  
 
-  573   3            for(j = BX; j >= 1; j--)
-  574   3            {
-  575   4              if(Image1[j][i] == WHITE && Image1[j + 2][i] == BLACK)
-  576   4              {
-  577   5                BX = j + 2;
-  578   5                break;
-  579   5              }
-  580   4            }
-  581   3            if(Image1[BX][i] == BLACK && (Image1[BX][i - 2] == WHITE && Image1[BX][i - 3] == WHITE))
+  573   4              Found_B = 1;           //找到B点
+  574   4              break;
+  575   4            }
+  576   3          }
+  577   2      
+  578   2          //找到B点才显示并计算右探针长度
+  579   2          if(Found_B == 1)
+  580   2          { 
+  581   3            for(i = BY - 1; i > 2; i -- )
   582   3            {
-  583   4              BY = i;
-  584   4              Found_B = 1;           //找到B点
-  585   4              break;
-  586   4            }
-  587   3          }
-  588   2      
-  589   2          //找到B点才显示并计算右探针长度
-  590   2          if(Found_B == 1)
-  591   2          {
-  592   3            for(i = 1; i <= 3; i ++)
-  593   3            {
-  594   4              for(j = -2; j <= 0; j ++)
-  595   4              {
-  596   5                tft180_draw_point(BX + j, BY - i, RGB565_BROWN);            //显示B点
-  597   5              }
-  598   4            }
-  599   3            
-  600   3            for(i = BY - 1; i > 2; i -- )
-  601   3            {
-  602   4              if(Image1[BX][i] == WHITE && Image1[BX][i - 1] == BLACK && Image1[BX][i - 2] == BLACK)
-  603   4              {
-  604   5                DY = i - 1;
-  605   5                Length_B = BY - DY;
-  606   5                break;
-  607   5              }
-  608   4            }
-  609   3          }
-  610   2        }
-  611   1      
-  612   1        // 假如两侧”探针”的长度在最短长度之上,并且，AB两点差不多在同一水平线�
+  583   4              if(Image1[BX][i] == WHITE && Image1[BX][i - 1] == BLACK && Image1[BX][i - 2] == BLACK)
+  584   4              {
+  585   5                DY = i - 1;
+  586   5                Length_B = BY - DY;
+  587   5                break;
+  588   5              }
+  589   4            }
+  590   3          }
+  591   2        }
+  592   1      
+  593   1        // 假如两侧”探针”的长度在最短长度之上,并且，AB两点差不多在同一水平线�
              -�判定为十字路口
-  613   1        if(AY < BY)//A点靠上
-  614   1        {
-  615   2          Dif_AB = BY - AY;
-  616   2        }
-  617   1        if(AY > BY)//A点靠下
-  618   1        {
-  619   2          Dif_AB = AY - BY;
-  620   2        }
-  621   1      
-  622   1      
-  623   1        if(Found_A && Found_B && Length_A >= Min_Length && Length_B >= Min_Length && Dif_AB < Max_DifAB)  //确�
+  594   1        if(AY < BY)//A点靠上
+  595   1        {
+  596   2          Dif_AB = BY - AY;
+  597   2        }
+  598   1        if(AY > BY)//A点靠下
+  599   1        {
+  600   2          Dif_AB = AY - BY;
+  601   2        }
+  602   1      
+  603   1      
+  604   1        if(Found_A && Found_B && Length_A >= Min_Length && Length_B >= Min_Length && Dif_AB < Max_DifAB)  //确�
              -��为十字路口
-  624   1        {
-  625   2          AB_Exist = 1;
-  626   2        }
-  627   1        else
-  628   1        {
-  629   2          AB_Exist = 0;
-  630   2        }
-  631   1      
-  632   1      
-  633   1        if(Found_A == 1 && Length_A >= Min_Length && AB_Exist == 0)          //仅左侧合格
-  634   1        {
-  635   2          OnlyA_or_B = 1;                         
-  636   2        }
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 11  
+  605   1        {
+  606   2          AB_Exist = 1;
+  607   2        }
+  608   1        else
+  609   1        {
+  610   2          AB_Exist = 0;
+  611   2        }
+  612   1      
+  613   1      
+  614   1        if(Found_A == 1 && Length_A >= Min_Length && AB_Exist == 0)          //仅左侧合格
+  615   1        {
+  616   2          OnlyA_or_B = 1;                         
+  617   2        }
+  618   1        else if (Found_B == 1 && Length_B >= Min_Length && AB_Exist == 0)    //仅右侧合格
+  619   1        {
+  620   2          OnlyA_or_B = 2; 
+  621   2        }
+  622   1      
+  623   1        
+  624   1      }
+  625          
+  626          /*
+  627          说明：用于在原始斜视图的视角下寻找元素
+  628          结果交给俯视图相关逻辑，补线放在俯视图中
+  629          */
+  630          void Normal_Image_StatusCheck(void)
+  631          {
+  632   1        Mapping_Point_To_IPM(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);      //把斜视图中找到的角点映射�
+             -�俯视图
+  633   1        
+  634   1        if(Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B) == 2)    //判断为十字
+  635   1        {
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 11  
 
-  637   1        else if (Found_B == 1 && Length_B >= Min_Length && AB_Exist == 0)    //仅右侧合格
-  638   1        {
-  639   2          OnlyA_or_B = 2; 
-  640   2        }
-  641   1      
+  636   2          Cross_Statemachine(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);
+  637   2        }
+  638   1        else
+  639   1        {
+  640   2          //圆环状态机
+  641   2        }
   642   1      }
   643          
-  644          void Find_MidLine(void)
-  645          {
-  646   1        int16 i = 0;
-  647   1        //找中线
-  648   1        memset(Mid_Line , -1 , sizeof(Mid_Line));           //初始化为-1
-  649   1        if(Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B) == 2)    //判断为十字
-  650   1        {
-  651   2          Cross_Statemachine(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);
-  652   2        }
-  653   1        else
-  654   1        {
-  655   2          //圆环状态机
-  656   2        }
-  657   1        
-  658   1      
-  659   1        for(i = GRAY_H - 1 ; i >= 0 ; i --)
-  660   1        {
-  661   2          if(L_Edge[i] >= 0 && R_Edge[i] > 0 )            //假如，左右两边都可以找到边界（左边界贴�
-             -�图像第0列也是合法的）
-  662   2          {
-  663   3            Mid_Line[i] = (L_Edge[i] + R_Edge[i]) >> 1;
-  664   3          }
-  665   2          else if(RE_State == Cross_State_OnlyA && L_Edge[i] >= 0 && i >= 30 && i <= 49)
-  666   2          {
-  667   3            Mid_Line[i] = L_Edge[i] + Half_Width[i - 30];     //OnlyA：左侧为人为补出的边界，右侧丢�
-             -�时用半宽兜底
-  668   3            // Mid_Line[i] = (L_Edge[i] + GRAY_W) >> 1;         //OnlyA：左侧为人为补出的边界，右侧丢�
-             -�时用半宽兜底
-  669   3            if(Mid_Line[i] >= GRAY_H)
-  670   3            {
-  671   4              Mid_Line[i] = -1;                                   //超出边界，失效
-  672   4            }
-  673   3          }
-  674   2          else if(RE_State == Cross_State_OnlyB && R_Edge[i] >= 0 && i >= 30 && i <= 49)
-  675   2          {
-  676   3            Mid_Line[i] = R_Edge[i] - Half_Width[i - 30];
-  677   3            // Mid_Line[i] = R_Edge[i] >> 1;
-  678   3            if(Mid_Line[i] <= 0)
-  679   3            {
-  680   4              Mid_Line[i] = -1;                                   //超出边界，失效
-  681   4            }
-  682   3          }
-  683   2          else if(R_Edge[i] < 0 && L_Edge[i] >= 0)          //右侧丢线且左侧有效（含左边界贴第0列）
-  684   2          {
-  685   3            if(i >= GRAY_H - 10)
-  686   3            { 
-  687   4              Mid_Line[i] = (L_Edge[i] + GRAY_W) >> 1; 
-  688   4            }     
-  689   3          }
-  690   2          else if(L_Edge[i] <= 0 && R_Edge[i] > 0)          //左侧丢线且右侧有效
-  691   2          {
-  692   3            if(i >= GRAY_H - 10)
+  644          //重映射
+  645          void Mapping_Point_To_IPM(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_
+             -AorB_StateFlag)
+  646          {
+  647   1        uint8 i;
+  648   1        uint8 j;
+  649   1        int16 IPM_Row;   //内部暂存的Y
+  650   1        int16 IPM_Col;   //内部暂存的X
+  651   1      
+  652   1        Mapping_PointA_Valid = 0;          //若映射有效则置1
+  653   1        Mapping_PointB_Valid = 0;      //若映射有效则置1
+  654   1      
+  655   1        if(AB_StateFlag == 1)
+  656   1        {
+  657   2          if(IPM_MapGrayToTop(A_X, A_Y, &IPM_Row, &IPM_Col) == 1)
+  658   2          {
+  659   3            Mapping_PointA_Y = IPM_Row;
+  660   3            Mapping_PointA_X = IPM_Col;
+  661   3            Mapping_PointA_Valid = 1;
+  662   3            for(i = 0; i < 3; i ++)
+  663   3            {
+  664   4              for(j = 0; j < 3; j ++)
+  665   4              {
+  666   5                tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
+  667   5              }
+  668   4            }
+  669   3      
+  670   3          }
+  671   2          if(IPM_MapGrayToTop(B_X, B_Y, &IPM_Row, &IPM_Col) == 1)
+  672   2          {
+  673   3            Mapping_PointB_Y = IPM_Row;
+  674   3            Mapping_PointB_X = IPM_Col;
+  675   3            Mapping_PointB_Valid = 1;
+  676   3            for(i = 0; i < 3; i ++)
+  677   3            {
+  678   4              for(j = 0; j < 3; j ++)
+  679   4              {
+  680   5                tft180_draw_point((Mapping_PointB_X - j), (Mapping_PointB_Y - i), RGB565_BROWN);
+  681   5              }
+  682   4            }
+  683   3          }
+  684   2        }
+  685   1        else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 1) //只有A点
+  686   1        {
+  687   2          if(IPM_MapGrayToTop(A_X, A_Y, &IPM_Row, &IPM_Col) == 1)
+  688   2          {
+  689   3            Mapping_PointA_Y = IPM_Row;
+  690   3            Mapping_PointA_X = IPM_Col;
+  691   3            Mapping_PointA_Valid = 1;
+  692   3            for(i = 0; i < 3; i ++)
   693   3            {
-  694   4              Mid_Line[i] = R_Edge[i] >> 1;
-  695   4            }
-  696   3          }
-  697   2          
-  698   2          if(Mid_Line[i] >= 0 )                   //左右都丢线时为-1，不画，防止画到界外
-  699   2          {
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 12  
+  694   4              for(j = 0; j < 3; j ++)
+  695   4              {
+  696   5                tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
+  697   5              }
+  698   4            }
+  699   3          }
+  700   2        }
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 12  
 
-  700   3            tft180_draw_point(Mid_Line[i], i, 0xF800 );       // 坐标为下采样后的坐标，可直接显示
-  701   3          }
-  702   2        }
-  703   1      }
-  704            
-  705          int16 Find_Error(int16 Mid_Line[], int16 L_Edge[], int16 R_Edge[])
-  706          {
-  707   1        uint8 Lose_LineTimes  = 0 ;                       //丢线次数
-  708   1        uint8 Forward_LookingLine = 0;                    //前瞻行，指定前进方向，因为摄像头算�
+  701   1        else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 2) //只有B点
+  702   1        {
+  703   2          if(IPM_MapGrayToTop(B_X, B_Y, &IPM_Row, &IPM_Col) == 1)
+  704   2          {
+  705   3            Mapping_PointB_Y = IPM_Row;
+  706   3            Mapping_PointB_X = IPM_Col;
+  707   3            Mapping_PointB_Valid = 1;
+  708   3            for(i = 0; i < 3; i ++)
+  709   3            {
+  710   4              for(j = 0; j < 3; j ++)
+  711   4              {
+  712   5                tft180_draw_point((Mapping_PointB_X - j), (Mapping_PointB_Y - i), RGB565_BROWN);
+  713   5              }
+  714   4            }
+  715   3          }
+  716   2        }
+  717   1        
+  718   1        IPM_Find_LenghtAB(Mapping_PointA_Valid, Mapping_PointB_Valid);
+  719   1      }
+  720          
+  721          
+  722          int16 Find_Error(int16 Mid_Line[], int16 L_Edge[], int16 R_Edge[])
+  723          {
+  724   1        uint8 Lose_LineTimes  = 0 ;                       //丢线次数
+  725   1        uint8 Forward_LookingLine = 0;                    //前瞻行，指定前进方向，因为摄像头算�
              -��有延迟，计算出结果时，小车已经前进一段距离
-  709   1        int32 ErrorWeighted_Sum = 0;                      //偏差加权和
-  710   1        int32 Weighted_Sum = 0;                 //权重和
-  711   1        int16 Top_threshold = 0;              //前瞻区域顶部两行偏差
-  712   1        int16 Lower_threshold = 0;              //前瞻区域底部两行偏差
-  713   1        int16 i;
-  714   1        End_Line = 0;                         //截至行
-  715   1      
-  716   1        RL_Result = 0;
-  717   1        Curve_deviation_threshold = 0;        //判断区域上下两部分权重偏差（语句须在声明之后�
+  726   1        int32 ErrorWeighted_Sum = 0;                      //偏差加权和
+  727   1        int32 Weighted_Sum = 0;                 //权重和
+  728   1        int16 Top_threshold = 0;              //前瞻区域顶部两行偏差
+  729   1        int16 Lower_threshold = 0;              //前瞻区域底部两行偏差
+  730   1        int16 i;
+  731   1        End_Line = 0;                         //截至行
+  732   1      
+  733   1        RL_Result = 0;
+  734   1        Curve_deviation_threshold = 0;        //判断区域上下两部分权重偏差（语句须在声明之后�
              -��C251 C89 规则）
-  718   1        for(i = (GRAY_H - 2); i > 0; i --)        //从底部开始找          
-  719   1        {
-  720   2          if(Mid_Line[i] < 0)
-  721   2          {
-  722   3            Lose_LineTimes ++;
-  723   3            if(Lose_LineTimes >= Max_LoseLineTimes)      //计算丢线次数
-  724   3            {
-  725   4              Lose_LineTimes = 0;
-  726   4              End_Line = GRAY_H - 10;             
-  727   4              break;
-  728   4            }
-  729   3          }
-  730   2          else                                          //Mid_Line[i] >= 0，有效行：清零计数并检查赛
+  735   1        for(i = (IPM_H - 2); i > 0; i --)       //从俯视图底部开始找         
+  736   1        {
+  737   2          if(Mid_Line[i] < 0)
+  738   2          {
+  739   3            Lose_LineTimes ++;
+  740   3            if(Lose_LineTimes >= Max_LoseLineTimes)      //计算丢线次数
+  741   3            {
+  742   4              Lose_LineTimes = 0;
+  743   4              End_Line = IPM_H - 10;              
+  744   4              break;
+  745   4            }
+  746   3          }
+  747   2          else                                          //Mid_Line[i] >= 0，有效行：清零计数并检查赛
              -道宽度
-  731   2          {
-  732   3            Lose_LineTimes = 0;
-  733   3            if(L_Edge[i] > 0 && R_Edge[i] > 0 && (R_Edge[i] - L_Edge[i]) < Min_RoadWeidth )     //判定赛道宽�
+  748   2          {
+  749   3            Lose_LineTimes = 0;
+  750   3            if(L_Edge[i] > 0 && R_Edge[i] > 0 && (R_Edge[i] - L_Edge[i]) < Min_RoadWeidth )     //判定赛道宽�
              -��是否比最小值大
-  734   3            {
-  735   4              End_Line = i;
-  736   4              RL_Result = (R_Edge[i] - L_Edge[i]);    //导出给主循环显示（本函数k在3ms中断里，不能
+  751   3            {
+  752   4              End_Line = i;
+  753   4              RL_Result = (R_Edge[i] - L_Edge[i]);    //导出给主循环显示（本函数k在3ms中断里，不能
              -直接画屏）
-  737   4              break;
-  738   4            }
-  739   3          }
-  740   2        }
-  741   1      
-  742   1        if(End_Line != 0)
-  743   1        {
-  744   2          Forward_LookingLine = End_Line + 3;   //只算数值，画线挪到主循环（本函数在3ms中断里�
+  754   4              break;
+  755   4            }
+  756   3          }
+  757   2        }
+  758   1      
+  759   1        if(End_Line != 0)
+  760   1        {
+  761   2          Forward_LookingLine = End_Line + 3;   //只算数值，画线挪到主循环（本函数在3ms中断里�
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 13  
+
              -��，软SPI不可重入）
-  745   2        }
-  746   1        else
-  747   1        {
-  748   2          Forward_LookingLine = 38;                //如果End_line没找到，默认值
-  749   2        }
-  750   1      
-  751   1        if(Forward_LookingLine > Forward_LookingLine_Min )
-  752   1        {
-  753   2          Forward_LookingLine = Forward_LookingLine_Min;
-  754   2        }
-  755   1        else if (Forward_LookingLine < Forward_LookingLine_Max)
-  756   1        {
-  757   2          Forward_LookingLine = Forward_LookingLine_Max;
-  758   2        }
-  759   1        Forward_LookingLine_Out = Forward_LookingLine;  //导出给主循环画前瞻线
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 13  
-
-  760   1        
-  761   1        for(i = -4; i <= 4; i ++ )    //从截至行往下开始
-  762   1        {
-  763   2          if(Mid_Line[(Forward_LookingLine + i)] >= 0)
-  764   2            {
-  765   3              ErrorWeighted_Sum += ( (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind) * Weight[(i + 4)]);
-  766   3              Weighted_Sum +=  Weight[(i + 4)];
-  767   3              if((Forward_LookingLine + i ) < (Forward_LookingLine - 2))
-  768   3              {
-  769   4                Top_threshold += (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind);
-  770   4              }
-  771   3              else if((Forward_LookingLine + i) > (Forward_LookingLine +  2))
-  772   3              {
-  773   4                Lower_threshold += (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind);
-  774   4              }
-  775   3            }
-  776   2          else
-  777   2          {
-  778   3            continue;
-  779   3          }
-  780   2        }
-  781   1        if(Top_threshold != 0 && Lower_threshold != 0)
-  782   1        {
-  783   2          Curve_deviation_threshold = Top_threshold - Lower_threshold;
-  784   2        }
-  785   1      
-  786   1        if(Weighted_Sum > 0)      
-  787   1        {
-  788   2          Error_Out = (int16)(((ErrorWeighted_Sum * 5) / Weighted_Sum) * 2);    
-  789   2        }
-  790   1        return Error_Out;
-  791   1      }
-  792          
-  793          
-  794          
-  795          /*
-  796          传入参数 1—4 A,B点的坐标
-  797               5：A,B点是否同时存在
-  798               6：A,B点哪个点单独出现 （1.A点    2.B点）
-  799          
-  800          返回参数 0. 无意义
-  801              1，判断为圆环
-  802              2. 判断为十字
-  803          */
-  804          uint8 Distinguish_Circle_Cross(uint16 A_Y, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_AorB_StateFlag)
-  805          {
-  806   1        uint8 i;
-  807   1        uint8 Quallied_Num;          //左侧/右侧边界有值的行数
-  808   1      
-  809   1        Quallied_Num = 0;
-  810   1      
-  811   1        if(AB_StateFlag == 1)  //A,B点同时存在
-  812   1        {
-  813   2          //加延时确认
-  814   2          Key_PointExisi_Flag ++;
-  815   2          if(Key_PointExisi_Flag >= Confirm_Delay)
-  816   2          {
-  817   3            Key_PointExisi_Flag = 0;
-  818   3            return 2;
-  819   3          }
-  820   2        }
-  821   1        else
-  822   1        {
-  823   2          Key_PointExisi_Flag = 0;
-  824   2        }
+  762   2        }
+  763   1        else
+  764   1        {
+  765   2          Forward_LookingLine = 38;                //如果End_line没找到，默认值
+  766   2        }
+  767   1      
+  768   1        if(Forward_LookingLine > Forward_LookingLine_Min )
+  769   1        {
+  770   2          Forward_LookingLine = Forward_LookingLine_Min;
+  771   2        }
+  772   1        else if (Forward_LookingLine < Forward_LookingLine_Max)
+  773   1        {
+  774   2          Forward_LookingLine = Forward_LookingLine_Max;
+  775   2        }
+  776   1        Forward_LookingLine_Out = Forward_LookingLine;  //导出给主循环画前瞻线
+  777   1        
+  778   1        for(i = -4; i <= 4; i ++ )    //从截至行往下开始
+  779   1        {
+  780   2          if(Mid_Line[(Forward_LookingLine + i)] >= 0)
+  781   2            {
+  782   3              ErrorWeighted_Sum += ( (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind) * Weight[(i + 4)]);
+  783   3              Weighted_Sum +=  Weight[(i + 4)];
+  784   3              if((Forward_LookingLine + i ) < (Forward_LookingLine - 2))
+  785   3              {
+  786   4                Top_threshold += (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind);
+  787   4              }
+  788   3              else if((Forward_LookingLine + i) > (Forward_LookingLine +  2))
+  789   3              {
+  790   4                Lower_threshold += (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind);
+  791   4              }
+  792   3            }
+  793   2          else
+  794   2          {
+  795   3            continue;
+  796   3          }
+  797   2        }
+  798   1        if(Top_threshold != 0 && Lower_threshold != 0)
+  799   1        {
+  800   2          Curve_deviation_threshold = Top_threshold - Lower_threshold;
+  801   2        }
+  802   1      
+  803   1        if(Weighted_Sum > 0)      
+  804   1        {
+  805   2          Error_Out = (int16)(((ErrorWeighted_Sum * 5) / Weighted_Sum) * 2);    
+  806   2        }
+  807   1        return Error_Out;
+  808   1      }
+  809          
+  810          /*
+  811          传入参数 1—4 A,B点的坐标
+  812               5：A,B点是否同时存在
+  813               6：A,B点哪个点单独出现 （1.A点    2.B点）
+  814          
+  815          返回参数 0. 无意义
+  816              1，判断为圆环
+  817              2. 判断为十字
+  818          */
+  819          uint8 Distinguish_Circle_Cross(uint16 A_Y, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_AorB_StateFlag)
+  820          {
+  821   1        uint8 i;
+  822   1        uint8 Quallied_Num;          //左侧/右侧边界有值的行数
+  823   1      
+  824   1        Quallied_Num = 0;
   825   1      
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 14  
+  826   1        if(AB_StateFlag == 1)  //A,B点同时存在
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 14  
 
-  826   1      
-  827   1        switch (Only_AorB_StateFlag)
-  828   1        {
-  829   2          case 1:
-  830   2            Key_PointExisi_Flag ++;
-  831   2            if(Key_PointExisi_Flag >= Confirm_Delay)
-  832   2            {
-  833   3              Key_PointExisi_Flag = 0;
-  834   3              for(i = A_Y; i >= (A_Y - 10); i --)
-  835   3              {
-  836   4                if(R_Edge[i] >= 0)
-  837   4                {
-  838   5                  Quallied_Num ++;
-  839   5                }
-  840   4              }
-  841   3              if(Quallied_Num >= 6)            //右侧边界连续，是圆环
-  842   3              {
-  843   4                return 1;
-  844   4              }
-  845   3              else
-  846   3              {
-  847   4                return 2;
-  848   4              }
-  849   3            }
-  850   2          break;
-  851   2        
-  852   2          case 2:
-  853   2            //加延时确认
-  854   2            Key_PointExisi_Flag ++;
-  855   2            if(Key_PointExisi_Flag >= Confirm_Delay)
-  856   2            {
-  857   3              Key_PointExisi_Flag = 0;
-  858   3              for(i = B_Y; i >= (B_Y - 10); i --)
-  859   3              {
-  860   4                if(L_Edge[i] >= 0)
-  861   4                {
-  862   5                  Quallied_Num ++;
-  863   5                }
-  864   4              }
-  865   3              if(Quallied_Num >= 6)
-  866   3              {
-  867   4                return 1;
-  868   4              }
-  869   3              else
-  870   3              {
-  871   4                return 2;
-  872   4              }
-  873   3            }
-  874   2          break;
-  875   2        
-  876   2          default:
-  877   2          break;
-  878   2        }
-  879   1      
-  880   1      
-  881   1        return 0;
-  882   1      }
-  883          /*
-  884          说明
-  885          可优化的点 1.在丢线之后重新寻找的逻辑里面，可以不用从中线开始找，从最后
+  827   1        {
+  828   2          //加延时确认
+  829   2          Key_PointExisi_Flag ++;
+  830   2          if(Key_PointExisi_Flag >= Confirm_Delay)
+  831   2          {
+  832   3            Key_PointExisi_Flag = 0;
+  833   3            return 2;
+  834   3          }
+  835   2        }
+  836   1        else
+  837   1        {
+  838   2          Key_PointExisi_Flag = 0;
+  839   2        }
+  840   1      
+  841   1      
+  842   1        switch (Only_AorB_StateFlag)
+  843   1        {
+  844   2          case 1:
+  845   2            Key_PointExisi_Flag ++;
+  846   2            if(Key_PointExisi_Flag >= Confirm_Delay)
+  847   2            {
+  848   3              Key_PointExisi_Flag = 0;
+  849   3              for(i = A_Y; i >= (A_Y - 10); i --)
+  850   3              {
+  851   4                if(R_Edge[i] >= 0)
+  852   4                {
+  853   5                  Quallied_Num ++;
+  854   5                }
+  855   4              }
+  856   3              if(Quallied_Num >= 6)            //右侧边界连续，是圆环
+  857   3              {
+  858   4                return 1;
+  859   4              }
+  860   3              else
+  861   3              {
+  862   4                return 2;
+  863   4              }
+  864   3            }
+  865   2          break;
+  866   2        
+  867   2          case 2:
+  868   2            //加延时确认
+  869   2            Key_PointExisi_Flag ++;
+  870   2            if(Key_PointExisi_Flag >= Confirm_Delay)
+  871   2            {
+  872   3              Key_PointExisi_Flag = 0;
+  873   3              for(i = B_Y; i >= (B_Y - 10); i --)
+  874   3              {
+  875   4                if(L_Edge[i] >= 0)
+  876   4                {
+  877   5                  Quallied_Num ++;
+  878   5                }
+  879   4              }
+  880   3              if(Quallied_Num >= 6)
+  881   3              {
+  882   4                return 1;
+  883   4              }
+  884   3              else
+  885   3              {
+  886   4                return 2;
+  887   4              }
+  888   3            }
+  889   2          break;
+  890   2        
+  891   2          default:
+  892   2          break;
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 15  
+
+  893   2        }
+  894   1      
+  895   1      
+  896   1        return 0;
+  897   1      }
+  898          /*
+  899          说明
+  900          可优化的点 1.在丢线之后重新寻找的逻辑里面，可以不用从中线开始找，从最后
              -一个找到点的位置，同时向左右两边找即可
-  886          BUG1.左侧或者右侧在其中一边丢线的时候，进入补中线的条件缺少等于0，此时，
+  901          BUG1.左侧或者右侧在其中一边丢线的时候，进入补中线的条件缺少等于0，此时，
              -由于八邻域仍在运行见下方
-  887              if(LW <= 2 && LH >= 3 && (Image1[LW][LH - 1] == WHITE || Image1[LW][LH - 3] == WHITE))//检测上方是
+  902              if(LW <= 2 && LH >= 3 && (Image1[LW][LH - 1] == WHITE || Image1[LW][LH - 3] == WHITE))//检测上方是
              -否为白色像素
-  888              {
-C251 COMPILER V5.60.0,  Gray                                                               01/12/26  17:36:57  PAGE 15  
-
-  889                LastX_L = LW;
-  890                LastY_L = LH;
-  891                LH = LH - 1;
-  892                Lfound = 1;
-  893                L_Edge[LH] = LW ;
-  894              }
-  895          可见L_Edge的值变成了0，故无法进入补中线的逻辑
-  896          BUG2.在边缘向上的途中，会把左右边界的值设为0与187，最终导致得到错误中线
-  897          修改.在八邻域判断横向部分改为仅判断十字的下边缘，假如连上边缘也一起判�
+  903              {
+  904                LastX_L = LW;
+  905                LastY_L = LH;
+  906                LH = LH - 1;
+  907                Lfound = 1;
+  908                L_Edge[LH] = LW ;
+  909              }
+  910          可见L_Edge的值变成了0，故无法进入补中线的逻辑
+  911          BUG2.在边缘向上的途中，会把左右边界的值设为0与187，最终导致得到错误中线
+  912          修改.在八邻域判断横向部分改为仅判断十字的下边缘，假如连上边缘也一起判�
              -�，那么在一边丢线的时候，丢线一侧的爬线会不可避免的爬到另一边，目前没有好的解决�
              -�法。
-  898          */
-*** WARNING C183 IN LINE 502 OF ..\..\Harderware\Gray.c: dead assignment eliminated
-*** WARNING C183 IN LINE 503 OF ..\..\Harderware\Gray.c: dead assignment eliminated
-*** WARNING C183 IN LINE 725 OF ..\..\Harderware\Gray.c: dead assignment eliminated
+  913          */
+*** WARNING C183 IN LINE 499 OF ..\..\Harderware\Gray.c: dead assignment eliminated
+*** WARNING C183 IN LINE 500 OF ..\..\Harderware\Gray.c: dead assignment eliminated
+*** WARNING C183 IN LINE 742 OF ..\..\Harderware\Gray.c: dead assignment eliminated
 
 
 Module Information          Static   Overlayable
 ------------------------------------------------
   code size            =    ------     ------
-  ecode size           =      5072     ------
+  ecode size           =      4353     ------
   data size            =    ------     ------
   idata size           =    ------     ------
   pdata size           =    ------     ------
-  xdata size           =      6599         65
+  xdata size           =      6599         47
   xdata-const size     =    ------     ------
   edata size           =    ------     ------
   bit size             =    ------     ------
