@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 1   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE Gray
@@ -66,7 +66,7 @@ stmt  level    source
    52          uint16 RW_UpdateLast = 0;
    53          
    54          //找到的角点
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 2   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 2   
 
    55          uint16 AX = 0;
    56          uint16 AY = 0;
@@ -134,7 +134,7 @@ stmt  level    source
   115   3            Total_Gray += Temp_Gray;      
   116   3          }
   117   2        }
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 3   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 3   
 
   118   1      
   119   1        /*
@@ -202,7 +202,7 @@ stmt  level    source
   180   1        int16  x_left;
   181   1        uint8  re_found;  //重新找到线的标志位
   182   1        uint8  Fake_Edge = 0;   //如果是在边界点处向上延伸得到的LX，那么这个标志位置1
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 4   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 4   
 
   183   1        int16  i;
   184   1        int16  j;
@@ -270,7 +270,7 @@ stmt  level    source
   243   3            for(i = 0; i < 8; i++)       //设置寻找点的坐标偏移
   244   3            {
   245   4              nx = LW + LX_Plus[i];
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 5   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 5   
 
   246   4              ny = LH + LY_Plus[i];
   247   4      
@@ -338,7 +338,7 @@ stmt  level    source
   308   2      
   309   2          //丢线逻辑
   310   2          if(Lfound == 0)
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 6   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 6   
 
   311   2          {
   312   3            NOFind_DiffFlagL = 1;   //丢线
@@ -406,7 +406,7 @@ stmt  level    source
   373   2          Rfound = 0;   //初始时，清零，保证逻辑可以正常进入
   374   2      
   375   2          //爬到图像右边界且上方是白色,贴着图像边缘直接向上延伸
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 7   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 7   
 
   376   2          if(RW >= GRAY_W - 3 && RH >= 3 && (Image1[RW][RH - 1] == WHITE || Image1[RW][RH - 3] == WHITE))
   377   2          {
@@ -474,7 +474,7 @@ stmt  level    source
   439   5              }
   440   4              if(x_left >= 2 && x_left < GRAY_W - 1 &&
   441   4                 Image1[x_left][y] == WHITE && Image1[x_left + 1][y] == BLACK)
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 8   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 8   
 
   442   4              {
   443   5                LastX_R = RW;
@@ -542,7 +542,7 @@ stmt  level    source
   505   1      
   506   1        AB_Exist = 0;
   507   1        OnlyA_or_B = 0;
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 9   
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 9   
 
   508   1        Length_A = 0;     //每帧清零，避免上一帧陈旧值导致 A_Y-i 无符号下溢越界
   509   1        Length_B = 0;
@@ -610,7 +610,7 @@ stmt  level    source
   570   3            if(Image1[BX][i] == BLACK && (Image1[BX][i - 2] == WHITE && Image1[BX][i - 3] == WHITE))
   571   3            {
   572   4              BY = i;
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 10  
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 10  
 
   573   4              Found_B = 1;           //找到B点
   574   4              break;
@@ -678,7 +678,7 @@ stmt  level    source
   633   1        
   634   1        if(Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B) == 2)    //判断为十字
   635   1        {
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 11  
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 11  
 
   636   2          Cross_Statemachine(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);
   637   2        }
@@ -746,7 +746,7 @@ stmt  level    source
   698   4            }
   699   3          }
   700   2        }
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 12  
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 12  
 
   701   1        else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 2) //只有B点
   702   1        {
@@ -814,7 +814,7 @@ stmt  level    source
   759   1        if(End_Line != 0)
   760   1        {
   761   2          Forward_LookingLine = End_Line + 3;   //只算数值，画线挪到主循环（本函数在3ms中断里�
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 13  
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 13  
 
              -��，软SPI不可重入）
   762   2        }
@@ -882,7 +882,7 @@ stmt  level    source
   824   1        Quallied_Num = 0;
   825   1      
   826   1        if(AB_StateFlag == 1)  //A,B点同时存在
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 14  
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 14  
 
   827   1        {
   828   2          //加延时确认
@@ -950,7 +950,7 @@ stmt  level    source
   890   2        
   891   2          default:
   892   2          break;
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  04:10:13  PAGE 15  
+C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 15  
 
   893   2        }
   894   1      

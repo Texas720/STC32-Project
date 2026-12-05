@@ -342,9 +342,26 @@ void IPM_FindEdge(void)
 	IPM_NOFind_DiffFlagL = 0;	//每帧开始时清除丢线标志
 	Lfound = 1;				// 置0 ，表示进入丢线逻辑
 	//找第一个边界
+
+
+	//寻找初始有意义的行(逆透视过后，有些行超出视角，那这一行全白)
+	for(i = (IPM_H - 1); i > 0; i --)
+	{
+		if(IPM_V[i] < 0 || IPM_V[i] >= MT9V03X_H)
+		{
+			continue;
+		}
+		else
+		{
+			LH = i;
+			break;
+		}
+	}
+
 	for(i = IPM_W / 2; i > 0 ; i --)
 	{
-		if(IPM_Image[LH][i] == WHITE && IPM_Image[LH][i - 1] == BLACK)
+
+		if(IPM_Image[LH][i] == WHITE && IPM_Image[LH][i - 1] == BLACK && IPM_U[LH][i] != IPM_U_NONE)
 		{
 			LW = i;
 			Fake_Edge = 0;
@@ -364,7 +381,7 @@ void IPM_FindEdge(void)
 	while(LH >= 0 && IPM_NOFind_DiffFlagL == 0 && step < 400)
 	{
 
-		// tft180_draw_point(LW, LH, RGB565_GREEN);
+		tft180_draw_point(LW, LH, RGB565_GREEN);
 		if(Fake_Edge != 1)
 		{
 			IPM_L_Edge[LH] = LW;			// 角标是行数，内容是列数
@@ -391,8 +408,9 @@ void IPM_FindEdge(void)
 				nx = LW + IPM_LX_Plus[i];
 				ny = LH + IPM_LY_Plus[i];
 
-				//越界检查
-				if(nx < 1 || nx >= IPM_W || ny < 0 || ny >= IPM_H)
+				//越界检查；同时跳过视野外（那里是填的白，不是赛道）
+				if(nx < 1 || nx >= IPM_W || ny < 0 || ny >= IPM_H
+				   || IPM_U[ny][nx] == IPM_U_NONE)
 				{
 					continue;
 				}
@@ -425,6 +443,11 @@ void IPM_FindEdge(void)
 				x_right = LW + r;
 				x_left  = LW - r;
 
+				if( x_left < 1 || x_right >= IPM_W ||
+					IPM_U[LH][x_left] == IPM_U_NONE || IPM_U[LH][x_right] == IPM_U_NONE)
+				{
+					continue;
+				}
 				if(x_right >= 2 && x_right < IPM_W- 1 &&
 				   IPM_Image[y][x_right] == WHITE && IPM_Image[y][x_right - 1] == BLACK)
 				{
@@ -464,8 +487,9 @@ void IPM_FindEdge(void)
 				//横向方向寻找
 				for (j = IPM_W / 2 ; j >= 1; j--)
 				{
-					if ((IPM_Image[i][j] == WHITE && IPM_Image[i][j - 1] == BLACK)
-						 || (i > 0 && IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK))
+					if (IPM_U[i][j] != IPM_U_NONE
+						&& ((IPM_Image[i][j] == WHITE && IPM_Image[i][j - 1] == BLACK)
+						|| (i > 0 && IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK)))
 					{
 						LW = j;
 						LH = i;
@@ -489,10 +513,23 @@ void IPM_FindEdge(void)
 	IPM_NOFind_DiffFlagR = 0;	//每帧开始时清除丢线标志
 	Rfound = 1;				//置0，表示进入丢线逻辑
 
+	for(i = (IPM_H - 1); i > 0; i --)
+	{
+		if(IPM_V[i] < 0 || IPM_V[i] >= MT9V03X_H)
+		{
+			continue;
+		}
+		else
+		{
+			RH = i;
+			break;
+		}
+	}
+
 	//找第一个边界
 	for(i = IPM_W / 2; i <= IPM_W - 2 ; i ++)
 	{
-		if(IPM_Image[RH][i] == WHITE && IPM_Image[RH][i + 1] == BLACK)
+		if(IPM_Image[RH][i] == WHITE && IPM_Image[RH][i + 1] == BLACK && IPM_U[RH][i] != IPM_U_NONE)
 		{
 			RW = i;
 			Fake_Edge = 0; 
@@ -511,8 +548,7 @@ void IPM_FindEdge(void)
 	
 	while(RH >= 0 && IPM_NOFind_DiffFlagR == 0 && step1 < 400)
 	{
-
-		// tft180_draw_point(RW, RH, RGB565_CYAN);  //青色
+		tft180_draw_point(RW, RH, RGB565_CYAN);  //青色
 		if(Fake_Edge != 1)
 		{
 			IPM_R_Edge[RH] = RW;
@@ -535,11 +571,13 @@ void IPM_FindEdge(void)
 		{
 			for(i = 0; i < 8; i++)
 			{
+
 				nx = RW + IPM_RX_Plus[i];
 				ny = RH + IPM_RY_Plus[i];
 
 				//越界检查
-				if(nx < 1 || nx >= IPM_W - 1 || ny < 0 || ny >= IPM_H)
+				if(nx < 1 || nx >= IPM_W - 1 || ny < 0 || ny >= IPM_H
+				   || IPM_U[ny][nx] == IPM_U_NONE)
 				{
 					continue;
 				}
@@ -572,6 +610,12 @@ void IPM_FindEdge(void)
 			{
 				x_right = RW + r;
 				x_left  = RW - r;
+				
+				if( x_left < 1 || x_right >= IPM_W ||
+					IPM_U[RH][x_left] == IPM_U_NONE || IPM_U[RH][x_right] == IPM_U_NONE)
+				{
+					continue;
+				}
 
 				if(x_right >= 2 && x_right < IPM_W - 1 &&
 				   IPM_Image[y][x_right] == WHITE && IPM_Image[y][x_right + 1] == BLACK)
@@ -608,8 +652,9 @@ void IPM_FindEdge(void)
 			{
 				for(j = IPM_W / 2 ; j <= IPM_W - 2 ; j++)
 				{
-					if ((IPM_Image[i][j] == WHITE && IPM_Image[i][j + 1] == BLACK)
-						|| (i > 0 && IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK))
+					if (IPM_U[i][j] != IPM_U_NONE
+						&& ((IPM_Image[i][j] == WHITE && IPM_Image[i][j + 1] == BLACK)
+							|| (i > 0 && IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK)))
 					{
 						RW = j;
 						RH = i;

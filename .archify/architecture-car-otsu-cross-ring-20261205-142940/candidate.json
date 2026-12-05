@@ -1,0 +1,558 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "小车测试（大津法）十字 + 圆环 · 整体架构",
+    "locale": "zh-CN",
+    "output": "car-otsu-cross-ring.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Texas720/-------------------",
+      "link_mode": "web",
+      "revision": "a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7"
+    }
+  },
+  "components": [
+    {
+      "id": "camera",
+      "type": "external",
+      "label": "MT9V03X 摄像头",
+      "sublabel": "188×120 灰度 · INT1 场中断 + DMA",
+      "sources": [
+        {
+          "path": "project/user/main.c",
+          "line": 126,
+          "end_line": 127
+        },
+        {
+          "path": "project/user/isr.c",
+          "line": 382,
+          "end_line": 395
+        }
+      ],
+      "pos": [
+        328,
+        40
+      ],
+      "size": [
+        220,
+        64
+      ]
+    },
+    {
+      "id": "otsu",
+      "type": "backend",
+      "label": "大津法求阈值",
+      "sublabel": "直方图类间方差最大 · 每 2 帧",
+      "sources": [
+        {
+          "path": "Harderware/Gray.c",
+          "line": 92,
+          "end_line": 158
+        }
+      ],
+      "pos": [
+        306,
+        334
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "map",
+      "type": "database",
+      "label": "IPM 映射表 U/V",
+      "sublabel": "开机算一次 · 每格存源图坐标",
+      "sources": [
+        {
+          "path": "Harderware/IPM.c",
+          "line": 65,
+          "end_line": 137
+        }
+      ],
+      "pos": [
+        80,
+        334
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "ipm",
+      "type": "backend",
+      "label": "逆透视 IPM",
+      "sublabel": "90×60 俯视图 · 逐格反查",
+      "sources": [
+        {
+          "path": "Harderware/IPM.c",
+          "line": 143,
+          "end_line": 169
+        }
+      ],
+      "pos": [
+        118,
+        454
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "topo_edge",
+      "type": "backend",
+      "label": "俯视图寻边界",
+      "sublabel": "IPM_FindEdge · 八邻域爬线",
+      "sources": [
+        {
+          "path": "Harderware/IPM.c",
+          "line": 309,
+          "end_line": 359
+        }
+      ],
+      "pos": [
+        200,
+        574
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "oblique_edge",
+      "type": "backend",
+      "label": "斜视图寻线",
+      "sublabel": "2×2 下采样二值化 + 爬线",
+      "sources": [
+        {
+          "path": "project/user/main.c",
+          "line": 169,
+          "end_line": 183
+        },
+        {
+          "path": "Harderware/Gray.c",
+          "line": 161,
+          "end_line": 230
+        }
+      ],
+      "pos": [
+        537,
+        214
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "keypoint",
+      "type": "backend",
+      "label": "A/B 角点检测",
+      "sublabel": "行扫描黑白跳变 · 左右对称",
+      "sources": [
+        {
+          "path": "Harderware/Gray.c",
+          "line": 484,
+          "end_line": 534
+        }
+      ],
+      "pos": [
+        532,
+        334
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "verdict",
+      "type": "backend",
+      "icon": "decision",
+      "label": "圆环 / 十字判别",
+      "sublabel": "单侧连续 6 行 → 圆环",
+      "sources": [
+        {
+          "path": "Harderware/Gray.c",
+          "line": 819,
+          "end_line": 897
+        }
+      ],
+      "pos": [
+        547,
+        454
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "cross_sm",
+      "type": "backend",
+      "icon": "decision",
+      "label": "十字状态机",
+      "sublabel": "5 状态 · 斜率外推补线",
+      "sources": [
+        {
+          "path": "Harderware/Element.c",
+          "line": 74,
+          "end_line": 131
+        },
+        {
+          "path": "Harderware/Element.c",
+          "line": 232,
+          "end_line": 305
+        }
+      ],
+      "pos": [
+        542,
+        574
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "midline",
+      "type": "backend",
+      "label": "中线计算",
+      "sublabel": "丢线兜底 · 十字区半宽",
+      "sources": [
+        {
+          "path": "Harderware/IPM.c",
+          "line": 702,
+          "end_line": 752
+        }
+      ],
+      "pos": [
+        237,
+        694
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "tft",
+      "type": "external",
+      "label": "TFT180 显示屏",
+      "sublabel": "俯视图 + 中线/补线点",
+      "sources": [
+        {
+          "path": "project/user/main.c",
+          "line": 166
+        },
+        {
+          "path": "Harderware/IPM.c",
+          "line": 747,
+          "end_line": 750
+        }
+      ],
+      "pos": [
+        125,
+        892
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "turn",
+      "type": "backend",
+      "icon": "clock",
+      "label": "转向环",
+      "sublabel": "3ms · PD + e|e| 平方项",
+      "sources": [
+        {
+          "path": "Harderware/pit.c",
+          "line": 33,
+          "end_line": 37
+        },
+        {
+          "path": "Harderware/Gray.c",
+          "line": 722,
+          "end_line": 808
+        },
+        {
+          "path": "Harderware/Servo.c",
+          "line": 29,
+          "end_line": 52
+        }
+      ],
+      "pos": [
+        572,
+        938
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "speed",
+      "type": "backend",
+      "icon": "clock",
+      "label": "速度环",
+      "sublabel": "10ms · 增量式 PI · 目标 100",
+      "sources": [
+        {
+          "path": "Harderware/pit.c",
+          "line": 39,
+          "end_line": 42
+        },
+        {
+          "path": "Harderware/Motor.c",
+          "line": 28,
+          "end_line": 60
+        }
+      ],
+      "pos": [
+        768,
+        938
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "encoder",
+      "type": "external",
+      "label": "双编码器",
+      "sublabel": "PWMA / PWMC 正交计数",
+      "sources": [
+        {
+          "path": "Harderware/Encoder.c",
+          "line": 16,
+          "end_line": 39
+        }
+      ],
+      "pos": [
+        788,
+        756
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "servo",
+      "type": "external",
+      "label": "舵机",
+      "sublabel": "50Hz · 中值 780",
+      "sources": [
+        {
+          "path": "Harderware/Servo.c",
+          "line": 15,
+          "end_line": 26
+        }
+      ],
+      "pos": [
+        592,
+        1128
+      ],
+      "size": [
+        120,
+        64
+      ]
+    },
+    {
+      "id": "motor",
+      "type": "external",
+      "label": "双电机",
+      "sublabel": "17kHz · 左右同速",
+      "sources": [
+        {
+          "path": "Harderware/Motor.c",
+          "line": 12,
+          "end_line": 26
+        }
+      ],
+      "pos": [
+        798,
+        1128
+      ],
+      "size": [
+        130,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "主循环 · 图像与元素（main.c）",
+      "wraps": [
+        "otsu",
+        "map",
+        "ipm",
+        "topo_edge",
+        "oblique_edge",
+        "keypoint",
+        "verdict",
+        "cross_sm",
+        "midline"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "PIT 定时中断 · 控制（pit.c）",
+      "wraps": [
+        "turn",
+        "speed"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cam-otsu",
+      "from": "camera",
+      "to": "otsu",
+      "label": "灰度帧",
+      "variant": "emphasis"
+    },
+    {
+      "id": "otsu-ipm",
+      "from": "otsu",
+      "to": "ipm",
+      "label": "阈值"
+    },
+    {
+      "id": "map-ipm",
+      "from": "map",
+      "to": "ipm",
+      "label": "查表",
+      "variant": "dashed"
+    },
+    {
+      "id": "ipm-topo",
+      "from": "ipm",
+      "to": "topo_edge",
+      "label": "二值俯视图"
+    },
+    {
+      "id": "cam-oblique",
+      "from": "camera",
+      "to": "oblique_edge",
+      "label": "灰度图"
+    },
+    {
+      "id": "oblique-key",
+      "from": "oblique_edge",
+      "to": "keypoint",
+      "label": "左右边界"
+    },
+    {
+      "id": "key-verdict",
+      "from": "keypoint",
+      "to": "verdict",
+      "label": "A/B 点"
+    },
+    {
+      "id": "verdict-cross",
+      "from": "verdict",
+      "to": "cross_sm",
+      "label": "判为十字",
+      "variant": "emphasis"
+    },
+    {
+      "id": "topo-mid",
+      "from": "topo_edge",
+      "to": "midline",
+      "label": "俯视边界"
+    },
+    {
+      "id": "cross-mid",
+      "from": "cross_sm",
+      "to": "midline",
+      "label": "补线后边界",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ipm-tft",
+      "from": "ipm",
+      "to": "tft",
+      "label": "俯视图",
+      "variant": "dashed"
+    },
+    {
+      "id": "mid-tft",
+      "from": "midline",
+      "to": "tft",
+      "label": "中线/补线点",
+      "variant": "dashed"
+    },
+    {
+      "id": "mid-turn",
+      "from": "midline",
+      "to": "turn",
+      "label": "偏差 Error"
+    },
+    {
+      "id": "turn-servo",
+      "from": "turn",
+      "to": "servo",
+      "label": "转角 PWM"
+    },
+    {
+      "id": "enc-speed",
+      "from": "encoder",
+      "to": "speed",
+      "label": "轮速"
+    },
+    {
+      "id": "speed-motor",
+      "from": "speed",
+      "to": "motor",
+      "label": "占空比"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "图像链路",
+      "items": [
+        "mt9v03x 出 188×120 灰度图，每 2 帧跑一次大津法，阈值全帧共用",
+        "IPM 90×60、每格 20mm，开机建表、每帧逐格反查源图",
+        "斜视图下采样成 94×60 单独爬线，与俯视图各有一套边界"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "元素判别",
+      "items": [
+        "A/B 点是斜视图上的黑白跳变点，映射到俯视图后再量十字宽度",
+        "Distinguish_Circle_Cross 返回 2 才进十字状态机，带帧确认延时",
+        "单侧 10 行内连续 6 行有边界判为圆环，圆环分支目前为空"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "控制",
+      "items": [
+        "pit_tim0 3ms：Find_Error 取前瞻区加权偏差，舵机 PD 含 e·|e| 平方项与 3:7 微分滤波",
+        "pit_tim1 10ms：双编码器平均速度做增量式 PI，左右轮同速输出",
+        "pit_tim2 1s：只给主循环一个 FPS 节拍"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "现状与底层",
+      "items": [
+        "RingElement.c/.h 整体被注释，圆环状态机尚未实现",
+        "Key_Process 无调用点、pit_tim3 未注册，按键链路未接入",
+        "libraries/ 是逐飞 STC32G 库：zf_common 时钟中断、zf_driver PIT/PWM/编码器、zf_device 相机与屏"
+      ]
+    }
+  ]
+}

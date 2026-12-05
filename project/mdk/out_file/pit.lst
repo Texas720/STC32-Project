@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  pit                                                                05/12/26  03:25:06  PAGE 1   
+C251 COMPILER V5.60.0,  pit                                                                05/12/26  23:00:51  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE pit
@@ -66,7 +66,7 @@ stmt  level    source
    54   1          if (++Key_Slow >= 10)       Key_Slow = 0;
    55   1      
    56   1          //计算帧数
-C251 COMPILER V5.60.0,  pit                                                                05/12/26  03:25:06  PAGE 2   
+C251 COMPILER V5.60.0,  pit                                                                05/12/26  23:00:51  PAGE 2   
 
    57   1          if (++TIM0_Count >= 1000)
    58   1          {

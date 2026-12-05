@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "1b28bd86-eb37-447b-b001-ff28f5b24bb5",
+  "input": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\candidate.json",
+  "output": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.html"
+}

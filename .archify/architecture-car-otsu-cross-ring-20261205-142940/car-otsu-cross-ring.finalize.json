@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-05T06:29:41.101Z",
+  "specification": {
+    "path": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\candidate.json",
+    "sha256": "e9353d041fd2d7edb48040c15c741bb0cccac494b1b05178166c53606bf5f901",
+    "bytes": 11242
+  },
+  "artifact": {
+    "path": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "D:\\DeepSeek HARNESS\\DeepSeek Harness.exe",
+        "C:\\Users\\HP\\.dsh\\profiles\\desktop\\node_modules\\@kadaliao\\dsh-archify\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\candidate.json",
+        "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "1b28bd86-eb37-447b-b001-ff28f5b24bb5",
+        "stage": "render",
+        "type": "architecture",
+        "input": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\candidate.json",
+        "output": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.html",
+        "error": "/components/9/sources/0 requests line 752, but Harderware/IPM.c has 725 lines at revision a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7.",
+        "diagnostics": [
+          {
+            "code": "repository-evidence/line-out-of-range",
+            "severity": "error",
+            "message": "/components/9/sources/0 requests line 752, but Harderware/IPM.c has 725 lines at revision a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7.",
+            "subject": {
+              "surface": "repository-evidence",
+              "path": "/components/9/sources/0",
+              "diagramType": "architecture",
+              "collection": "components",
+              "nodeId": "midline",
+              "componentId": "midline"
+            },
+            "evidence": {
+              "sourcePath": "Harderware/IPM.c",
+              "requestedLine": 752,
+              "lineCount": 725,
+              "revision": "a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7"
+            },
+            "supportedFixes": [
+              "use a line range that exists at the pinned revision"
+            ]
+          },
+          {
+            "code": "repository-evidence/line-out-of-range",
+            "severity": "error",
+            "message": "/components/10/sources/1 requests line 750, but Harderware/IPM.c has 725 lines at revision a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7.",
+            "subject": {
+              "surface": "repository-evidence",
+              "path": "/components/10/sources/1",
+              "diagramType": "architecture",
+              "collection": "components",
+              "nodeId": "tft",
+              "componentId": "tft"
+            },
+            "evidence": {
+              "sourcePath": "Harderware/IPM.c",
+              "requestedLine": 750,
+              "lineCount": 725,
+              "revision": "a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7"
+            },
+            "supportedFixes": [
+              "use a line range that exists at the pinned revision"
+            ]
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "repository-evidence/line-out-of-range",
+      "severity": "error",
+      "message": "/components/9/sources/0 requests line 752, but Harderware/IPM.c has 725 lines at revision a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/components/9/sources/0",
+        "diagramType": "architecture",
+        "collection": "components",
+        "nodeId": "midline",
+        "componentId": "midline"
+      },
+      "evidence": {
+        "sourcePath": "Harderware/IPM.c",
+        "requestedLine": 752,
+        "lineCount": 725,
+        "revision": "a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7"
+      },
+      "supportedFixes": [
+        "use a line range that exists at the pinned revision"
+      ]
+    },
+    {
+      "code": "repository-evidence/line-out-of-range",
+      "severity": "error",
+      "message": "/components/10/sources/1 requests line 750, but Harderware/IPM.c has 725 lines at revision a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/components/10/sources/1",
+        "diagramType": "architecture",
+        "collection": "components",
+        "nodeId": "tft",
+        "componentId": "tft"
+      },
+      "evidence": {
+        "sourcePath": "Harderware/IPM.c",
+        "requestedLine": 750,
+        "lineCount": 725,
+        "revision": "a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7"
+      },
+      "supportedFixes": [
+        "use a line range that exists at the pinned revision"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.finalize.json",
+    "summaryReceipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-05T06:29:41.729Z",
+  "durationMs": 627,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "disabled"
+  }
+}

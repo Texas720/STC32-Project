@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-smart-car-arch-20261205-143212\\candidate.json",
+    "sha256": "7de394bd57b6b422f882a6e6e866a30c5641917e5c77f5cc52e7024aa234f21b",
+    "bytes": 13857
+  },
+  "artifact": {
+    "path": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-smart-car-arch-20261205-143212\\smart-car-arch.html",
+    "sha256": "8830be00378e82605d672aa0abc473ab3a30facb2a41c44030b741bf13d9a774",
+    "bytes": 876723
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-smart-car-arch-20261205-143212\\smart-car-arch.finalize.json",
+    "summaryReceipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-smart-car-arch-20261205-143212\\smart-car-arch.finalize-summary.json",
+    "browserCheckReceipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-smart-car-arch-20261205-143212\\smart-car-arch.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4264,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

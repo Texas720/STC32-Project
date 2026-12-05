@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\workflow-car-otsu-cross-ring-20261205-155823\\candidate.json",
+    "sha256": "916d0bdf06f45c78803cc614d8687dddc3f58eb43758a3c6df34ee2b8636e953",
+    "bytes": 9801
+  },
+  "artifact": {
+    "path": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\workflow-car-otsu-cross-ring-20261205-155823\\car-otsu-cross-ring.html",
+    "sha256": "c324a77055591da93404e574d06bb45478b37573817f4f150c373d23af7f97e7",
+    "bytes": 858130
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\workflow-car-otsu-cross-ring-20261205-155823\\car-otsu-cross-ring.finalize.json",
+    "summaryReceipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\workflow-car-otsu-cross-ring-20261205-155823\\car-otsu-cross-ring.finalize-summary.json",
+    "browserCheckReceipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\workflow-car-otsu-cross-ring-20261205-155823\\car-otsu-cross-ring.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3631,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

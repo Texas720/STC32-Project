@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b139885a-9272-47f3-b50a-06ddf6db48b3",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-smart-car-arch-20261205-143212\\candidate.json",
+  "output": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-smart-car-arch-20261205-143212\\smart-car-arch.html",
+  "specification": {
+    "sha256": "7de394bd57b6b422f882a6e6e866a30c5641917e5c77f5cc52e7024aa234f21b",
+    "bytes": 13857
+  },
+  "artifact": {
+    "sha256": "8830be00378e82605d672aa0abc473ab3a30facb2a41c44030b741bf13d9a774",
+    "bytes": 876723
+  }
+}

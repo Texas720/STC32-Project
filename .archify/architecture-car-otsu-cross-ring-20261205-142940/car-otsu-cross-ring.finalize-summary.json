@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\candidate.json",
+    "sha256": "e9353d041fd2d7edb48040c15c741bb0cccac494b1b05178166c53606bf5f901",
+    "bytes": 11242
+  },
+  "artifact": {
+    "path": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "repository-evidence/line-out-of-range",
+      "severity": "error",
+      "message": "/components/9/sources/0 requests line 752, but Harderware/IPM.c has 725 lines at revision a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/components/9/sources/0",
+        "diagramType": "architecture",
+        "collection": "components",
+        "nodeId": "midline",
+        "componentId": "midline"
+      },
+      "evidence": {
+        "sourcePath": "Harderware/IPM.c",
+        "requestedLine": 752,
+        "lineCount": 725,
+        "revision": "a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7"
+      },
+      "supportedFixes": [
+        "use a line range that exists at the pinned revision"
+      ]
+    },
+    {
+      "code": "repository-evidence/line-out-of-range",
+      "severity": "error",
+      "message": "/components/10/sources/1 requests line 750, but Harderware/IPM.c has 725 lines at revision a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/components/10/sources/1",
+        "diagramType": "architecture",
+        "collection": "components",
+        "nodeId": "tft",
+        "componentId": "tft"
+      },
+      "evidence": {
+        "sourcePath": "Harderware/IPM.c",
+        "requestedLine": 750,
+        "lineCount": 725,
+        "revision": "a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7"
+      },
+      "supportedFixes": [
+        "use a line range that exists at the pinned revision"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 2,
+    "shown": 2,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.finalize.json",
+    "summaryReceipt": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\car-otsu-cross-ring.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 627,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\architecture-car-otsu-cross-ring-20261205-142940\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

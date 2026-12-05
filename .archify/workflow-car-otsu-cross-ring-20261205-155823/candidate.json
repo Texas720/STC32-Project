@@ -1,0 +1,466 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "小车循迹主流程：大津法 · 十字 · 圆环",
+    "locale": "zh-CN",
+    "output": "car-otsu-cross-ring.workflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Texas720/-------------------",
+      "link_mode": "web",
+      "revision": "a6d7f57f07fc02c7660ddf1aa6f6c8e7c4b808a7"
+    }
+  },
+  "lanes": [
+    {
+      "id": "capture",
+      "label": "采集与阈值"
+    },
+    {
+      "id": "slant",
+      "label": "斜视图分支"
+    },
+    {
+      "id": "topview",
+      "label": "俯视图分支"
+    },
+    {
+      "id": "element",
+      "label": "元素决策与补线"
+    },
+    {
+      "id": "control",
+      "label": "周期控制"
+    }
+  ],
+  "mainPath": [
+    "init",
+    "frame",
+    "otsu",
+    "bin",
+    "walk",
+    "key",
+    "judge",
+    "cross",
+    "mid",
+    "steer",
+    "act"
+  ],
+  "nodes": [
+    {
+      "id": "init",
+      "lane": "capture",
+      "col": 0,
+      "type": "backend",
+      "icon": "start",
+      "label": "上电初始化",
+      "sublabel": "时钟·摄像头·舵机·定时器",
+      "sources": [
+        {
+          "path": "project/user/main.c",
+          "line": 117,
+          "end_line": 137
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "lane": "capture",
+      "col": 1,
+      "type": "external",
+      "label": "帧就绪",
+      "sublabel": "INT1 场中断 + DMA 搬帧",
+      "sources": [
+        {
+          "path": "project/user/isr.c",
+          "line": 382,
+          "end_line": 395
+        },
+        {
+          "path": "project/user/main.c",
+          "line": 155,
+          "end_line": 163
+        }
+      ]
+    },
+    {
+      "id": "otsu",
+      "lane": "capture",
+      "col": 2,
+      "type": "backend",
+      "label": "大津法阈值",
+      "sublabel": "每 2 帧更新一次",
+      "tag": "OTSU",
+      "sources": [
+        {
+          "path": "Harderware/Gray.c",
+          "line": 92,
+          "end_line": 158
+        },
+        {
+          "path": "project/user/main.c",
+          "line": 159,
+          "end_line": 163
+        }
+      ]
+    },
+    {
+      "id": "bin",
+      "lane": "slant",
+      "col": 3,
+      "type": "backend",
+      "label": "斜视二值化",
+      "sublabel": "2×2 下采样 → Image1",
+      "sources": [
+        {
+          "path": "project/user/main.c",
+          "line": 168,
+          "end_line": 183
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "lane": "slant",
+      "col": 4,
+      "type": "backend",
+      "label": "八邻域寻线",
+      "sublabel": "Find_Edge 丢线重搜",
+      "sources": [
+        {
+          "path": "Harderware/Gray.c",
+          "line": 161,
+          "end_line": 240
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "lane": "slant",
+      "col": 5,
+      "type": "backend",
+      "label": "角点 A/B",
+      "sublabel": "Find_KeyPoint 判拐点",
+      "sources": [
+        {
+          "path": "Harderware/Gray.c",
+          "line": 484,
+          "end_line": 624
+        }
+      ]
+    },
+    {
+      "id": "ipm",
+      "lane": "topview",
+      "col": 3,
+      "type": "backend",
+      "label": "逆透视二值化",
+      "sublabel": "IPM_Run → 90×60 俯视图",
+      "sources": [
+        {
+          "path": "Harderware/IPM.c",
+          "line": 143,
+          "end_line": 189
+        },
+        {
+          "path": "project/user/main.c",
+          "line": 165,
+          "end_line": 167
+        }
+      ]
+    },
+    {
+      "id": "topedge",
+      "lane": "topview",
+      "col": 4,
+      "type": "backend",
+      "label": "俯视寻边界",
+      "sublabel": "IPM_FindEdge 左右边线",
+      "sources": [
+        {
+          "path": "Harderware/IPM.c",
+          "line": 309
+        }
+      ]
+    },
+    {
+      "id": "judge",
+      "lane": "element",
+      "col": 5,
+      "yOffset": -110,
+      "type": "backend",
+      "icon": "decision",
+      "label": "元素判别",
+      "sublabel": "AB 同现判十字，单侧判环",
+      "tag": "3 帧确认",
+      "sources": [
+        {
+          "path": "Harderware/Gray.c",
+          "line": 630,
+          "end_line": 642
+        },
+        {
+          "path": "Harderware/Gray.c",
+          "line": 819,
+          "end_line": 897
+        }
+      ]
+    },
+    {
+      "id": "ring",
+      "lane": "element",
+      "col": 4,
+      "yOffset": -110,
+      "type": "backend",
+      "icon": "none",
+      "label": "圆环状态机",
+      "sublabel": "整文件注释，分支为空",
+      "tag": "未启用",
+      "sources": [
+        {
+          "path": "Harderware/RingElement.c",
+          "line": 1,
+          "end_line": 40
+        }
+      ]
+    },
+    {
+      "id": "cross",
+      "lane": "element",
+      "col": 5,
+      "yOffset": 0,
+      "type": "backend",
+      "label": "十字补线",
+      "sublabel": "5 状态机写回俯视边界",
+      "tag": "补线",
+      "sources": [
+        {
+          "path": "Harderware/Element.c",
+          "line": 74,
+          "end_line": 218
+        }
+      ]
+    },
+    {
+      "id": "mid",
+      "lane": "element",
+      "col": 5,
+      "yOffset": 110,
+      "type": "backend",
+      "label": "中线合成",
+      "sublabel": "IPM_FindMidLine 取中点",
+      "sources": [
+        {
+          "path": "Harderware/IPM.c",
+          "line": 702,
+          "end_line": 724
+        }
+      ]
+    },
+    {
+      "id": "steer",
+      "lane": "control",
+      "col": 5,
+      "yOffset": -50,
+      "type": "backend",
+      "label": "转向环",
+      "sublabel": "Find_Error → 舵机 PID",
+      "tag": "3ms 中断",
+      "sources": [
+        {
+          "path": "Harderware/pit.c",
+          "line": 33,
+          "end_line": 37
+        },
+        {
+          "path": "Harderware/Servo.c",
+          "line": 29,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "lane": "control",
+      "col": 4,
+      "yOffset": 60,
+      "type": "backend",
+      "label": "速度环",
+      "sublabel": "编码器均值 → 增量 PI",
+      "tag": "10ms 中断",
+      "sources": [
+        {
+          "path": "Harderware/pit.c",
+          "line": 39,
+          "end_line": 42
+        },
+        {
+          "path": "Harderware/Motor.c",
+          "line": 28,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "act",
+      "lane": "control",
+      "col": 5,
+      "yOffset": 60,
+      "type": "external",
+      "label": "车模执行",
+      "sublabel": "舵机转向 + 双电机 PWM",
+      "sources": [
+        {
+          "path": "Harderware/Servo.c",
+          "line": 20,
+          "end_line": 26
+        },
+        {
+          "path": "Harderware/Motor.c",
+          "line": 20,
+          "end_line": 27
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-init-frame",
+      "from": "init",
+      "to": "frame",
+      "role": "main"
+    },
+    {
+      "id": "e-frame-otsu",
+      "from": "frame",
+      "to": "otsu",
+      "label": "每 2 帧",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "e-otsu-bin",
+      "from": "otsu",
+      "to": "bin",
+      "label": "阈值",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "e-bin-walk",
+      "from": "bin",
+      "to": "walk",
+      "role": "main"
+    },
+    {
+      "id": "e-walk-key",
+      "from": "walk",
+      "to": "key",
+      "label": "边线",
+      "role": "main"
+    },
+    {
+      "id": "e-key-judge",
+      "from": "key",
+      "to": "judge",
+      "label": "A/B 点",
+      "role": "main"
+    },
+    {
+      "id": "e-otsu-ipm",
+      "from": "otsu",
+      "to": "ipm",
+      "label": "阈值",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-ipm-topedge",
+      "from": "ipm",
+      "to": "topedge"
+    },
+    {
+      "id": "e-topedge-cross",
+      "from": "topedge",
+      "to": "cross",
+      "label": "俯视边界"
+    },
+    {
+      "id": "e-judge-cross",
+      "from": "judge",
+      "to": "cross",
+      "label": "十字",
+      "role": "main"
+    },
+    {
+      "id": "e-judge-ring",
+      "from": "judge",
+      "to": "ring",
+      "label": "圆环",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "e-cross-mid",
+      "from": "cross",
+      "to": "mid",
+      "label": "补线",
+      "role": "main"
+    },
+    {
+      "id": "e-mid-steer",
+      "from": "mid",
+      "to": "steer",
+      "label": "中线偏差",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "e-steer-act",
+      "from": "steer",
+      "to": "act",
+      "label": "舵机 PWM",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "e-speed-act",
+      "from": "speed",
+      "to": "act",
+      "label": "电机 PWM",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "大津法（OTSU）",
+      "items": [
+        "2×2 下采样统计 256 级直方图",
+        "取类间方差 w0·w1·(m0−m1)² 最大处",
+        "先右移 8 位再相乘，避免 32 位溢出",
+        "阈值每 2 帧更新，中间帧沿用"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "元素判别与补线",
+      "items": [
+        "A/B 同现、长度 ≥ 8、高度差 < 4 → 十字",
+        "单侧点连续 3 帧确认，对侧连续 6 行区分圆环",
+        "十字 5 态：普通/AB 在/AB 丢/仅 A/仅 B",
+        "圆环 RingElement.c 全段注释，else 分支为空"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "任务节拍",
+      "items": [
+        "主循环按帧处理，屏显也留在主循环",
+        "3ms：前瞻行加权偏差 → 舵机 PID",
+        "10ms：左右编码器均值 → 增量式 PI",
+        "1000ms：FPS 节拍与清屏"
+      ]
+    }
+  ]
+}

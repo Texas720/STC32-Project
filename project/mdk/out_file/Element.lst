@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 1   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE Element
@@ -66,7 +66,7 @@ stmt  level    source
    49          static int8 L_expansionX_Plus[5] = {1, 1, 0, -1, -1};     //膨胀时，对当前点周围5个点进行�
              -�测
    50          static int8 L_expansionY_Plus[5] = {0, -1, -1, -1, 0};
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 2   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 2   
 
    51          
    52          static int8 R_expansionX_Plus[5] = {-1, -1, 0, 1, 1};
@@ -134,7 +134,7 @@ stmt  level    source
   110   2              Last_E_PointX = 0;
   111   2              Last_E_PointY = 0;
   112   2              Last_F_PointX = 0;
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 3   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 3   
 
   113   2              Last_F_PointY = 0;
   114   2              E_LastValid = 0;
@@ -202,7 +202,7 @@ stmt  level    source
   176   3                  if(AB_Exist_Count >= AB_Confirm_Frames)
   177   3                  {
   178   4                    Cross_State = Cross_State_ABExist; 
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 4   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 4   
 
   179   4                    AB_Exist_Count = 0; 
   180   4                  }
@@ -270,7 +270,7 @@ stmt  level    source
   242   2          return;
   243   2        }
   244   1      
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 5   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 5   
 
   245   1        if(A_Y <= IPM_H - 6 && IPM_L_Edge[A_Y + 1] > 0 && IPM_L_Edge[Key_Row] > 0)     //向上一点，避免�
              -�车视角不够大而导致底边没有边界线
@@ -338,7 +338,7 @@ stmt  level    source
   298   2                   else
   299   2                   {
   300   3                      IPM_R_Edge[B_Y - j] = -1;
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 6   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 6   
 
   301   3                   }
   302   2      
@@ -406,7 +406,7 @@ stmt  level    source
   361   4                  }
   362   3              }
   363   2          }
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 7   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 7   
 
   364   1      
   365   1          //补线
@@ -474,7 +474,7 @@ stmt  level    source
   422          {
   423   1          uint16 i;
   424   1          uint16 j;
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 8   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 8   
 
   425   1          uint16 F_PointX = 0;
   426   1          uint16 F_PointY = 0;
@@ -542,7 +542,7 @@ stmt  level    source
   485   3              }
   486   2      
   487   2              if(Base_Y > F_PointY)
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 9   
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 9   
 
 *** WARNING C173 IN LINE 487 OF ..\..\Harderware\Element.c: '>': signed/unsigned type mismatch
   488   2              {
@@ -610,7 +610,7 @@ stmt  level    source
   549   1          E_Found = 0;
   550   1          Normal_EPoitn_Flag = 0;
   551   1          Normal_FPoitn_Flag = 0;
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 10  
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 10  
 
   552   1      
   553   1          //E点从左边开始，向上找黑白跳变点，再由这一行向右找黑白跳变点
@@ -678,7 +678,7 @@ stmt  level    source
   612   3              }
   613   2          }
   614   1      
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 11  
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 11  
 
   615   1          //初步判定之后，对E点进行合规性判断
   616   1          if(E_Found == 1 && E_PointX >= 3 && E_PointX <= IPM_W - 4 && E_PointY + 2 < IPM_H
@@ -746,7 +746,7 @@ stmt  level    source
   676   2              while(F_PointX > 1 && Expansion_Step < Max_Expansion_Step)              //限制左移范围，�
              -�止膨胀过多
   677   2              {
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 12  
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 12  
 
   678   3                  F_CountBlack = 0;                                   //每轮重新统计5个点
   679   3                  for(j = 0; j < 5; j ++)
@@ -814,7 +814,7 @@ stmt  level    source
   738   2          }
   739   1      
   740   1          for (j = F_PointY; j < IPM_H - 1; j ++)
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 13  
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 13  
 
   741   1          {
   742   2              if(F_Found == 1)
@@ -882,7 +882,7 @@ stmt  level    source
   803   3                  {
   804   4                      Qualified_Num ++;
   805   4                      if(Qualified_Num >= CheckAorBLose_Confirm_Cols)
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 14  
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 14  
 
   806   4                      {
   807   5                          Qualified_Num = 0;
@@ -950,7 +950,7 @@ stmt  level    source
   869   2              {
   870   3                  if(IPM_Image[End_Line - i][L_startX] == BLACK)
   871   3                  {
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 15  
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 15  
 
   872   4                      break;
   873   4                  }
@@ -1018,7 +1018,7 @@ stmt  level    source
   933   2          }
   934   1      
   935   1          for(i = 1; i < 4; i ++)
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 16  
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 16  
 
   936   1          {
   937   2              White_Length = 0;
@@ -1087,7 +1087,7 @@ Module Information          Static   Overlayable
   ebitaddressable size =    ------     ------
   far data size        =    ------     ------
   huge data size       =    ------     ------
-C251 COMPILER V5.60.0,  Element                                                            05/12/26  03:25:06  PAGE 17  
+C251 COMPILER V5.60.0,  Element                                                            05/12/26  23:00:51  PAGE 17  
 
   const size           =    ------     ------
   hconst size          =       173     ------

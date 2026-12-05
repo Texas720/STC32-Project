@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "65075787-238c-4d2f-8425-d603cab603cf",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\workflow-car-otsu-cross-ring-20261205-155823\\candidate.json",
+  "output": "E:\\STC32 Project\\小车测试 (大津法)  十字 + 圆环\\.archify\\workflow-car-otsu-cross-ring-20261205-155823\\car-otsu-cross-ring.html",
+  "specification": {
+    "sha256": "916d0bdf06f45c78803cc614d8687dddc3f58eb43758a3c6df34ee2b8636e953",
+    "bytes": 9801
+  },
+  "artifact": {
+    "sha256": "c324a77055591da93404e574d06bb45478b37573817f4f150c373d23af7f97e7",
+    "bytes": 858130
+  }
+}

@@ -38,7 +38,7 @@
 
 /*====================== 相机参数(需标定)======================*/
 #define Camera_TiltAngle    17.0f   // 俯角：光轴与水平面的夹角，单位：度       
-#define Camera_Height       245.0f  // 镜头光心离地高度，单位：mm（卷尺量）     
+#define Camera_Height       260.0f  // 镜头光心离地高度，单位：mm（卷尺量）     
 
 #define CAM_FX              116.46924f  // 横向像素焦距 F_x = α·f                    
 #define CAM_FY              116.46924f  // 纵向像素焦距 F_y = β·f
@@ -56,6 +56,13 @@
 extern uint8 IPM_Image[IPM_H][IPM_W];
 extern int16 IPM_L_Edge[IPM_H];                            //储存俯视图左边界
 extern int16 IPM_R_Edge[IPM_H];                            //储存俯视图右边界
+/* 每行"真正有数据"的列范围（含左右端点），由 IPM_Init 算好。
+ * 这两条线就是相机视野的左右边界 —— 它们外面填的白是假的，
+ * 寻线时必须跳过，否则会把视野边界当成赛道边线。
+ * 值为 -1 表示这一行完全没有数据。 */
+extern int16 IPM_Row_L[IPM_H];
+extern int16 IPM_Row_R[IPM_H];
+
 extern int16 IPM_Mid_Line[IPM_H];                          //储存俯视图中线
 extern uint16 Mapping_PointA_X;	
 extern uint16 Mapping_PointA_Y;
@@ -84,6 +91,9 @@ void IPM_Run(uint8 threshold);
 */
 uint8 IPM_MapGrayToTop(int16 gray_x, int16 gray_y, int16 *ipm_row, int16 *ipm_col);
 void IPM_FindEdge(void);
+
+/* 调试用：把每行的有效区左右边界画成红点，用来确认"视野斜线"被识别出来了 */
+void IPM_Debug_Boundary(void);
 void IPM_FindMidLine(void);
 void IPM_Find_LenghtAB(uint8 Vallue1, uint8 Vallue2);
 
