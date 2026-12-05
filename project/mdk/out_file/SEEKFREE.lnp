@@ -53,7 +53,8 @@
 ".\out_file\Element.obj",
 ".\out_file\Key.obj",
 ".\out_file\RingElement.obj",
-".\out_file\IPM.obj" 
+".\out_file\IPM.obj",
+".\out_file\IPMStateMachine.obj" 
 TO ".\out_file\SEEKFREE" 
 PRINT(".\out_file\SEEKFREE.map") CASE DISABLEWARNING (57,16,7,25) 
 REMOVEUNUSED,NOOVERLAY 

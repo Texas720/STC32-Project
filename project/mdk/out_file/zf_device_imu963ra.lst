@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 1   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE zf_device_imu963ra
@@ -66,7 +66,7 @@ stmt  level    source
    46          *                   其余引脚悬空
    47          *
    48          *                   // 软件 IIC 引脚
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 2   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 2   
 
    49          *                   SCL/SPC             查看 zf_device_imu963ra.h 中 IMU963RA_SCL_PIN 宏定义
    50          *                   SDA/DSI             查看 zf_device_imu963ra.h 中 IMU963RA_SDA_PIN 宏定义
@@ -134,7 +134,7 @@ stmt  level    source
   107            //------------------------------------------------------------------------------------------------------
              --------------
   108            // 函数简介     IMU963RA 读数据 内部调用
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 3   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 3   
 
   109            // 参数说明     reg             寄存器地址
   110            // 参数说明     dat            数据缓冲区
@@ -202,7 +202,7 @@ stmt  level    source
                  }
                
                  //------------------------------------------------------------------------------------------------------
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 4   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 4   
 
              --------------
                  //  @brief      读取cmd所对应的寄存器地址
@@ -270,7 +270,7 @@ stmt  level    source
                  static uint8 imu963ra_read_acc_gyro_register(uint8 reg)
                  {
                    uint8 dat = 0;
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 5   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 5   
 
                    IMU963RA_CS(0);
                    imu963ra_simspi_r_reg_byte(reg | IMU963RA_SPI_R, &dat);
@@ -338,7 +338,7 @@ stmt  level    source
                  #define imu963ra_read_acc_gyro_registers(reg,dat,len)   (soft_iic_read_8bit_registers(&imu963ra_iic_stru
              -ct,reg,dat,len))
                #endif
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 6   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 6   
 
   283          
   284          //-------------------------------------------------------------------------------------------------------
@@ -406,7 +406,7 @@ stmt  level    source
              -��用通讯 开启上拉 I2C主机使能
   337   1          
   338   1          // 等待通讯成功
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 7   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 7   
 
   339   1          while(0 == (0x01 & imu963ra_read_acc_gyro_register(IMU963RA_STATUS_MASTER)))
   340   1          {
@@ -474,7 +474,7 @@ stmt  level    source
   394   2              system_delay_ms(10);
   395   2          }
   396   1          
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 8   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 8   
 
   397   1          return return_state;
   398   1      }
@@ -542,7 +542,7 @@ stmt  level    source
   454          {
   455   1          uint8 dat[6];
   456   1          
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 9   
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 9   
 
   457   1          imu963ra_read_acc_gyro_registers(IMU963RA_OUTX_L_G, dat, 6);
   458   1          imu963ra_gyro_x = (int16)(((uint16)dat[1] << 8 | dat[0]));
@@ -610,7 +610,7 @@ stmt  level    source
                  soft_iic_init(&imu963ra_iic_struct, IMU963RA_DEV_ADDR, IMU963RA_SOFT_IIC_DELAY, IMU963RA_SCL_PIN, IMU963
              -RA_SDA_PIN);
                  
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 10  
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 10  
 
                #endif
   517   1        
@@ -678,7 +678,7 @@ stmt  level    source
   572   4                      imu963ra_transition_factor[0] = 2049;
   573   4                  }
   574   3                  break;
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 11  
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 11  
 
   575   3              }
   576   2              
@@ -746,7 +746,7 @@ stmt  level    source
   632   3                  
   633   3                  case IMU963RA_GYRO_SAMPLE_SGN_4000DPS:
   634   3                  {
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 12  
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 12  
 
   635   4                      imu963ra_write_acc_gyro_register(IMU963RA_CTRL2_G, 0x51);
   636   4                      imu963ra_transition_factor[1] = 7.1;
@@ -814,7 +814,7 @@ stmt  level    source
   689   3                  
   690   3                  case IMU963RA_MAG_SAMPLE_8G:
   691   3                  {
-C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 01/12/26  17:36:55  PAGE 13  
+C251 COMPILER V5.60.0,  zf_device_imu963ra                                                 06/12/26  04:50:21  PAGE 13  
 
   692   4                      imu963ra_write_mag_register(IMU963RA_MAG_ADDR, IMU963RA_MAG_CONTROL1, 0x19);
   693   4                      imu963ra_transition_factor[2] = 3000;

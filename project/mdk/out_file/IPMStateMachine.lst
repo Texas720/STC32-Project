@@ -1,0 +1,908 @@
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE IPMStateMachine
+OBJECT MODULE PLACED IN .\out_file\IPMStateMachine.obj
+COMPILER INVOKED BY: E:\Keil5\C251\BIN\C251.EXE ..\..\Harderware\IPMStateMachine.c LARGE FLOAT64 ROM(HUGE) WARNINGLEVEL(
+                    -3) OPTIMIZE(SIZE) BROWSE INCDIR(..\..\libraries\zf_common;..\..\libraries\zf_components;..\..\libraries\zf_device;..\..\
+                    -libraries\zf_driver;..\user;..\code;..\..\libraries\zf_components\stc32g_usb_lib;..\..\libraries\zf_components\seekfree_
+                    -assistant;..\..\Harderware) DEBUG PRINT(.\out_file\IPMStateMachine.lst) TABS(2) OBJECT(.\out_file\IPMStateMachine.obj) 
+
+stmt  level    source
+
+    1          #include "zf_common_headfile.h"
+    2          #include <string.h>
+    3          #include "Gray.h"
+    4          #include "Element.h"
+    5          #include "IPM.h"
+    6          #include "IPMStateMachine.h"
+    7          
+    8          
+    9          #define IPM_Key_Row (IPM_H - 5)
+   10          /*
+   11          说明：用于在俯视图对十字元素进行处理
+   12          */
+   13          void IPM_Cross_Element_Handling(void)
+   14          {   
+   15   1          switch (RE_State)
+   16   1          {
+   17   2          case IPM_Cross_State_Normal:
+   18   2              IPM_Cross_State_Normal_Action();
+   19   2              break;
+   20   2          
+   21   2          case IPM_Cross_State_ABExist:
+   22   2              IPM_Cross_State_ABExist_Action();
+   23   2              break;
+   24   2      
+   25   2          case IPM_Cross_State_ABLost:
+   26   2              /* code */
+   27   2              break;
+   28   2      
+   29   2          case IPM_Cross_State_OnlyA:
+   30   2              IPM_Cross_State_OnlyA_Action();
+   31   2              break;
+   32   2      
+   33   2          case IPM_Cross_State_OnlyB:
+   34   2              /* code */
+   35   2              break;
+   36   2      
+   37   2          default:
+   38   2              break;
+   39   2          }
+   40   1      }
+   41          
+   42          
+   43          
+   44          void IPM_Cross_State_Normal_Action(void)              //无十字状态的响应
+   45          {
+   46   1          //这里啥都没有，但是我们可以欣赏一下德克萨斯
+   47   1          /*
+   48   1              Copied!
+   49   1             /ᐠ 𓏵マ
+   50   1         ≽(..◜ᴗ◝..)≼
+   51   1             /  ◠ ◠ \ノ
+   52   1          */
+   53   1      
+   54   1      
+   55   1         /*
+   56   1              @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%**%*:*@@@@@@@@@@@@@@@@
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 2   
+
+             -@@@@@@@@@@@@@@@@@@@@
+   57   1              @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%%=%@@*-:%%%@@@@@@@@@@@@@
+             -@@@@@@@@@@@@@@@@@@@@
+   58   1              @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*#%@@@=--:%%@@@@@@@@@@@@@
+             -@@@@@@@@@@@@@@@@@@@@
+   59   1              @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%=%@@@@%----.%@@@@@@@@@@@@@
+             -@@@@@@@@@@@@@@@@@@@@
+   60   1              @@@@@@@@@%%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%=%@@@@@%-----:%%@@@@@@@@@@@
+             -@@@@@%%%@@@@@@@@@@@@
+   61   1              @@@@@@@@@%.:::::::::::::::::::::::::::::::::::::::::::::::::::::.....:%%@@@@@@+----- ....::......
+             -...::.-%%@@@@@@@@@@@
+   62   1              @@@@@@@@@%:=========================================================.%%%@@@@@@*------.===========
+             -=====:-%%@@@@@@@@@@@
+   63   1              @@@@@@@@@%:===========================================----:::..........:-+*#%%%:------.==========
+             -=====:-%%@@@@@@@@@@@
+   64   1              @@@@@@@@@%:=====:..::--=======================-::::----------------------------:.::---:.-========
+             -=====:-%%@@@@@@@@@@@
+   65   1              @@@@@@@@@%:=====:.------::..-============:.:----------------------------------------:.::.-=======
+             -=====:-%%%@@@@@@@@@@
+   66   1              @@@@@@@@@%:=====-.------------::..  .:.-------------------------------------------------. :======
+             -=====:---%%@@@@@@@@@
+   67   1              @@@@@@@@@%:======.=--------------::.:----------------------------------------------------: :=====
+             -=====:.*#-%%@@@@@@@@
+   68   1              @@@@@@@@@%:======:#*:-----------:.---------------------------------------------------------:.====
+             -=====:+###=+%%@@@@@@
+   69   1              @@@@@@@@@%:======-+%%+:-------:=------------------------------------------------------------=.===
+             -===-:#######-*%@@@@@
+   70   1              @@@@@@@@@%:=======.%@@%*.-----%:-------------------------------------------------------------+.==
+             -===-.-#####=*%%@@@@@
+   71   1              @@@@@@@@@%:=======.*@@@@%%#:*%+--------------------------------------------------------------:=.=
+             -=====:.=##=*%%@@@@@@
+   72   1              @@@@@@@@@%:========-%%@@@%=#%%%:-------------------------------------------------------------:%+.
+             -=====:-%-*+%@@@@@@@@
+   73   1              @@@@@@@@@%:========:%%%@%+%@@%%#------------:--------------.--------------: -----------------%%%:
+             -:====:-%#-%@@@@@@@@@
+   74   1              @@@@@@@@@%:========-=%%%=%%@@@@%%%%---------:---------------:--------------- :------------#:#%%%%
+             -.-===:-%%@@@@@@@@@@@
+   75   1              @@@@@@@@@%:=========.%%%*%@@@@@@@@%%:%%*----:*-------------- ---------------- ----------.+%-*%@@%
+             -* ===:-%%@@@@@@@@@@@
+   76   1              @@@@@@@@@%:=========-*%-%%%@@@@@@@%+-%%-----:-%#+-----------..-------:-------::---------.=%==%@@@
+             -%.-==:-%%@@@@@@@@@@@
+   77   1              @@@@@@@@@%:==========:#-%@%%@@@@@@%=+%%:-----.%@%==%----------.-------.-----------------.-%+=%%@@
+             -%+:==:-%%@@@@@@@@@@@
+   78   1              @@@@@@@@@%:==========- %%%%%%%%%@%%-+%%: ---- #%%+-%=--------:+:------.-------:---------::%+-%%@@
+             -%#:==:-%%@@@@@@@@@@@
+   79   1              @@@@@@@@@%:===========:%%%%%+%%%%%%:#%*-*:---:+%%%:**---------*=.------ -------:--------::%*-%%%%
+             -%%:==:-%%@@@@@@@@@@@
+   80   1              @@@@@@@@@%:===========.%%%%##%@@@@#:%%=-*-----.*%------------:***.::::-..------.--------::+=-=+*%
+             -%%:==:-%%@@@@@@@@@@@
+   81   1              @@@@@@@@@%:===========.%%%%=-:----------**:---..-------------::##*+.----:.----- --------:--------
+             --#.==:-%%@@@@@@@@@@@
+   82   1              @@@@@@@@@%:===========:%+-----:---------*#*.-.:.::------------ #%%#*- :-- .:---.--------:--------
+             ---:-=:-%%@@@@@@@@@@@
+   83   1              @@@@@@@@@%:===========-+-.:--:-:---:..-:#%%*---- :.-----------.*##*-.        .-.:-------.--------
+             ---:-=:-%%@@@@@@@@@@@
+   84   1              @@@@@@@@@%:============:::-=.:--:-------+%%%#*==*:: ---------..:+#%%%-::::::: *.:-------.:-------
+             ---.-=:-%%@@@@@@@@@@@
+   85   1              @@@@@@@@@%:=============.-==---:.:::--:.     .:::  :=.---------:%%# :::----::.:.=-------.:-------
+             --- -=:-%%@@@@@@@@@@@
+   86   1              @@@@@@@@@%:==============-==------ .#%%%#:------:: %.%%%- :----:#%+ ::::-=***-:.=-------.:-------
+             --- :=:-%%@@@@@@@@@@@
+   87   1              @@@@@@@@@%:==============--=-------:%%*.:::::::-::.=%%%%%%%%%%%#%%# *********-:.+-------..-------
+             --- :=:-%%@@@@@@@@@@@
+   88   1              @@@@@@@@@%:==============-:+------- #%*.:::::-==+*= %%%%%%%%%%%%%%% +********-: +-------..-------
+             --- .=:-%%@@@@@@@@@@@
+   89   1              @@@@@@@@@%:==============-.#------- =%% **********+ #%%%%%%%%%%%%%%*-********-: +-------.: ------
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 3   
+
+             --:. =:-%%@@@@@@@@@@@
+   90   1              @@@@@@@@@%:======:.======- %------ =***= *********+ %%%%%%%%%%%%%%%%=##********-+-------.:::-----
+             --:: =:-%@@@@@@@@@@@@
+   91   1              @@@@@@@@@%:=====--#:-====-.**----- +*****.+****++=-*%%%%%%%%%%%%%%%%%#******+*=#=-------:--::----
+             --.:.::-%%@@@@@@@@@@@
+   92   1              @@@@@@@@@%:=====-###*:===-#:%-----:.********#%%%%%%%%%%%%%%%%%%%%%%%%#***+***+.%-------::---::---
+             -:.:: :-%%@@@@@@@@@@@
+   93   1              @@@@@@@@@%:===-:######* =-#.*+------ -****+*#%%%%%%%%%%%%#=%%%%%%%%%%%#****+  :#------- ------.::
+             -:.::..-%%@@@@@@@@@@@
+   94   1              @@@@@@@@@%:==..*######-==-#.:%=-------. -**%%%%%%%%%%%%%*-*%%%%%%%%%%%%+  .:  %=------..------- :
+             -:.::: -%%@@@@@@@@@@@
+   95   1              @@@@@@@@@%:=====-.+##--=-*+- -%:--------..   -**###%%%=-#%%%%%%%%%#+ .:::::.:=%------..::-------.
+             -::.::.:%%@@@@@@@@@@@
+   96   1              @@@@@@@@@%:========:#:==:%--::+#---------....::::...:-:..:....:.:.....::::.: %#-----:.:::--------
+             -:..:::::%%@@@@@@@@@@
+   97   1              @@@@@@@@@%:=========.-=-*#--:..+#---------: ..::::--:::: ::::::::::::.::. .:%%=----.:.-: --------
+             ---: :::=-=%%%@@@@@@@
+   98   1              @@@@@@@@@%:============:%=--:..:=#---------:.:::#*:::: :::::::::::::::: :: %%+---. : --:.:-------
+             -----  .:-%%= #%@@@@@
+   99   1              @@@@@@@@@%:===========-%+-..::.:::*---------- :::::::..:::::::::::::::.: .%#:..--:..---:..-------
+             --------%%%%@%@@@@@@@
+  100   1              @@@@@@@@@%:=========-+*=--.:::...--:----------:.::::.-::..:::::::::.-:.-. :::::-- .-----.:.------
+             -------++*%%@@@@@@@@@
+  101   1              @@@@@@@@@%:======-:--====:::::.-.:----..--------.:: *::.+#.:::::::::#%##- .:::::--------.::.-----
+             --------+%=#%@@@@@@@@
+  102   1              @@@@@@@@@%:=============.::::::--.-----.----:.....:: %%-:-:+%+#+**#*****=.::::::--------.:::.:---
+             ---------=%%=+%%%%@@@
+  103   1              @@@@@@@@@%:============.:::::.---------.-----::::::. %%@%%=---:*%%%@@@@@+ :::::::--------.::::.::
+             -:---------=##*=+%@@@
+  104   1              @@@@@@@@@%:==========:.:::::----------:.----::::::. =%@@%%%%%--:-:-+%%%%+..::::::--------::::::::
+             -====-:-##%%%%%%@@@@@
+  105   1              @@@@@@@@@%:========:.:::::.+*---------::---::::::: .+@@@@@@@@=*%+*::----=. :::::::--------:.:::::
+             -:.===:-%%@@@@@@@@@@@
+  106   1              @@@@@@@@@%:==============:%#---------::.-----:::: ..#@@@@@@@@=+%+%%%%#--+:..::::---:------+- ::::
+             -:::.-:-%%@@@@@@@@@@@
+  107   1              @@@@@@@@@%:============:*%%----------.:.----:::::.: %@@@@@@@@=+%=#*=:--==-: :::::---------:#*-===
+             -=--::.-%%@@@@@@@@@@@
+  108   1              @@@@@@@@@%**********-:#%%*----------.::---:::::: :: %%%%%%%+=::---::=+#%+:: ::::::----------%%+:*
+             -******#%@@@@@@@@@@@@
+  109   1              @@@@@@@@@@@@@@@@@@@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+             -%%%%%%@@@@@@@@@@@@@@
+  110   1              @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@@@@@@@@@
+  111   1              @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@@@@@@@@@
+  112   1              @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@@@@@@@@@  
+  113   1         */
+  114   1      
+  115   1      
+  116   1      }
+  117          
+  118          
+  119          
+  120          
+  121          
+  122          /*=========A,B点均存在时的响应============*/
+  123          uint8 IPM_Cross_State_ABExist_Action(void)             
+  124          {   
+  125   1          uint8 i;
+  126   1          uint8 j;
+  127   1      
+  128   1          if(Mapping_PointA_Valid == 1 && Mapping_PointB_Valid == 1)         //首先判断A,B点是否有效
+  129   1          {
+  130   2              for(i = Mapping_PointA_Y; i > 0 && i >= IPM_Length_A; i --)
+  131   2              {
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 4   
+
+  132   3                  IPM_L_Edge[i] = Mapping_PointA_X;
+  133   3              }
+  134   2      
+  135   2              for(j = Mapping_PointB_Y; j > 0 && j >= IPM_Length_B; j --)
+  136   2              {
+  137   3                  IPM_R_Edge[j] = Mapping_PointB_X;
+  138   3              }
+  139   2          }
+  140   1          else
+  141   1          {
+  142   2              return 1 ;                                                    //不满足则退出该次补线
+  143   2          }
+  144   1          
+  145   1          return 0;
+  146   1      }
+  147          
+  148          
+  149          /*=========只有A点的响应=========*/
+  150          uint8 IPM_Cross_State_OnlyA_Action(void)
+  151          {
+  152   1          uint16 j;
+  153   1          int16  Base_X = 0;          //补线锚点坐标
+  154   1          int16  Base_Y = 0;          //补线锚点坐标
+  155   1          int16  Lx_Plus = 0;
+  156   1          uint8  Out_Flag = 0;
+  157   1          int16  State4_KL     = 0;                     //缓存左侧补线斜率
+  158   1          uint8  E_SlopeValid  = 0;                     //E侧斜率是否成功算出过
+  159   1      
+  160   1        if(Mapping_PointA_Valid == 0 )
+  161   1        {
+  162   2          return 1;                               //映射无效时退出本次单侧补线
+  163   2        }
+  164   1      
+  165   1      
+  166   1          if(Mapping_NormalPoint1_Valid == 1)             //E点映射有效
+  167   1          {
+  168   2              
+  169   2              if(IPM_L_Edge[IPM_Key_Row] > 0)                    //优先使用俯视图底行真实左边界
+  170   2              {
+  171   3                  Base_X = IPM_L_Edge[IPM_Key_Row];
+  172   3                  Base_Y = IPM_Key_Row;
+  173   3              }
+  174   2              else if(Mapping_PointA_X != 0 && Mapping_PointA_Y != 0 && Mapping_PointA_Y > Mapping_NormalPoint1
+             -_Y)             //基准行不存在，使用A点坐标
+  175   2              {
+  176   3                  Base_X = Mapping_PointA_X;
+  177   3                  Base_Y = Mapping_PointA_Y;
+  178   3              }
+  179   2              
+  180   2              if(Base_Y >Mapping_NormalPoint1_Y)
+*** WARNING C173 IN LINE 180 OF ..\..\Harderware\IPMStateMachine.c: '>': signed/unsigned type mismatch
+  181   2              {
+  182   3                  State4_KL = (int16)(((int32)((int16)(Mapping_NormalPoint1_X + 1) - Base_X) * 100) / (Base_Y -
+             - (int16)Mapping_NormalPoint1_Y));
+  183   3                  E_SlopeValid = 1;                                       //计算出正确斜率，可以缓�
+             -�
+  184   3              }
+  185   2      
+  186   2      
+  187   2              for (j = Mapping_PointA_Y; j > Mapping_NormalPoint1_Y; j --)
+  188   2              {
+  189   3                  if(Mapping_NormalPoint1_Valid == 1 && E_SlopeValid == 1)
+  190   3                  {
+  191   4                      Lx_Plus =  (int16)((Mapping_NormalPoint1_X + 1) - (((int32)State4_KL * ((int32)j - (int32
+             -)Mapping_NormalPoint1_Y)) / 100));
+  192   4                      if(Lx_Plus < 1)  Lx_Plus = 1;
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 5   
+
+  193   4                      if(Lx_Plus > IPM_W - 3) Lx_Plus = IPM_W - 3;
+  194   4                      IPM_L_Edge[j] = Lx_Plus;
+  195   4                      tft180_draw_point(IPM_L_Edge[j], j, RGB565_BLUE);
+  196   4                  }
+  197   3                  else
+  198   3                  {
+  199   4                      break;
+  200   4                  }
+  201   3              }
+  202   2          }
+  203   1          
+  204   1      
+  205   1          return Out_Flag;
+  206   1      }
+  207          
+  208          // /*=========只有B点的响应=========*/
+  209          // uint8 Cross_State_OnlyB_Action(uint16 B_X, uint16 B_Y)
+  210          // {
+  211          //     uint16 i;
+  212          //     uint16 j;
+  213          //     uint16 F_PointX = 0;
+  214          //     uint16 F_PointY = 0;
+  215          //     uint8  F_Found  = 0;
+  216          //     int16  Base_X = 0;          //补线锚点坐标
+  217          //     int16  Base_Y = 0;          //补线锚点坐标
+  218          //     int16  Rx_Plus = 0;
+  219          //     uint8  Out_Flag = 0;
+  220          //     int16  State5_KR     = 0;                     //右侧补线斜率
+  221          //     uint8  F_SlopeValid  = 0;                     //F侧斜率是否成功算出过
+  222          
+  223          //  if(Mapping_PointB_Valid == 0)
+  224          //  {
+  225          //    return 1;                               //映射无效时退出本次单侧补线
+  226          //  }
+  227          
+  228          //     //A点丢失：从B点所在列起逐列向左，每列向上找十字上边界，再上移Cross_T
+             -op_Gap行判定右边界点F
+  229          //     if(B_Y > 3 && B_Y < IPM_H && B_X > 0 && B_X < IPM_W)
+  230          //     {
+  231          //         // for(j = B_X; j > 2; j --)              
+  232          //         for(j = B_X; j > (Mid_Linex - 10); j --)   //必要：限制搜索宽度
+  233          //         {
+  234          //             F_PointY = 0;                       //每列重置，避免沿用上一列的行号
+  235          //             for(i = B_Y; i > 2; i --)
+  236          //             {
+  237          //                 if(IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK && IPM_Image[i - 2][j] == 
+             -BLACK)
+  238          //                 {
+  239          //                     F_PointY = i;
+  240          //                     break;
+  241          //                 }
+  242          //             }
+  243          
+  244          //             if(F_PointY <= Cross_Top_Gap + 1)
+  245          //             {
+  246          //                 continue;
+  247          //             }
+  248          
+  249          //             F_PointY = F_PointY - Cross_Top_Gap;    //统一成上移后的判定行，斜率/补线�
+             -�点都用它
+  250          
+  251          //             if(IPM_Image[F_PointY][j] == BLACK
+  252          //                  && IPM_Image[F_PointY][j - 1] == WHITE
+  253          //                  && IPM_Image[F_PointY][j - 2] == WHITE)
+  254          //             {
+  255          //                 F_PointX = j;
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 6   
+
+  256          //                 F_Found = 1;
+  257          //                 break;
+  258          //             }
+  259          //         }
+  260          //     }
+  261          
+  262          //     if(F_Found == 1)
+  263          //     {
+  264          //         if(IPM_R_Edge[Key_Row] > 0)                    //优先用底行真实右边界
+  265          //         {
+  266          //             Base_X = IPM_R_Edge[Key_Row];
+  267          //             Base_Y = Key_Row;
+  268          //         }
+  269          //         else if(B_X != 0 && B_Y != 0 && B_Y > F_PointY)   //基准行不存在，使用B点坐标
+  270          //         {
+  271          //             Base_X = B_X;
+  272          //             Base_Y = B_Y;
+  273          //         }
+  274          
+  275          //         if(Base_Y > F_PointY)
+  276          //         {
+  277          //             State5_KR = (int16)(((int32)((int16)F_PointX - Base_X) * 100) / (Base_Y - (int16)F_PointY)
+             -);
+  278          //             F_SlopeValid = 1;
+  279          //         }
+  280          //     }
+  281          
+  282          //     for(i = F_PointY; i < IPM_H - 1; i ++)
+  283          //     {
+  284          //         if(F_Found == 1 && F_SlopeValid == 1)
+  285          //         {
+  286          //             Rx_Plus = (int16)((int32)F_PointX - (((int32)State5_KR * ((int32)i - (int32)F_PointY)) / 1
+             -00));   //以F为锚点向下补线
+  287          //             if(Rx_Plus < 1)
+  288          //             {
+  289          //                 Rx_Plus = 1;
+  290          //             }
+  291          //             if(Rx_Plus > IPM_W - 3)
+  292          //             {
+  293          //                 Rx_Plus = IPM_W - 3;
+  294          //             }
+  295          //             Out_Flag = Check_A_or_B_ConfirmLoseOne(1,i);
+  296          //             if(Out_Flag == 1)
+  297          //             {
+  298          //                 return Out_Flag;
+  299          //             }
+  300          //             else
+  301          //             {
+  302          //                 IPM_R_Edge[i] = Rx_Plus;
+  303          //                 tft180_draw_point(IPM_R_Edge[i], i, RGB565_BLUE);
+  304          //             }
+  305          //         }
+  306          //         else
+  307          //         {
+  308          //             break;
+  309          //         }
+  310          //     }
+  311          
+  312          //     return Out_Flag;
+  313          // }
+  314          
+  315          
+  316          // /*============AB点丢失的时候的响应===============*/
+  317          // void Cross_State_ABLost_Action()             
+  318          // {
+  319          //     uint8 i;
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 7   
+
+  320          //     uint8 j; 
+  321          //     uint8 Mapping_NormalPoint1_X = 0;
+  322          //     uint8 Mapping_NormalPoint1_Y = 0;
+  323          //     uint8 F_PointX = 0;
+  324          //     uint8 F_PointY = 0;
+  325          //     uint8 E_Found = 0;
+  326          //     uint8 F_Found = 0;
+  327          //     int16 Lx_Plus = 0;
+  328          //     int16 Rx_Plus = 0;
+  329          //     uint8 E_CountBlack = 0;         //在一轮统计中，E点周围黑点个数
+  330          //     uint8 F_CountBlack = 0;         //在一轮统计中，F点周围黑点个数
+  331          //     uint8 Normal_EPoitn_Flag = 0;  //找到正常E点的标志位
+  332          //     uint8 Normal_FPoitn_Flag = 0;  //找到正常F点的标志位
+  333          //     uint8 Expansion_Step = 0;      //膨胀步数，限制最大膨胀次数
+  334          
+  335          
+  336          //     F_Found = 0;
+  337          //     E_Found = 0;
+  338          //     Normal_EPoitn_Flag = 0;
+  339          //     Normal_FPoitn_Flag = 0;
+  340          
+  341          //     //E点从左边开始，向上找黑白跳变点，再由这一行向右找黑白跳变点
+  342          //     for(j = EdgeSkip; j < (IPM_W - 2); j ++)
+  343          //     {
+  344          //         Mapping_NormalPoint1_Y = 0;                       
+  345          //         for(i = LowEdge_Start; i > 2; i --)
+  346          //         {
+  347          //             if(IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK && IPM_Image[i - 2][j] == BLAC
+             -K)
+  348          //             {
+  349          //                 Mapping_NormalPoint1_Y = i;
+  350          //                 break;
+  351          //             }
+  352          //         }
+  353          
+  354          //         if(Mapping_NormalPoint1_Y <= Cross_Top_Gap + 1)
+  355          //         {
+  356          //             continue;
+  357          //         }
+  358          
+  359          //         Mapping_NormalPoint1_Y = Mapping_NormalPoint1_Y - Cross_Top_Gap;    //统一成上移后的判
+             -定行，斜率/补线起点都用它
+  360          
+  361          //         if(IPM_Image[Mapping_NormalPoint1_Y][j] == BLACK
+  362          //             && IPM_Image[Mapping_NormalPoint1_Y][j + 1] == WHITE 
+  363          //             && IPM_Image[Mapping_NormalPoint1_Y][j + 2] == WHITE)
+  364          //         {
+  365          //             Mapping_NormalPoint1_X = j;
+  366          //             E_Found = 1;
+  367          //             break;
+  368          //         }
+  369          //     }
+  370          
+  371              
+  372          //     //F点：从画面右侧开始扫，与E点镜像
+  373          
+  374          //     for(j = (IPM_W - EdgeSkip); j >2; j --)               //逐列向左，j>=3保证j-2不越界
+  375          //     {
+  376          //         F_PointY = 0;                                       //每列重置，避免沿用上一列的�
+             -��号
+  377          //         for(i = LowEdge_Start; i > 2; i --)
+  378          //         {
+  379          //             if(IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK && IPM_Image[i - 2][j] == BLAC
+             -K)
+  380          //             {
+  381          //                 F_PointY = i;
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 8   
+
+  382          //                 break;
+  383          //             }
+  384          //         }
+  385          
+  386          //         if(F_PointY <= Cross_Top_Gap + 1)
+  387          //         {
+  388          //             continue;
+  389          //         }
+  390          
+  391          //         F_PointY = F_PointY - Cross_Top_Gap;    //统一成上移后的判定行，斜率/补线起点
+             -都用它
+  392          
+  393          //         if(IPM_Image[F_PointY][j] == BLACK
+  394          //             && IPM_Image[F_PointY][j - 1] == WHITE
+  395          //             && IPM_Image[F_PointY][j - 2] == WHITE)
+  396          //         {
+  397          //             F_PointX = j;
+  398          //             F_Found = 1;
+  399          //             break;
+  400          //         }
+  401          //     }
+  402          
+  403          //     //初步判定之后，对E点进行合规性判断
+  404          //     if(E_Found == 1 && Mapping_NormalPoint1_X >= 3 && Mapping_NormalPoint1_X <= IPM_W - 4 && Mapping_N
+             -ormalPoint1_Y + 2 < IPM_H
+  405          //         && IPM_Image[Mapping_NormalPoint1_Y + 2][Mapping_NormalPoint1_X] == WHITE
+  406          //         && IPM_Image[Mapping_NormalPoint1_Y][Mapping_NormalPoint1_X - 3] == BLACK
+  407          //         && IPM_Image[Mapping_NormalPoint1_Y][Mapping_NormalPoint1_X + 3] == WHITE)
+  408          //     {
+  409          //         Normal_EPoitn_Flag = 1;
+  410          //     }
+  411          
+  412          //     //对F点进行合规性判断
+  413          //     if(F_Found == 1 && F_PointX >= 3 && F_PointX <= IPM_W - 4 && F_PointY + 2 < IPM_H
+  414          //         && IPM_Image[F_PointY + 2][F_PointX] == WHITE
+  415          //         && IPM_Image[F_PointY][F_PointX - 3] == WHITE
+  416          //         && IPM_Image[F_PointY][F_PointX + 3] == BLACK)
+  417          //     {
+  418          //         Normal_FPoitn_Flag = 1;
+  419          //     }
+  420          
+  421          //     //双侧都合规且高差在范围内时，暂存锚点供后续帧兜底用
+  422          //     if(Normal_EPoitn_Flag == 1 && Normal_FPoitn_Flag == 1 && ((Mapping_NormalPoint1_Y >= F_PointY ? (M
+             -apping_NormalPoint1_Y - F_PointY) : (F_PointY - Mapping_NormalPoint1_Y)) <= FindEF_Span))
+  423          //     {
+  424          //         Last_Mapping_NormalPoint1_X = Mapping_NormalPoint1_X;
+  425          //         Last_Mapping_NormalPoint1_Y = Mapping_NormalPoint1_Y;
+  426          //         Last_F_PointX = F_PointX;
+  427          //         Last_F_PointY = F_PointY;
+  428          //         E_LastValid = 1;
+  429          //         F_LastValid = 1;
+  430          //     }
+  431              
+  432          //     //E点自身找到且合规才膨胀
+  433          //     if(Normal_EPoitn_Flag == 1)
+  434          //     {
+  435          //         Expansion_Step = 0;
+  436          //         while(Mapping_NormalPoint1_X < IPM_W - 2 && Expansion_Step < Max_Expansion_Step)      //限制
+             -右移范围
+  437          //         {
+  438          //             E_CountBlack = 0;                                   
+  439          //             for(i = 0; i < 5; i ++)
+  440          //             {
+  441          //                 if(IPM_Image[(int8)Mapping_NormalPoint1_Y + L_expansionY_Plus[i]][(int8)Mapping_Normal
+             -Point1_X + L_expansionX_Plus[i]] == BLACK)
+  442          //                 {
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 9   
+
+  443          //                     E_CountBlack ++;
+  444          //                 }
+  445          //             }
+  446          //             if(E_CountBlack >= Expansion_BlackBlock)            //采满5点后再判定
+  447          //             {
+  448          
+  449          //                 Mapping_NormalPoint1_X = Mapping_NormalPoint1_X + 1;
+  450          //                 IPM_Image[Mapping_NormalPoint1_Y][Mapping_NormalPoint1_X] = BLACK;    //补黑点
+  451          //                 Expansion_Step ++;
+  452          //             }
+  453          //             else
+  454          //             {
+  455          //                 break;
+  456          //             }
+  457          //         }
+  458          //     }
+  459          
+  460          //     //F点自身找到且合规才膨胀
+  461          //     if(Normal_FPoitn_Flag == 1)
+  462          //     {
+  463          //         Expansion_Step = 0;
+  464          //         while(F_PointX > 1 && Expansion_Step < Max_Expansion_Step)              //限制左移范围�
+             -�防止膨胀过多
+  465          //         {
+  466          //             F_CountBlack = 0;                                   //每轮重新统计5个点
+  467          //             for(j = 0; j < 5; j ++)
+  468          //             {
+  469          //                 if(IPM_Image[(int8)F_PointY + R_expansiony_Plus[j]][(int8)F_PointX + R_expansionX_Plus
+             -[j]] == BLACK)
+  470          //                 {
+  471          //                     F_CountBlack ++;
+  472          //                 }
+  473          //             }
+  474          //             if(F_CountBlack >= Expansion_BlackBlock)            
+  475          //             {
+  476          //                 F_PointX = F_PointX - 1;
+  477          //                 IPM_Image[F_PointY][F_PointX] = BLACK;    //补黑点
+  478          //                 Expansion_Step ++;
+  479          //             }
+  480          //             else
+  481          //             {
+  482          //                 break;
+  483          //             }
+  484          //         }
+  485          //     }
+  486             
+  487          
+  488          
+  489          //     for(i = Mapping_NormalPoint1_Y; i < IPM_H - 1; i ++)
+  490          //     {
+  491          //         if(E_Found == 1)
+  492          //         {
+  493          //             if(Normal_EPoitn_Flag == 1)
+  494          //             {
+  495          //                 // Lx_Plus = (int16)((int32)(Mapping_NormalPoint1_X) - (((int32)KL * ((int32)i - (int3
+             -2)Mapping_NormalPoint1_Y)) / 100));           //以E为锚点向下延伸，KL本身含符号
+  496          //                 Lx_Plus = Mapping_NormalPoint1_X;
+  497          //             }
+  498          //             else if(Normal_EPoitn_Flag == 0)
+  499          //             {
+  500          //                 if(E_LastValid == 1)
+  501          //                 {
+  502          //                     // Lx_Plus = (int16)((int32)(Last_Mapping_NormalPoint1_X) - (((int32)KL * ((int32)
+             -i - (int32)Last_Mapping_NormalPoint1_Y)) / 100));           //以E为锚点向下延伸，KL本身含符号
+  503          //                     Lx_Plus = Last_Mapping_NormalPoint1_X;
+  504          //                 }
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 10  
+
+  505          //                 else
+  506          //                 {
+  507          //                     break;
+  508          //                 }
+  509          //             }
+  510          //             if(Lx_Plus < 1) 
+  511          //             {
+  512          //             Lx_Plus = 1;
+  513          //             }  
+  514          //             if(Lx_Plus > IPM_W - 3)
+  515          //             {
+  516          //                 Lx_Plus = IPM_W - 3;
+  517          //             }  
+  518          //             IPM_L_Edge[i] = Lx_Plus;
+  519          //             tft180_draw_point(IPM_L_Edge[i], i, RGB565_BLUE);
+  520          //         }
+  521          //         else
+  522          //         {
+  523          //             break;
+  524          //         }
+  525                
+  526          //     }
+  527          
+  528          //     for (j = F_PointY; j < IPM_H - 1; j ++)
+  529          //     {
+  530          //         if(F_Found == 1)
+  531          //         {
+  532          //             if(Normal_FPoitn_Flag == 1)
+  533          //             {
+  534          //                 Rx_Plus = F_PointX;
+  535          //             }
+  536          //             else if(Normal_FPoitn_Flag == 0)
+  537          //             {
+  538          //                 if(F_LastValid == 1)
+  539          //                 {
+  540          //                     Rx_Plus = Last_F_PointX;
+  541          //                 }
+  542          //                 else
+  543          //                 {
+  544          //                     break;
+  545          //                 }
+  546          //             }
+  547          //             if(Rx_Plus < 1)
+  548          //             {
+  549          //                 Rx_Plus = 1;
+  550          //             }   
+  551          //             if(Rx_Plus > IPM_W - 3) 
+  552          //             {
+  553          //             Rx_Plus = IPM_W - 3; 
+  554          //             } 
+  555          //             IPM_R_Edge[j] = Rx_Plus;
+  556          //             tft180_draw_point((IPM_R_Edge[j]), j,RGB565_BLUE);
+  557          //         }
+  558          //         else
+  559          //         {
+  560          //             break;
+  561          //         }
+  562          //     }
+  563          
+  564          // }
+  565          
+  566          // /*确认进入A/B单个丢失逻辑*/
+  567          // //输入参数1： 选择A点或者B点丢失， 1为A丢失， 2为B丢失
+  568          // //输入参数2： 当前点的Y轴位置
+  569          // uint8 Check_A_or_B_ConfirmLoseOne(uint8 Choose_AorB_Lose, int16 Point_LocationY)
+  570          // {
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 11  
+
+  571              
+  572          //     static int16 LastL_StopX = 0;             //A点丢失时，左侧Ledge的历史值
+  573          //     static int16 LastR_StopX = 0;             //B点丢失时，右测Redge的历史值
+  574          //     static int16 NowL_StopX = 0;              //A点丢失时，左侧Ledge的更新值
+  575          //     static int16 NowR_StopX = 0;              //B点丢失时，右侧Redge的更新值
+  576          //     static int16 Qualified_Num = 0;
+  577          //     uint8 Out_AorBlose_Flag = 0;
+  578          
+  579          
+  580          //     Out_AorBlose_Flag = 0;
+  581              
+  582          //     //逻辑：补线的时候，检查左或者右边界点外扩趋势，假如外扩趋势大于2�
+             -�像素/行，且连续3次，判定为弯道
+  583              
+  584          //     if(Choose_AorB_Lose == 1)               // A点丢失
+  585          //     {
+  586          //         if(IPM_L_Edge[Point_LocationY] >= 0)
+  587          //         {
+  588          //             LastL_StopX = NowL_StopX;
+  589          //             NowL_StopX  = IPM_L_Edge[Point_LocationY];
+  590          //             if(LastL_StopX >= NowL_StopX && LastL_StopX - NowL_StopX >= 3)
+  591          //             {
+  592          //                 Qualified_Num ++;
+  593          //                 if(Qualified_Num >= CheckAorBLose_Confirm_Cols)
+  594          //                 {
+  595          //                     Qualified_Num = 0;
+  596          //                     Out_AorBlose_Flag = 1;
+  597          //                 }
+  598          //             }
+  599          //         }
+  600          //         else
+  601          //         {
+  602          //             Out_AorBlose_Flag = 0;
+  603          //         }
+  604          
+  605          //     }
+  606          
+  607          
+  608              
+  609          //     if(Choose_AorB_Lose == 2)              //B点丢失
+  610          //     {
+  611          //          if(IPM_R_Edge[Point_LocationY] >= 0)
+  612          //         {
+  613          //             LastR_StopX = NowR_StopX;
+  614          //             NowR_StopX  = IPM_R_Edge[Point_LocationY];
+  615          //             if(LastR_StopX <= NowR_StopX && NowR_StopX - LastR_StopX >= 3)
+  616          //             {
+  617          //                 Qualified_Num ++;
+  618          //                 if(Qualified_Num >= CheckAorBLose_Confirm_Cols)
+  619          //                 {
+  620          //                     Qualified_Num = 0;
+  621          //                     Out_AorBlose_Flag = 1;
+  622          //                 }
+  623          //             }
+  624          //         }
+  625          //         else
+  626          //         {
+  627          //             Out_AorBlose_Flag = 0;
+  628          //         }
+  629          
+  630          //     }   
+  631          
+  632          
+  633          //     return Out_AorBlose_Flag;
+  634          // }
+  635          
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 12  
+
+  636          
+  637          //  /*===========检查是否要返回普通状态===========*/
+  638          // uint8 Check_BackNormalState(void)             
+  639          // {
+  640             
+  641          //     uint8 i;
+  642          //     uint8 Now_Line_Width; 
+  643          //     uint8 Break_Flag = 0;
+  644          //     uint8 Qualified_Num = 0;
+  645          //     uint8 L_startX = 0;
+  646          //     uint8 R_StopX = 0;
+  647          
+  648          
+  649          //     if(End_Line < 10)               
+  650          //     {
+  651          //         return 0;
+  652          //     }
+  653          
+  654          //     for(i = 0; i < 10; i ++)
+  655          //     {
+  656          //         for(L_startX = Mid_Linex; L_startX > 2; L_startX -= 2) //找左边起始点
+  657          //         {
+  658          //             if(IPM_Image[End_Line - i][L_startX] == BLACK)
+  659          //             {
+  660          //                 break;
+  661          //             }
+  662          //             else if(L_startX < 2)
+  663          //             {
+  664          //                 L_startX = 2;
+  665          //                 break;
+  666          //             }
+  667          //         }
+  668          
+  669          //         for(R_StopX = Mid_Linex; R_StopX < IPM_W - 3; R_StopX += 2) //找右边起始点
+  670          //         {
+  671          //             if(IPM_Image[End_Line - i][R_StopX] == BLACK)
+  672          //             {
+  673          //                 break;
+  674          //             }
+  675          //             else if(R_StopX > IPM_W - 3)
+  676          //             {
+  677          //                 R_StopX = IPM_W - 3;
+  678          //                 break;
+  679          //             }
+  680          //         }
+  681          
+  682          //         if(R_StopX > L_startX)
+  683          //         {
+  684          //             Now_Line_Width = R_StopX - L_startX;
+  685          //             if(Now_Line_Width >= Min_Roadwidth && Now_Line_Width <= Max_RoadWidth)      //检测赛道
+             -长度是否在合理范围
+  686          //             {
+  687          //                 Qualified_Num ++;
+  688          //             }
+  689          //         }
+  690                  
+  691          
+  692          //         if(Qualified_Num >= Qualified_Times)
+  693          //         {
+  694          //             Qualified_Num = 0;
+  695          //             Break_Flag = 1;
+  696          //             return Break_Flag;  
+  697          //         }
+  698          
+  699          //     }
+  700          
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 13  
+
+  701          //     return Break_Flag;
+  702          // }
+  703          
+  704          // /*=====检查单侧丢线角点是否具有真实十字的横向白色支路==========*/
+  705          // //参数：1.选择哪边丢失（1，A点丢失，检查B点    2.B点丢失，检查A点），以及
+             -存在点的坐标
+  706          // //返回：1为真十字单侧丢线，0为弯道伪角点或特征不足
+  707          // uint8 Check_A_or_B_RealLose(uint8 Lose_Side, uint16 PointX, uint16 PointY)
+  708          // {
+  709          //     int16 i;
+  710          //     int16 j;
+  711          //     uint8 Quali_Times;                //朝外连续白长度符合要求的行数
+  712          //     uint8 White_Length;               //当前行从角点朝外的连续白长度
+  713          //     uint8 Out_Flag;
+  714          
+  715          //     Quali_Times = 0;
+  716          //     Out_Flag = 0;
+  717          
+  718          //     if((Lose_Side != 1 && Lose_Side != 2) || PointX >= GRAY_W || PointY < 3 || PointY >= GRAY_H)
+  719          //     {
+  720          //         return 0;
+  721          //     }
+  722          
+  723          //     for(i = 1; i < 4; i ++)
+  724          //     {
+  725          //         White_Length = 0;
+  726          
+  727          //         if(Lose_Side == 1)               //A点丢失，从B点向左检查横向支路
+  728          //         {
+  729          //             for(j = (int16)PointX; j > 0; j --)
+  730          //             {
+  731          //                 if(Image1[j][(int16)PointY - i] == BLACK)
+  732          //                 {
+  733          //                     break;
+  734          //                 }
+  735          //                 White_Length ++;
+  736          //             }
+  737          //         }
+  738          //         else                             //B点丢失，从A点向右检查横向支路
+  739          //         {
+  740          //             for(j = (int16)PointX; j < GRAY_W; j ++)
+  741          //             {
+  742          //                 if(Image1[j][(int16)PointY - i] == BLACK)
+  743          //                 {
+  744          //                     break;
+  745          //                 }
+  746          //                 White_Length ++;
+  747          //             }
+  748          //         }
+  749          
+  750          //         if(White_Length >= WhiteBlock_Num)
+  751          //         {
+  752          //             Quali_Times ++;
+  753          //         }
+  754          //     }
+  755          
+  756          //     if(Quali_Times >= Real_AorB_LoseCon)
+  757          //     {
+  758          //         Out_Flag = 1;
+  759          //     }
+  760          //     return Out_Flag;
+  761          // }
+  762          
+*** WARNING C183 IN LINE 156 OF ..\..\Harderware\IPMStateMachine.c: dead assignment eliminated
+
+
+C251 COMPILER V5.60.0,  IPMStateMachine                                                    06/12/26  04:51:26  PAGE 14  
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =    ------     ------
+  ecode size           =       475     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------          3
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  2 WARNING(S),  0 ERROR(S)

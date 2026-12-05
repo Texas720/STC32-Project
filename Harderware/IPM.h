@@ -64,6 +64,10 @@ extern int16 IPM_Row_L[IPM_H];
 extern int16 IPM_Row_R[IPM_H];
 
 extern int16 IPM_Mid_Line[IPM_H];                          //储存俯视图中线
+extern uint16 Mapping_NormalPoint1_X;			           //其他点的映射坐标
+extern uint16 Mapping_NormalPoint1_Y;		               //同上
+extern uint16 Mapping_NormalPoint2_X;			           //其他点的映射坐标
+extern uint16 Mapping_NormalPoint2_Y;		               //同上
 extern uint16 Mapping_PointA_X;	
 extern uint16 Mapping_PointA_Y;
 extern uint16 Mapping_PointB_X;
@@ -72,6 +76,8 @@ extern uint16 IPM_Length_A;							//俯视图中的十字宽度
 extern uint16 IPM_Length_B;							//同上
 extern uint8 Mapping_PointA_Valid;
 extern uint8 Mapping_PointB_Valid;
+extern uint8 Mapping_NormalPoint1_Valid;        //当前帧该点映射有效
+extern uint8 Mapping_NormalPoint2_Valid;        //当前帧该点映射有效
 
 /*
 说明：作用是建立俯视图与斜视图的映射表

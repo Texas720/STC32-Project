@@ -69,6 +69,7 @@
 #include "Encoder.h"
 #include "Element.h"
 #include "IPM.h"
+#include "IPMStateMachine.h"
 
 #define LED1                    (IO_P52 )
 
@@ -185,6 +186,7 @@ void main(void)
 			Find_Edge();                               //斜视图，找边界
 			Find_KeyPoint(L_Edge, R_Edge);			   //斜视图，找角点
 			Normal_Image_StatusCheck();				   //斜视图识别，俯视图补线
+			IPM_Cross_Element_Handling();
 			IPM_FindMidLine();                         //根据补线后的俯视图边界计算中线
 				
 			// //紫色前瞻线在主循环画（Find_Error 在 3ms 中断里，画屏会和这里的灰度图传输冲突）

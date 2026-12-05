@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 1   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE Gray
@@ -66,7 +66,7 @@ stmt  level    source
    52          uint16 RW_UpdateLast = 0;
    53          
    54          //找到的角点
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 2   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 2   
 
    55          uint16 AX = 0;
    56          uint16 AY = 0;
@@ -134,7 +134,7 @@ stmt  level    source
   115   3            Total_Gray += Temp_Gray;      
   116   3          }
   117   2        }
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 3   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 3   
 
   118   1      
   119   1        /*
@@ -202,7 +202,7 @@ stmt  level    source
   180   1        int16  x_left;
   181   1        uint8  re_found;  //重新找到线的标志位
   182   1        uint8  Fake_Edge = 0;   //如果是在边界点处向上延伸得到的LX，那么这个标志位置1
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 4   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 4   
 
   183   1        int16  i;
   184   1        int16  j;
@@ -270,7 +270,7 @@ stmt  level    source
   243   3            for(i = 0; i < 8; i++)       //设置寻找点的坐标偏移
   244   3            {
   245   4              nx = LW + LX_Plus[i];
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 5   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 5   
 
   246   4              ny = LH + LY_Plus[i];
   247   4      
@@ -338,7 +338,7 @@ stmt  level    source
   308   2      
   309   2          //丢线逻辑
   310   2          if(Lfound == 0)
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 6   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 6   
 
   311   2          {
   312   3            NOFind_DiffFlagL = 1;   //丢线
@@ -406,7 +406,7 @@ stmt  level    source
   373   2          Rfound = 0;   //初始时，清零，保证逻辑可以正常进入
   374   2      
   375   2          //爬到图像右边界且上方是白色,贴着图像边缘直接向上延伸
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 7   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 7   
 
   376   2          if(RW >= GRAY_W - 3 && RH >= 3 && (Image1[RW][RH - 1] == WHITE || Image1[RW][RH - 3] == WHITE))
   377   2          {
@@ -474,7 +474,7 @@ stmt  level    source
   439   5              }
   440   4              if(x_left >= 2 && x_left < GRAY_W - 1 &&
   441   4                 Image1[x_left][y] == WHITE && Image1[x_left + 1][y] == BLACK)
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 8   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 8   
 
   442   4              {
   443   5                LastX_R = RW;
@@ -542,7 +542,7 @@ stmt  level    source
   505   1      
   506   1        AB_Exist = 0;
   507   1        OnlyA_or_B = 0;
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 9   
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 9   
 
   508   1        Length_A = 0;     //每帧清零，避免上一帧陈旧值导致 A_Y-i 无符号下溢越界
   509   1        Length_B = 0;
@@ -610,7 +610,7 @@ stmt  level    source
   570   3            if(Image1[BX][i] == BLACK && (Image1[BX][i - 2] == WHITE && Image1[BX][i - 3] == WHITE))
   571   3            {
   572   4              BY = i;
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 10  
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 10  
 
   573   4              Found_B = 1;           //找到B点
   574   4              break;
@@ -664,333 +664,524 @@ stmt  level    source
   620   2          OnlyA_or_B = 2; 
   621   2        }
   622   1      
-  623   1        
-  624   1      }
-  625          
-  626          /*
-  627          说明：用于在原始斜视图的视角下寻找元素
-  628          结果交给俯视图相关逻辑，补线放在俯视图中
-  629          */
-  630          void Normal_Image_StatusCheck(void)
-  631          {
-  632   1        Mapping_Point_To_IPM(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);      //把斜视图中找到的角点映射�
-             -�俯视图
-  633   1        
-  634   1        if(Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B) == 2)    //判断为十字
-  635   1        {
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 11  
+  623   1        //每次刷新，将映射有效标志位复位
+  624   1        Mapping_PointA_Valid = 0;          //若映射有效则置1
+  625   1        Mapping_PointB_Valid = 0;      //若映射有效则置1
+  626   1        Mapping_NormalPoint1_Valid = 0;          //若映射有效则置1
+  627   1        Mapping_NormalPoint2_Valid = 0;
+  628   1      }
+  629          
+  630          /*
+  631          说明：用于在原始斜视图的视角下寻找元素
+  632          结果交给俯视图相关逻辑，补线放在俯视图中
+  633          */
+  634          void Normal_Image_StatusCheck(void)
+  635          { 
+  636   1        if(Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B) == 2)    //判断为十字
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 11  
 
-  636   2          Cross_Statemachine(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);
-  637   2        }
-  638   1        else
-  639   1        {
-  640   2          //圆环状态机
-  641   2        }
-  642   1      }
-  643          
-  644          //重映射
-  645          void Mapping_Point_To_IPM(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_
+  637   1        {
+  638   2          Cross_Statemachine(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);  //输入的点的坐标是在斜视图中的
+  639   2        }
+  640   1        else
+  641   1        {
+  642   2          //圆环状态机
+  643   2        }
+  644   1      }
+  645          
+  646          /*
+  647          说明：用于把找到的A,B角点从斜视图映射到俯视图中，内部已经集成了计算A,B点
+             -向上的“探针”长度计算与十字判定
+  648          */
+  649          void Mapping_Point_To_IPM(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_
              -AorB_StateFlag)
-  646          {
-  647   1        uint8 i;
-  648   1        uint8 j;
-  649   1        int16 IPM_Row;   //内部暂存的Y
-  650   1        int16 IPM_Col;   //内部暂存的X
-  651   1      
-  652   1        Mapping_PointA_Valid = 0;          //若映射有效则置1
-  653   1        Mapping_PointB_Valid = 0;      //若映射有效则置1
-  654   1      
-  655   1        if(AB_StateFlag == 1)
-  656   1        {
-  657   2          if(IPM_MapGrayToTop(A_X, A_Y, &IPM_Row, &IPM_Col) == 1)
-  658   2          {
-  659   3            Mapping_PointA_Y = IPM_Row;
-  660   3            Mapping_PointA_X = IPM_Col;
-  661   3            Mapping_PointA_Valid = 1;
-  662   3            for(i = 0; i < 3; i ++)
-  663   3            {
-  664   4              for(j = 0; j < 3; j ++)
-  665   4              {
-  666   5                tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
-  667   5              }
-  668   4            }
-  669   3      
-  670   3          }
-  671   2          if(IPM_MapGrayToTop(B_X, B_Y, &IPM_Row, &IPM_Col) == 1)
-  672   2          {
-  673   3            Mapping_PointB_Y = IPM_Row;
-  674   3            Mapping_PointB_X = IPM_Col;
-  675   3            Mapping_PointB_Valid = 1;
-  676   3            for(i = 0; i < 3; i ++)
-  677   3            {
-  678   4              for(j = 0; j < 3; j ++)
-  679   4              {
-  680   5                tft180_draw_point((Mapping_PointB_X - j), (Mapping_PointB_Y - i), RGB565_BROWN);
-  681   5              }
-  682   4            }
-  683   3          }
-  684   2        }
-  685   1        else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 1) //只有A点
-  686   1        {
-  687   2          if(IPM_MapGrayToTop(A_X, A_Y, &IPM_Row, &IPM_Col) == 1)
-  688   2          {
-  689   3            Mapping_PointA_Y = IPM_Row;
-  690   3            Mapping_PointA_X = IPM_Col;
-  691   3            Mapping_PointA_Valid = 1;
-  692   3            for(i = 0; i < 3; i ++)
-  693   3            {
-  694   4              for(j = 0; j < 3; j ++)
-  695   4              {
-  696   5                tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
-  697   5              }
-  698   4            }
-  699   3          }
-  700   2        }
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 12  
+  650          {
+  651   1        uint8 i;
+  652   1        uint8 j;
+  653   1        int16 IPM_Row;   //内部暂存的Y
+  654   1        int16 IPM_Col;   //内部暂存的X
+  655   1      
+  656   1      
+  657   1        if(AB_StateFlag == 1)
+  658   1        {
+  659   2          if(IPM_MapGrayToTop(A_X, A_Y, &IPM_Row, &IPM_Col) == 1)
+  660   2          {
+  661   3            Mapping_PointA_Y = IPM_Row;
+  662   3            Mapping_PointA_X = IPM_Col;
+  663   3            Mapping_PointA_Valid = 1;
+  664   3            for(i = 0; i < 3; i ++)
+  665   3            {
+  666   4              for(j = 0; j < 3; j ++)
+  667   4              {
+  668   5                tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
+  669   5              }
+  670   4            }
+  671   3      
+  672   3          }
+  673   2          if(IPM_MapGrayToTop(B_X, B_Y, &IPM_Row, &IPM_Col) == 1)
+  674   2          {
+  675   3            Mapping_PointB_Y = IPM_Row;
+  676   3            Mapping_PointB_X = IPM_Col;
+  677   3            Mapping_PointB_Valid = 1;
+  678   3            for(i = 0; i < 3; i ++)
+  679   3            {
+  680   4              for(j = 0; j < 3; j ++)
+  681   4              {
+  682   5                tft180_draw_point((Mapping_PointB_X - j), (Mapping_PointB_Y - i), RGB565_BROWN);
+  683   5              }
+  684   4            }
+  685   3          }
+  686   2        }
+  687   1        else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 1) //只有A点
+  688   1        {
+  689   2          if(IPM_MapGrayToTop(A_X, A_Y, &IPM_Row, &IPM_Col) == 1)
+  690   2          {
+  691   3            Mapping_PointA_Y = IPM_Row;
+  692   3            Mapping_PointA_X = IPM_Col;
+  693   3            Mapping_PointA_Valid = 1;
+  694   3            for(i = 0; i < 3; i ++)
+  695   3            {
+  696   4              for(j = 0; j < 3; j ++)
+  697   4              {
+  698   5                tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
+  699   5              }
+  700   4            }
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 12  
 
-  701   1        else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 2) //只有B点
-  702   1        {
-  703   2          if(IPM_MapGrayToTop(B_X, B_Y, &IPM_Row, &IPM_Col) == 1)
-  704   2          {
-  705   3            Mapping_PointB_Y = IPM_Row;
-  706   3            Mapping_PointB_X = IPM_Col;
-  707   3            Mapping_PointB_Valid = 1;
-  708   3            for(i = 0; i < 3; i ++)
-  709   3            {
-  710   4              for(j = 0; j < 3; j ++)
-  711   4              {
-  712   5                tft180_draw_point((Mapping_PointB_X - j), (Mapping_PointB_Y - i), RGB565_BROWN);
-  713   5              }
-  714   4            }
-  715   3          }
-  716   2        }
-  717   1        
-  718   1        IPM_Find_LenghtAB(Mapping_PointA_Valid, Mapping_PointB_Valid);
-  719   1      }
-  720          
-  721          
-  722          int16 Find_Error(int16 Mid_Line[], int16 L_Edge[], int16 R_Edge[])
-  723          {
-  724   1        uint8 Lose_LineTimes  = 0 ;                       //丢线次数
-  725   1        uint8 Forward_LookingLine = 0;                    //前瞻行，指定前进方向，因为摄像头算�
+  701   3          }
+  702   2        }
+  703   1        else if(AB_StateFlag == 0 && Only_AorB_StateFlag == 2) //只有B点
+  704   1        {
+  705   2          if(IPM_MapGrayToTop(B_X, B_Y, &IPM_Row, &IPM_Col) == 1)
+  706   2          {
+  707   3            Mapping_PointB_Y = IPM_Row;
+  708   3            Mapping_PointB_X = IPM_Col;
+  709   3            Mapping_PointB_Valid = 1;
+  710   3            for(i = 0; i < 3; i ++)
+  711   3            {
+  712   4              for(j = 0; j < 3; j ++)
+  713   4              {
+  714   5                tft180_draw_point((Mapping_PointB_X - j), (Mapping_PointB_Y - i), RGB565_BROWN);
+  715   5              }
+  716   4            }
+  717   3          }
+  718   2        }
+  719   1        
+  720   1        IPM_Find_LenghtAB(Mapping_PointA_Valid, Mapping_PointB_Valid);
+  721   1      }
+  722          
+  723          
+  724          /*
+  725          说明：对于除了A,B点之外的点进行重映射，每次映射单个点
+  726          */
+  727          void Mapping_Point_For_NormalPoint(uint8 Flag, uint16 Pointx, uint16 PointY)
+  728          {
+  729   1        uint8 i;
+  730   1        uint8 j;
+  731   1        int16 IPM_Row = 0;   //内部暂存的Y
+  732   1        int16 IPM_Col = 0;   //内部暂存的X
+  733   1      
+  734   1        if(Flag == 1)
+  735   1        {
+  736   2          if(IPM_MapGrayToTop(Pointx, PointY, &IPM_Row, &IPM_Col) == 1)         //判断重映射的点是否有�
+             -��
+  737   2          {
+  738   3            Mapping_NormalPoint1_Y = IPM_Row;
+  739   3            Mapping_NormalPoint1_X = IPM_Col;
+  740   3            Mapping_NormalPoint1_Valid = 1;
+  741   3      
+  742   3            // for(i = 0; i < 3; i ++)
+  743   3            // {
+  744   3            //  for(j = 0; j < 3; j ++)
+  745   3            //  {
+  746   3            //    tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
+  747   3            //  }
+  748   3            // }
+  749   3      
+  750   3          }
+  751   2        }
+  752   1        else if(Flag == 2)
+  753   1        {
+  754   2          if(IPM_MapGrayToTop(Pointx, PointY, &IPM_Row, &IPM_Col) == 1)         //判断重映射的点是否有�
+             -��
+  755   2          {
+  756   3            Mapping_NormalPoint2_Y = IPM_Row;
+  757   3            Mapping_NormalPoint2_X = IPM_Col;
+  758   3            Mapping_NormalPoint2_Valid = 1;
+  759   3      
+  760   3            // for(i = 0; i < 3; i ++)
+  761   3            // {
+  762   3            //  for(j = 0; j < 3; j ++)
+  763   3            //  {
+  764   3            //    tft180_draw_point((Mapping_PointA_X + j), (Mapping_PointA_Y - i), RGB565_PURPLE);
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 13  
+
+  765   3            //  }
+  766   3            // }
+  767   3      
+  768   3          }
+  769   2        }
+  770   1        
+  771   1      }
+*** WARNING C47 IN LINE 729 OF ..\..\Harderware\Gray.c: 'i': unreferenced local variable
+*** WARNING C47 IN LINE 730 OF ..\..\Harderware\Gray.c: 'j': unreferenced local variable
+  772          
+  773          int16 Find_Error(int16 Mid_Line[], int16 L_Edge[], int16 R_Edge[])
+  774          {
+  775   1        uint8 Lose_LineTimes  = 0 ;                       //丢线次数
+  776   1        uint8 Forward_LookingLine = 0;                    //前瞻行，指定前进方向，因为摄像头算�
              -��有延迟，计算出结果时，小车已经前进一段距离
-  726   1        int32 ErrorWeighted_Sum = 0;                      //偏差加权和
-  727   1        int32 Weighted_Sum = 0;                 //权重和
-  728   1        int16 Top_threshold = 0;              //前瞻区域顶部两行偏差
-  729   1        int16 Lower_threshold = 0;              //前瞻区域底部两行偏差
-  730   1        int16 i;
-  731   1        End_Line = 0;                         //截至行
-  732   1      
-  733   1        RL_Result = 0;
-  734   1        Curve_deviation_threshold = 0;        //判断区域上下两部分权重偏差（语句须在声明之后�
+  777   1        int32 ErrorWeighted_Sum = 0;                      //偏差加权和
+  778   1        int32 Weighted_Sum = 0;                 //权重和
+  779   1        int16 Top_threshold = 0;              //前瞻区域顶部两行偏差
+  780   1        int16 Lower_threshold = 0;              //前瞻区域底部两行偏差
+  781   1        int16 i;
+  782   1        End_Line = 0;                         //截至行
+  783   1      
+  784   1        RL_Result = 0;
+  785   1        Curve_deviation_threshold = 0;        //判断区域上下两部分权重偏差（语句须在声明之后�
              -��C251 C89 规则）
-  735   1        for(i = (IPM_H - 2); i > 0; i --)       //从俯视图底部开始找         
-  736   1        {
-  737   2          if(Mid_Line[i] < 0)
-  738   2          {
-  739   3            Lose_LineTimes ++;
-  740   3            if(Lose_LineTimes >= Max_LoseLineTimes)      //计算丢线次数
-  741   3            {
-  742   4              Lose_LineTimes = 0;
-  743   4              End_Line = IPM_H - 10;              
-  744   4              break;
-  745   4            }
-  746   3          }
-  747   2          else                                          //Mid_Line[i] >= 0，有效行：清零计数并检查赛
+  786   1        for(i = (IPM_H - 2); i > 0; i --)       //从俯视图底部开始找         
+  787   1        {
+  788   2          if(Mid_Line[i] < 0)
+  789   2          {
+  790   3            Lose_LineTimes ++;
+  791   3            if(Lose_LineTimes >= Max_LoseLineTimes)      //计算丢线次数
+  792   3            {
+  793   4              Lose_LineTimes = 0;
+  794   4              End_Line = IPM_H - 10;              
+  795   4              break;
+  796   4            }
+  797   3          }
+  798   2          else                                          //Mid_Line[i] >= 0，有效行：清零计数并检查赛
              -道宽度
-  748   2          {
-  749   3            Lose_LineTimes = 0;
-  750   3            if(L_Edge[i] > 0 && R_Edge[i] > 0 && (R_Edge[i] - L_Edge[i]) < Min_RoadWeidth )     //判定赛道宽�
+  799   2          {
+  800   3            Lose_LineTimes = 0;
+  801   3            if(L_Edge[i] > 0 && R_Edge[i] > 0 && (R_Edge[i] - L_Edge[i]) < Min_RoadWeidth )     //判定赛道宽�
              -��是否比最小值大
-  751   3            {
-  752   4              End_Line = i;
-  753   4              RL_Result = (R_Edge[i] - L_Edge[i]);    //导出给主循环显示（本函数k在3ms中断里，不能
+  802   3            {
+  803   4              End_Line = i;
+  804   4              RL_Result = (R_Edge[i] - L_Edge[i]);    //导出给主循环显示（本函数k在3ms中断里，不能
              -直接画屏）
-  754   4              break;
-  755   4            }
-  756   3          }
-  757   2        }
-  758   1      
-  759   1        if(End_Line != 0)
-  760   1        {
-  761   2          Forward_LookingLine = End_Line + 3;   //只算数值，画线挪到主循环（本函数在3ms中断里�
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 13  
-
+  805   4              break;
+  806   4            }
+  807   3          }
+  808   2        }
+  809   1      
+  810   1        if(End_Line != 0)
+  811   1        {
+  812   2          Forward_LookingLine = End_Line + 3;   //只算数值，画线挪到主循环（本函数在3ms中断里�
              -��，软SPI不可重入）
-  762   2        }
-  763   1        else
-  764   1        {
-  765   2          Forward_LookingLine = 38;                //如果End_line没找到，默认值
-  766   2        }
-  767   1      
-  768   1        if(Forward_LookingLine > Forward_LookingLine_Min )
-  769   1        {
-  770   2          Forward_LookingLine = Forward_LookingLine_Min;
-  771   2        }
-  772   1        else if (Forward_LookingLine < Forward_LookingLine_Max)
-  773   1        {
-  774   2          Forward_LookingLine = Forward_LookingLine_Max;
-  775   2        }
-  776   1        Forward_LookingLine_Out = Forward_LookingLine;  //导出给主循环画前瞻线
-  777   1        
-  778   1        for(i = -4; i <= 4; i ++ )    //从截至行往下开始
-  779   1        {
-  780   2          if(Mid_Line[(Forward_LookingLine + i)] >= 0)
-  781   2            {
-  782   3              ErrorWeighted_Sum += ( (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind) * Weight[(i + 4)]);
-  783   3              Weighted_Sum +=  Weight[(i + 4)];
-  784   3              if((Forward_LookingLine + i ) < (Forward_LookingLine - 2))
-  785   3              {
-  786   4                Top_threshold += (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind);
-  787   4              }
-  788   3              else if((Forward_LookingLine + i) > (Forward_LookingLine +  2))
-  789   3              {
-  790   4                Lower_threshold += (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind);
-  791   4              }
-  792   3            }
-  793   2          else
-  794   2          {
-  795   3            continue;
-  796   3          }
-  797   2        }
-  798   1        if(Top_threshold != 0 && Lower_threshold != 0)
-  799   1        {
-  800   2          Curve_deviation_threshold = Top_threshold - Lower_threshold;
-  801   2        }
-  802   1      
-  803   1        if(Weighted_Sum > 0)      
-  804   1        {
-  805   2          Error_Out = (int16)(((ErrorWeighted_Sum * 5) / Weighted_Sum) * 2);    
-  806   2        }
-  807   1        return Error_Out;
-  808   1      }
-  809          
-  810          /*
-  811          传入参数 1—4 A,B点的坐标
-  812               5：A,B点是否同时存在
-  813               6：A,B点哪个点单独出现 （1.A点    2.B点）
-  814          
-  815          返回参数 0. 无意义
-  816              1，判断为圆环
-  817              2. 判断为十字
-  818          */
-  819          uint8 Distinguish_Circle_Cross(uint16 A_Y, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_AorB_StateFlag)
-  820          {
-  821   1        uint8 i;
-  822   1        uint8 Quallied_Num;          //左侧/右侧边界有值的行数
-  823   1      
-  824   1        Quallied_Num = 0;
-  825   1      
-  826   1        if(AB_StateFlag == 1)  //A,B点同时存在
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 14  
+  813   2        }
+  814   1        else
+  815   1        {
+  816   2          Forward_LookingLine = 38;                //如果End_line没找到，默认值
+  817   2        }
+  818   1      
+  819   1        if(Forward_LookingLine > Forward_LookingLine_Min )
+  820   1        {
+  821   2          Forward_LookingLine = Forward_LookingLine_Min;
+  822   2        }
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 14  
 
-  827   1        {
-  828   2          //加延时确认
-  829   2          Key_PointExisi_Flag ++;
-  830   2          if(Key_PointExisi_Flag >= Confirm_Delay)
-  831   2          {
-  832   3            Key_PointExisi_Flag = 0;
-  833   3            return 2;
-  834   3          }
-  835   2        }
-  836   1        else
-  837   1        {
-  838   2          Key_PointExisi_Flag = 0;
-  839   2        }
-  840   1      
-  841   1      
-  842   1        switch (Only_AorB_StateFlag)
-  843   1        {
-  844   2          case 1:
-  845   2            Key_PointExisi_Flag ++;
-  846   2            if(Key_PointExisi_Flag >= Confirm_Delay)
-  847   2            {
-  848   3              Key_PointExisi_Flag = 0;
-  849   3              for(i = A_Y; i >= (A_Y - 10); i --)
-  850   3              {
-  851   4                if(R_Edge[i] >= 0)
-  852   4                {
-  853   5                  Quallied_Num ++;
-  854   5                }
-  855   4              }
-  856   3              if(Quallied_Num >= 6)            //右侧边界连续，是圆环
-  857   3              {
-  858   4                return 1;
-  859   4              }
-  860   3              else
-  861   3              {
-  862   4                return 2;
-  863   4              }
-  864   3            }
-  865   2          break;
-  866   2        
-  867   2          case 2:
-  868   2            //加延时确认
-  869   2            Key_PointExisi_Flag ++;
-  870   2            if(Key_PointExisi_Flag >= Confirm_Delay)
-  871   2            {
-  872   3              Key_PointExisi_Flag = 0;
-  873   3              for(i = B_Y; i >= (B_Y - 10); i --)
-  874   3              {
-  875   4                if(L_Edge[i] >= 0)
-  876   4                {
-  877   5                  Quallied_Num ++;
-  878   5                }
-  879   4              }
-  880   3              if(Quallied_Num >= 6)
-  881   3              {
-  882   4                return 1;
-  883   4              }
-  884   3              else
-  885   3              {
-  886   4                return 2;
-  887   4              }
-  888   3            }
-  889   2          break;
-  890   2        
-  891   2          default:
-  892   2          break;
-C251 COMPILER V5.60.0,  Gray                                                               05/12/26  23:00:51  PAGE 15  
+  823   1        else if (Forward_LookingLine < Forward_LookingLine_Max)
+  824   1        {
+  825   2          Forward_LookingLine = Forward_LookingLine_Max;
+  826   2        }
+  827   1        Forward_LookingLine_Out = Forward_LookingLine;  //导出给主循环画前瞻线
+  828   1        
+  829   1        for(i = -4; i <= 4; i ++ )    //从截至行往下开始
+  830   1        {
+  831   2          if(Mid_Line[(Forward_LookingLine + i)] >= 0)
+  832   2            {
+  833   3              ErrorWeighted_Sum += ( (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind) * Weight[(i + 4)]);
+  834   3              Weighted_Sum +=  Weight[(i + 4)];
+  835   3              if((Forward_LookingLine + i ) < (Forward_LookingLine - 2))
+  836   3              {
+  837   4                Top_threshold += (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind);
+  838   4              }
+  839   3              else if((Forward_LookingLine + i) > (Forward_LookingLine +  2))
+  840   3              {
+  841   4                Lower_threshold += (Mid_Line[(Forward_LookingLine + i)] - Frame_Mind);
+  842   4              }
+  843   3            }
+  844   2          else
+  845   2          {
+  846   3            continue;
+  847   3          }
+  848   2        }
+  849   1        if(Top_threshold != 0 && Lower_threshold != 0)
+  850   1        {
+  851   2          Curve_deviation_threshold = Top_threshold - Lower_threshold;
+  852   2        }
+  853   1      
+  854   1        if(Weighted_Sum > 0)      
+  855   1        {
+  856   2          Error_Out = (int16)(((ErrorWeighted_Sum * 5) / Weighted_Sum) * 2);    
+  857   2        }
+  858   1        return Error_Out;
+  859   1      }
+  860          
+  861          /*
+  862          传入参数 1—4 A,B点的坐标
+  863               5：A,B点是否同时存在
+  864               6：A,B点哪个点单独出现 （1.A点    2.B点）
+  865          
+  866          返回参数 0. 无意义
+  867              1，判断为圆环
+  868              2. 判断为十字
+  869          */
+  870          uint8 Distinguish_Circle_Cross(uint16 A_Y, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_AorB_StateFlag)
+  871          {
+  872   1        uint8 i;
+  873   1        uint8 Quallied_Num;          //左侧/右侧边界有值的行数
+  874   1      
+  875   1        Quallied_Num = 0;
+  876   1      
+  877   1        if(AB_StateFlag == 1)  //A,B点同时存在
+  878   1        {
+  879   2          //加延时确认
+  880   2          Key_PointExisi_Flag ++;
+  881   2          if(Key_PointExisi_Flag >= Confirm_Delay)
+  882   2          {
+  883   3            Key_PointExisi_Flag = 0;
+  884   3            return 2;
+  885   3          }
+  886   2        }
+  887   1        else
+  888   1        {
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 15  
 
-  893   2        }
-  894   1      
-  895   1      
-  896   1        return 0;
-  897   1      }
-  898          /*
-  899          说明
-  900          可优化的点 1.在丢线之后重新寻找的逻辑里面，可以不用从中线开始找，从最后
+  889   2          Key_PointExisi_Flag = 0;
+  890   2        }
+  891   1      
+  892   1      
+  893   1        switch (Only_AorB_StateFlag)
+  894   1        {
+  895   2          case 1:
+  896   2            Key_PointExisi_Flag ++;
+  897   2            if(Key_PointExisi_Flag >= Confirm_Delay)
+  898   2            {
+  899   3              Key_PointExisi_Flag = 0;
+  900   3              for(i = A_Y; i >= (A_Y - 10); i --)
+  901   3              {
+  902   4                if(R_Edge[i] >= 0)
+  903   4                {
+  904   5                  Quallied_Num ++;
+  905   5                }
+  906   4              }
+  907   3              if(Quallied_Num >= 6)            //右侧边界连续，是圆环
+  908   3              {
+  909   4                return 1;
+  910   4              }
+  911   3              else
+  912   3              {
+  913   4                return 2;
+  914   4              }
+  915   3            }
+  916   2          break;
+  917   2        
+  918   2          case 2:
+  919   2            //加延时确认
+  920   2            Key_PointExisi_Flag ++;
+  921   2            if(Key_PointExisi_Flag >= Confirm_Delay)
+  922   2            {
+  923   3              Key_PointExisi_Flag = 0;
+  924   3              for(i = B_Y; i >= (B_Y - 10); i --)
+  925   3              {
+  926   4                if(L_Edge[i] >= 0)
+  927   4                {
+  928   5                  Quallied_Num ++;
+  929   5                }
+  930   4              }
+  931   3              if(Quallied_Num >= 6)
+  932   3              {
+  933   4                return 1;
+  934   4              }
+  935   3              else
+  936   3              {
+  937   4                return 2;
+  938   4              }
+  939   3            }
+  940   2          break;
+  941   2        
+  942   2          default:
+  943   2          break;
+  944   2        }
+  945   1      
+  946   1      
+  947   1        return 0;
+  948   1      }
+  949          /*
+  950          说明
+  951          可优化的点 1.在丢线之后重新寻找的逻辑里面，可以不用从中线开始找，从最后
              -一个找到点的位置，同时向左右两边找即可
-  901          BUG1.左侧或者右侧在其中一边丢线的时候，进入补中线的条件缺少等于0，此时，
+  952          BUG1.左侧或者右侧在其中一边丢线的时候，进入补中线的条件缺少等于0，此时，
              -由于八邻域仍在运行见下方
-  902              if(LW <= 2 && LH >= 3 && (Image1[LW][LH - 1] == WHITE || Image1[LW][LH - 3] == WHITE))//检测上方是
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 16  
+
+  953              if(LW <= 2 && LH >= 3 && (Image1[LW][LH - 1] == WHITE || Image1[LW][LH - 3] == WHITE))//检测上方是
              -否为白色像素
-  903              {
-  904                LastX_L = LW;
-  905                LastY_L = LH;
-  906                LH = LH - 1;
-  907                Lfound = 1;
-  908                L_Edge[LH] = LW ;
-  909              }
-  910          可见L_Edge的值变成了0，故无法进入补中线的逻辑
-  911          BUG2.在边缘向上的途中，会把左右边界的值设为0与187，最终导致得到错误中线
-  912          修改.在八邻域判断横向部分改为仅判断十字的下边缘，假如连上边缘也一起判�
+  954              {
+  955                LastX_L = LW;
+  956                LastY_L = LH;
+  957                LH = LH - 1;
+  958                Lfound = 1;
+  959                L_Edge[LH] = LW ;
+  960              }
+  961          可见L_Edge的值变成了0，故无法进入补中线的逻辑
+  962          BUG2.在边缘向上的途中，会把左右边界的值设为0与187，最终导致得到错误中线
+  963          修改.在八邻域判断横向部分改为仅判断十字的下边缘，假如连上边缘也一起判�
              -�，那么在一边丢线的时候，丢线一侧的爬线会不可避免的爬到另一边，目前没有好的解决�
              -�法。
-  913          */
+  964          */
+  965          
+  966              /*
+  967                  Copied!
+  968                 /ᐠ 𓏵マ
+  969             ≽(..◜ᴗ◝..)≼
+  970                 /  ◠ ◠ \ノ
+  971              HELLO 
+  972              */
+  973             /*
+  974             
+  975             @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%**%*:*@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@@@@
+  976          @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%%=%@@*-:%%%@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@
+  977          @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*#%@@@=--:%%@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@
+  978          @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%=%@@@@%----.%@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@
+  979          @@@@@@@@@%%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%=%@@@@@%-----:%%@@@@@@@@@@@@@@@@%%%
+             -@@@@@@@@@@@@
+  980          @@@@@@@@@%.:::::::::::::::::::::::::::::::::::::::::::::::::::::.....:%%@@@@@@+----- ....::.........::.-%
+             -%@@@@@@@@@@@
+  981          @@@@@@@@@%:=========================================================.%%%@@@@@@*------.================:-%
+             -%@@@@@@@@@@@
+  982          @@@@@@@@@%:===========================================----:::..........:-+*#%%%:------.===============:-%
+             -%@@@@@@@@@@@
+  983          @@@@@@@@@%:=====:..::--=======================-::::----------------------------:.::---:.-=============:-%
+             -%@@@@@@@@@@@
+  984          @@@@@@@@@%:=====:.------::..-============:.:----------------------------------------:.::.-============:-%
+             -%%@@@@@@@@@@
+  985          @@@@@@@@@%:=====-.------------::..  .:.-------------------------------------------------. :===========:--
+             --%%@@@@@@@@@
+  986          @@@@@@@@@%:======.=--------------::.:----------------------------------------------------: :==========:.*
+             -#-%%@@@@@@@@
+  987          @@@@@@@@@%:======:#*:-----------:.---------------------------------------------------------:.=========:+#
+             -##=+%%@@@@@@
+  988          @@@@@@@@@%:======-+%%+:-------:=------------------------------------------------------------=.======-:###
+             -####-*%@@@@@
+  989          @@@@@@@@@%:=======.%@@%*.-----%:-------------------------------------------------------------+.=====-.-##
+             -###=*%%@@@@@
+  990          @@@@@@@@@%:=======.*@@@@%%#:*%+--------------------------------------------------------------:=.======:.=
+             -##=*%%@@@@@@
+  991          @@@@@@@@@%:========-%%@@@%=#%%%:-------------------------------------------------------------:%+.=====:-%
+             --*+%@@@@@@@@
+  992          @@@@@@@@@%:========:%%%@%+%@@%%#------------:--------------.--------------: -----------------%%%::====:-%
+             -#-%@@@@@@@@@
+  993          @@@@@@@@@%:========-=%%%=%%@@@@%%%%---------:---------------:--------------- :------------#:#%%%%.-===:-%
+             -%@@@@@@@@@@@
+  994          @@@@@@@@@%:=========.%%%*%@@@@@@@@%%:%%*----:*-------------- ---------------- ----------.+%-*%@@%* ===:-%
+             -%@@@@@@@@@@@
+  995          @@@@@@@@@%:=========-*%-%%%@@@@@@@%+-%%-----:-%#+-----------..-------:-------::---------.=%==%@@@%.-==:-%
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 17  
+
+             -%@@@@@@@@@@@
+  996          @@@@@@@@@%:==========:#-%@%%@@@@@@%=+%%:-----.%@%==%----------.-------.-----------------.-%+=%%@@%+:==:-%
+             -%@@@@@@@@@@@
+  997          @@@@@@@@@%:==========- %%%%%%%%%@%%-+%%: ---- #%%+-%=--------:+:------.-------:---------::%+-%%@@%#:==:-%
+             -%@@@@@@@@@@@
+  998          @@@@@@@@@%:===========:%%%%%+%%%%%%:#%*-*:---:+%%%:**---------*=.------ -------:--------::%*-%%%%%%:==:-%
+             -%@@@@@@@@@@@
+  999          @@@@@@@@@%:===========.%%%%##%@@@@#:%%=-*-----.*%------------:***.::::-..------.--------::+=-=+*%%%:==:-%
+             -%@@@@@@@@@@@
+ 1000          @@@@@@@@@%:===========.%%%%=-:----------**:---..-------------::##*+.----:.----- --------:---------#.==:-%
+             -%@@@@@@@@@@@
+ 1001          @@@@@@@@@%:===========:%+-----:---------*#*.-.:.::------------ #%%#*- :-- .:---.--------:----------:-=:-%
+             -%@@@@@@@@@@@
+ 1002          @@@@@@@@@%:===========-+-.:--:-:---:..-:#%%*---- :.-----------.*##*-.        .-.:-------.----------:-=:-%
+             -%@@@@@@@@@@@
+ 1003          @@@@@@@@@%:============:::-=.:--:-------+%%%#*==*:: ---------..:+#%%%-::::::: *.:-------.:---------.-=:-%
+             -%@@@@@@@@@@@
+ 1004          @@@@@@@@@%:=============.-==---:.:::--:.     .:::  :=.---------:%%# :::----::.:.=-------.:--------- -=:-%
+             -%@@@@@@@@@@@
+ 1005          @@@@@@@@@%:==============-==------ .#%%%#:------:: %.%%%- :----:#%+ ::::-=***-:.=-------.:--------- :=:-%
+             -%@@@@@@@@@@@
+ 1006          @@@@@@@@@%:==============--=-------:%%*.:::::::-::.=%%%%%%%%%%%#%%# *********-:.+-------..--------- :=:-%
+             -%@@@@@@@@@@@
+ 1007          @@@@@@@@@%:==============-:+------- #%*.:::::-==+*= %%%%%%%%%%%%%%% +********-: +-------..--------- .=:-%
+             -%@@@@@@@@@@@
+ 1008          @@@@@@@@@%:==============-.#------- =%% **********+ #%%%%%%%%%%%%%%*-********-: +-------.: -------:. =:-%
+             -%@@@@@@@@@@@
+ 1009          @@@@@@@@@%:======:.======- %------ =***= *********+ %%%%%%%%%%%%%%%%=##********-+-------.:::------:: =:-%
+             -@@@@@@@@@@@@
+ 1010          @@@@@@@@@%:=====--#:-====-.**----- +*****.+****++=-*%%%%%%%%%%%%%%%%%#******+*=#=-------:--::-----.:.::-%
+             -%@@@@@@@@@@@
+ 1011          @@@@@@@@@%:=====-###*:===-#:%-----:.********#%%%%%%%%%%%%%%%%%%%%%%%%#***+***+.%-------::---::---:.:: :-%
+             -%@@@@@@@@@@@
+ 1012          @@@@@@@@@%:===-:######* =-#.*+------ -****+*#%%%%%%%%%%%%#=%%%%%%%%%%%#****+  :#------- ------.:::.::..-%
+             -%@@@@@@@@@@@
+ 1013          @@@@@@@@@%:==..*######-==-#.:%=-------. -**%%%%%%%%%%%%%*-*%%%%%%%%%%%%+  .:  %=------..------- ::.::: -%
+             -%@@@@@@@@@@@
+ 1014          @@@@@@@@@%:=====-.+##--=-*+- -%:--------..   -**###%%%=-#%%%%%%%%%#+ .:::::.:=%------..::-------.::.::.:%
+             -%@@@@@@@@@@@
+ 1015          @@@@@@@@@%:========:#:==:%--::+#---------....::::...:-:..:....:.:.....::::.: %#-----:.:::--------:..:::::
+             -%%@@@@@@@@@@
+ 1016          @@@@@@@@@%:=========.-=-*#--:..+#---------: ..::::--:::: ::::::::::::.::. .:%%=----.:.-: ----------: :::=
+             --=%%%@@@@@@@
+ 1017          @@@@@@@@@%:============:%=--:..:=#---------:.:::#*:::: :::::::::::::::: :: %%+---. : --:.:-----------  .:
+             --%%= #%@@@@@
+ 1018          @@@@@@@@@%:===========-%+-..::.:::*---------- :::::::..:::::::::::::::.: .%#:..--:..---:..--------------%
+             -%%%@%@@@@@@@
+ 1019          @@@@@@@@@%:=========-+*=--.:::...--:----------:.::::.-::..:::::::::.-:.-. :::::-- .-----.:.------------++
+             -*%%@@@@@@@@@
+ 1020          @@@@@@@@@%:======-:--====:::::.-.:----..--------.:: *::.+#.:::::::::#%##- .:::::--------.::.------------+
+             -%=#%@@@@@@@@
+ 1021          @@@@@@@@@%:=============.::::::--.-----.----:.....:: %%-:-:+%+#+**#*****=.::::::--------.:::.:-----------
+             -=%%=+%%%%@@@
+ 1022          @@@@@@@@@%:============.:::::.---------.-----::::::. %%@%%=---:*%%%@@@@@+ :::::::--------.::::.:::-------
+             ---=##*=+%@@@
+ 1023          @@@@@@@@@%:==========:.:::::----------:.----::::::. =%@@%%%%%--:-:-+%%%%+..::::::--------::::::::====-:-#
+             -#%%%%%%@@@@@
+ 1024          @@@@@@@@@%:========:.:::::.+*---------::---::::::: .+@@@@@@@@=*%+*::----=. :::::::--------:.::::::.===:-%
+             -%@@@@@@@@@@@
+ 1025          @@@@@@@@@%:==============:%#---------::.-----:::: ..#@@@@@@@@=+%+%%%%#--+:..::::---:------+- :::::::.-:-%
+             -%@@@@@@@@@@@
+ 1026          @@@@@@@@@%:============:*%%----------.:.----:::::.: %@@@@@@@@=+%=#*=:--==-: :::::---------:#*-====--::.-%
+             -%@@@@@@@@@@@
+ 1027          @@@@@@@@@%**********-:#%%*----------.::---:::::: :: %%%%%%%+=::---::=+#%+:: ::::::----------%%+:*******#%
+             -@@@@@@@@@@@@
+ 1028          @@@@@@@@@@@@@@@@@@@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@@
+C251 COMPILER V5.60.0,  Gray                                                               06/12/26  04:50:22  PAGE 18  
+
+             -@@@@@@@@@@@@
+ 1029          @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@
+ 1030          @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@
+ 1031          @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+             -@@@@@@@@@@@@
+ 1032             
+ 1033             
+ 1034             */
+ 1035          
+ 1036          
+ 1037          
 *** WARNING C183 IN LINE 499 OF ..\..\Harderware\Gray.c: dead assignment eliminated
 *** WARNING C183 IN LINE 500 OF ..\..\Harderware\Gray.c: dead assignment eliminated
-*** WARNING C183 IN LINE 742 OF ..\..\Harderware\Gray.c: dead assignment eliminated
+*** WARNING C183 IN LINE 793 OF ..\..\Harderware\Gray.c: dead assignment eliminated
 
 
 Module Information          Static   Overlayable
 ------------------------------------------------
   code size            =    ------     ------
-  ecode size           =      4353     ------
+  ecode size           =      4498     ------
   data size            =    ------     ------
   idata size           =    ------     ------
   pdata size           =    ------     ------
-  xdata size           =      6599         47
+  xdata size           =      6599         52
   xdata-const size     =    ------     ------
   edata size           =    ------     ------
   bit size             =    ------     ------
@@ -1004,4 +1195,4 @@ Module Information          Static   Overlayable
 End of Module Information.
 
 
-C251 COMPILATION COMPLETE.  3 WARNING(S),  0 ERROR(S)
+C251 COMPILATION COMPLETE.  5 WARNING(S),  0 ERROR(S)

@@ -35,8 +35,15 @@ uint16 Mapping_PointA_X = 0;
 uint16 Mapping_PointA_Y = 0;
 uint16 Mapping_PointB_X = 0;
 uint16 Mapping_PointB_Y = 0;
+uint16 Mapping_NormalPoint1_X = 0;			//其他点的映射坐标
+uint16 Mapping_NormalPoint1_Y = 0;			//同上
+uint16 Mapping_NormalPoint2_X = 0;			//其他点的映射坐标
+uint16 Mapping_NormalPoint2_Y = 0;			//同上
 uint8 Mapping_PointA_Valid = 0;             //当前帧A点映射有效
 uint8 Mapping_PointB_Valid = 0;             //当前帧B点映射有效
+uint8 Mapping_NormalPoint1_Valid = 0;        //当前帧该点映射有效
+uint8 Mapping_NormalPoint2_Valid = 0;        //当前帧该点映射有效
+
 
 //外部引用
 extern uint8 RE_State;                                 //用于查看Cross_State
@@ -726,7 +733,7 @@ void IPM_FindMidLine()
 		{
 			IPM_Mid_Line[i] = (IPM_L_Edge[i] + IPM_R_Edge[i]) >> 1;
 		}
-		else if(RE_State == Cross_State_OnlyA && IPM_L_Edge[i] >= 0 && i >= 30 && i <= 49)
+		else if(RE_State == Cross_State_OnlyA && Mapping_NormalPoint1_Valid == 1 && i > Mapping_NormalPoint1_Y)      // 角点上方才补
 		{
 			IPM_Mid_Line[i] = IPM_L_Edge[i] + IPM_HalfWidth;			//OnlyA：左侧为人为补出的边界，右侧丢线时用半宽兜底
 			// Mid_Line[i] = (L_Edge[i] + GRAY_W) >> 1;					//OnlyA：左侧为人为补出的边界，右侧丢线时用半宽兜底

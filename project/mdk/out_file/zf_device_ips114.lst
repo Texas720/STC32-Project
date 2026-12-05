@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 1   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE zf_device_ips114
@@ -66,7 +66,7 @@ stmt  level    source
    46          *                   GND                 电源地
    47          *                   最大分辨率 135 * 240
    48          *                   ------------------------------------
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 2   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 2   
 
    49          *********************************************************************************************************
              -***********/
@@ -134,7 +134,7 @@ stmt  level    source
   107   1          zf_assert(y1 < ips114_y_max);
   108   1          zf_assert(x2 < ips114_x_max);
   109   1          zf_assert(y2 < ips114_y_max);
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 3   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 3   
 
   110   1      
   111   1          if(ips114_display_dir==IPS114_PORTAIT)
@@ -202,7 +202,7 @@ stmt  level    source
   170   1          {
   171   2              ips114_write_16bit_data_array(tmp, IPS_LEN);
   172   2          }
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 4   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 4   
 
   173   1      }
   174          
@@ -270,7 +270,7 @@ stmt  level    source
   226          //-------------------------------------------------------------------------------------------------------
              -------------
   227          // 函数简介       液晶显示字符
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 5   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 5   
 
   228          // 参数说明       x               坐标x方向的起点 参数范围 [0, ips114_x_max-1]
   229          // 参数说明       y               坐标y方向的起点 参数范围 [0, ips114_y_max-1]
@@ -338,7 +338,7 @@ stmt  level    source
   285          //  Sample usage:               ips114_show_int8(0,0,x);                        // x为 int8 类型
   286          //-------------------------------------------------------------------------------------------------------
              -------------
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 6   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 6   
 
   287          void ips114_show_int8(uint16 x,uint16 y,int8 dat)
   288          {
@@ -406,7 +406,7 @@ stmt  level    source
   347          // 返回参数      void
   348          // 使用示例                ips114_show_int16(0,0,x);                       // x 为 int16 类型
   349          //-------------------------------------------------------------------------------------------------------
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 7   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 7   
 
              -------------
   350          void ips114_show_int16(uint16 x,uint16 y,int16 dat)
@@ -474,7 +474,7 @@ stmt  level    source
              -------------
   410          // 函数简介       液晶显示32位有符号(去除整数部分无效的0)
   411          // 参数说明       x               坐标x方向的起点 参数范围 [0, ips114_x_max-1]
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 8   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 8   
 
   412          // 参数说明       y               坐标y方向的起点 参数范围 [0, ips114_y_max-1]
   413          // 参数说明       dat             需要显示的变量，数据类型uint32
@@ -542,7 +542,7 @@ stmt  level    source
   467   1        
   468   1          zf_assert(x < ips114_x_max);
   469   1          zf_assert(y < ips114_y_max);
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 9   
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 9   
 
   470   1        
   471   1          if(6<pointnum)  pointnum = 6;
@@ -610,7 +610,7 @@ stmt  level    source
   528   1          for(i=0;i<dis_width;i++)
   529   1          {
   530   2              width_index = i*width/dis_width;
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 10  
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 10  
 
   531   2              value_max_index = *(p+width_index)*(dis_value_max-1)/value_max;
   532   2              ips114_draw_point(i+x, (dis_value_max-1)-value_max_index+y, ips114_pencolor);
@@ -678,7 +678,7 @@ stmt  level    source
   586   3                  else
   587   3                  {
   588   4                      data_buffer[i] = (RGB565_WHITE);
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 11  
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 11  
 
   589   4                  }
   590   3              }
@@ -746,7 +746,7 @@ stmt  level    source
   646          // 使用示例                ips114_init();
   647          //-------------------------------------------------------------------------------------------------------
              -------------
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 12  
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 12  
 
   648          void ips114_init (void)
   649          {
@@ -814,7 +814,7 @@ stmt  level    source
   709   1      
   710   1          ips114_write_index(0xD0);
   711   1          ips114_write_8bit_data(0xA4);
-C251 COMPILER V5.60.0,  zf_device_ips114                                                   01/12/26  17:36:54  PAGE 13  
+C251 COMPILER V5.60.0,  zf_device_ips114                                                   06/12/26  04:50:20  PAGE 13  
 
   712   1          ips114_write_8bit_data(0xA1);
   713   1      

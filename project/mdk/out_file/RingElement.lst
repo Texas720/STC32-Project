@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 1   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE RingElement
@@ -66,7 +66,7 @@ stmt  level    source
    46          
    47          //         case Ring_State_Normal:
    48          //             /**/
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 2   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 2   
 
    49          //             break;
    50                  
@@ -134,7 +134,7 @@ stmt  level    source
   112          
   113          //     if (Flag == 1)
   114          //     {
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 3   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 3   
 
   115          //         //B点丢失：以A点所在列向上找十字上边界，再向上Cross_Top_Gap行，向右�
              -�右侧边界点F
@@ -202,7 +202,7 @@ stmt  level    source
   171          //         {
   172          //             if(E_Found == 1 && E_SlopeValid == 1)
   173          //             {
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 4   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 4   
 
   174          //                 Lx_Plus =  (int16)((E_PointX + 1) - (((int32)State4_KL * ((int32)j - (int32)E_PointY))
              - / 100));
@@ -270,7 +270,7 @@ stmt  level    source
   233          //             }
   234          //         }
   235          
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 5   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 5   
 
   236          //         if(F_Found == 1)
   237          //         {
@@ -338,7 +338,7 @@ stmt  level    source
   296          // //返回值：  0：不是圆环   1：是左圆环    2：是右圆环
   297          // uint8 Confirm_Ring_No_KeyPoint(uint8 Ring_Side)
   298          // {
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 6   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 6   
 
   299          //     uint8 i;
   300          //     uint8 Lose_Count = 0;           //有断裂的次数   
@@ -406,7 +406,7 @@ stmt  level    source
   362          //             }
   363          
   364          //         }
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 7   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 7   
 
   365          //     }
   366          
@@ -474,7 +474,7 @@ stmt  level    source
   428          //                 {
   429          //                     if(Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK && Image1[j][i - 2] == BLACK
              -)
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 8   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 8   
 
   430          //                     {
   431          //                         C_PointY = i;
@@ -542,7 +542,7 @@ stmt  level    source
   489          //                 L_Edge[j] = Lx_Plus;
   490          //                 tft180_draw_point(L_Edge[j], j, RGB565_BLUE);
   491          //             }
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 9   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 9   
 
   492          //         }
   493          //     }
@@ -610,7 +610,7 @@ stmt  level    source
   553          //                 if(Qualified_Num >= CheckAorBLose_Confirm_Cols)
   554          //                 {
   555          //                     Qualified_Num = 0;
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 10  
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 10  
 
   556          //                     Out_AorBlose_Flag = 1;
   557          //                 }
@@ -678,7 +678,7 @@ stmt  level    source
   618          
   619          //         if(White_Length >= WhiteBlock_Num)
   620          //         {
-C251 COMPILER V5.60.0,  RingElement                                                        01/12/26  17:36:58  PAGE 11  
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 11  
 
   621          //             Quali_Times ++;
   622          //         }

@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 1   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE zf_device_ips200
@@ -66,7 +66,7 @@ stmt  level    source
    46          *                   GND                 电源地
    47          *                   最大分辨率 135 * 240
    48          *                   ------------------------------------
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 2   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 2   
 
    49          *********************************************************************************************************
              -***********/
@@ -134,7 +134,7 @@ stmt  level    source
   107   1          zf_assert(x1 < ips200_x_max);
   108   1          zf_assert(y1 < ips200_y_max);
   109   1          zf_assert(x2 < ips200_x_max);
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 3   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 3   
 
   110   1          zf_assert(y2 < ips200_y_max);
   111   1      
@@ -202,7 +202,7 @@ stmt  level    source
   167          
   168          //-------------------------------------------------------------------------------------------------------
              -------------
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 4   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 4   
 
   169          // 函数简介       设置显示颜色
   170          // 参数说明       pen             颜色格式 RGB565 或者可以使用 zf_common_font.h 内常用�
@@ -270,7 +270,7 @@ stmt  level    source
   222   3                  else
   223   3                      ips200_write_16bit_data(ips200_bgcolor);
   224   3                  temp>>=1;
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 5   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 5   
 
   225   3              }
   226   2          }
@@ -338,7 +338,7 @@ stmt  level    source
   284   1      }
   285          
   286          //-------------------------------------------------------------------------------------------------------
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 6   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 6   
 
              -------------
   287          // 函数简介       液晶显示8位无符号
@@ -406,7 +406,7 @@ stmt  level    source
   346   1          {
   347   2              ips200_show_char(x+(8*(i+1)),y,(uint8)('0' + a[i]));
   348   2              i++;
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 7   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 7   
 
   349   2          }
   350   1      }
@@ -474,7 +474,7 @@ stmt  level    source
   407   2              length = zf_sprintf( &buff[1],(const int8 *)"%d",dat);
   408   2              length++;
   409   2          }
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 8   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 8   
 
   410   1          while(length < num)
   411   1          {
@@ -542,7 +542,7 @@ stmt  level    source
   466   1      
   467   1          ips200_show_string(x, y, (const char *)buff);                               // 显示数字
   468   1      }
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 9   
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 9   
 
   469          
   470          
@@ -610,7 +610,7 @@ stmt  level    source
   523   1          uint8 temp, temp1, temp2;
   524   1          const uint8 *p_data;
   525   1        
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 10  
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 10  
 
   526   1          zf_assert(x < ips200_x_max);
   527   1          zf_assert(y < ips200_y_max);
@@ -678,7 +678,7 @@ stmt  level    source
   582   1          zf_assert(y < ips200_y_max);
   583   1          zf_assert(NULL != image);
   584   1      
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 11  
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 11  
 
   585   1          IPS200_CS(0);
   586   1      
@@ -746,7 +746,7 @@ stmt  level    source
   643   1          system_delay_ms(100);
   644   1      
   645   1          ips200_write_index(0x36);
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 12  
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 12  
 
   646   1          system_delay_ms(100);
   647   1          if      (ips200_display_dir==0) ips200_write_8bit_data(0x00);
@@ -814,7 +814,7 @@ stmt  level    source
   709   1          ips200_write_8bit_data(0x2C);
   710   1          ips200_write_8bit_data(0x3F);
   711   1          ips200_write_8bit_data(0x44);
-C251 COMPILER V5.60.0,  zf_device_ips200                                                   01/12/26  17:36:55  PAGE 13  
+C251 COMPILER V5.60.0,  zf_device_ips200                                                   06/12/26  04:50:20  PAGE 13  
 
   712   1          ips200_write_8bit_data(0x51);
   713   1          ips200_write_8bit_data(0x2F);

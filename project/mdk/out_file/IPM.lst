@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 1   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE IPM
@@ -47,792 +47,801 @@ stmt  level    source
    35          uint16 Mapping_PointA_Y = 0;
    36          uint16 Mapping_PointB_X = 0;
    37          uint16 Mapping_PointB_Y = 0;
-   38          uint8 Mapping_PointA_Valid = 0;             //当前帧A点映射有效
-   39          uint8 Mapping_PointB_Valid = 0;             //当前帧B点映射有效
-   40          
-   41          //外部引用
-   42          extern uint8 RE_State;                                 //用于查看Cross_State
-   43          extern uint8 Temp_AorBLose;                            //用于暂存是哪边丢失
-   44          /*==============================================================================
-   45           *  两张表
-   46           *
-   47           *  IPM_U[i][j] : 俯视图第 i 行第 j 格 → 源图第几列（0~187，255 = 看不见）
-   48           *  IPM_V[i]    : 俯视图第 i 行     → 源图第几行（整行共用）
-   49           *
-   50           *  为什么 V 只要一维？
-   51           *      v = F_y·(Yr/Zr) + c_y
-   52           *      分子 Yr 和分母 Zr 都只由 Y 决定（见下面的②），
-   53           *      而同一行的 Y 是同一个数 ⟹ 整行的 v 必然相同。
-   54           *      这不是近似——公式里根本没有 j。
-   55           *
-   56           *  为什么 U 要二维？
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 2   
+   38          uint16 Mapping_NormalPoint1_X = 0;      //其他点的映射坐标
+   39          uint16 Mapping_NormalPoint1_Y = 0;      //同上
+   40          uint16 Mapping_NormalPoint2_X = 0;      //其他点的映射坐标
+   41          uint16 Mapping_NormalPoint2_Y = 0;      //同上
+   42          uint8 Mapping_PointA_Valid = 0;             //当前帧A点映射有效
+   43          uint8 Mapping_PointB_Valid = 0;             //当前帧B点映射有效
+   44          uint8 Mapping_NormalPoint1_Valid = 0;        //当前帧该点映射有效
+   45          uint8 Mapping_NormalPoint2_Valid = 0;        //当前帧该点映射有效
+   46          
+   47          
+   48          //外部引用
+   49          extern uint8 RE_State;                                 //用于查看Cross_State
+   50          extern uint8 Temp_AorBLose;                            //用于暂存是哪边丢失
+   51          /*==============================================================================
+   52           *  两张表
+   53           *
+   54           *  IPM_U[i][j] : 俯视图第 i 行第 j 格 → 源图第几列（0~187，255 = 看不见）
+   55           *  IPM_V[i]    : 俯视图第 i 行     → 源图第几行（整行共用）
+   56           *
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 2   
 
-   57           *      u = F_x·(Xr/Zr) + c_x
-   58           *      Xr 随列号变（X_Exist = (j - 44.5)·10），所以每格都不一样。
-   59           *      注意：其实 u 对 j 是一次函数，理论上每行只要存"起点"和"步长"两个数就
-             -够了
-   60           *      （那就是之前的 u0 + du 版本）。这里选择每格存一个，是为了让代码和公�
-             -��
-   61           *      一一对应、方便对照检查；代价是多花 5400 字节。
+   57           *  为什么 V 只要一维？
+   58           *      v = F_y·(Yr/Zr) + c_y
+   59           *      分子 Yr 和分母 Zr 都只由 Y 决定（见下面的②），
+   60           *      而同一行的 Y 是同一个数 ⟹ 整行的 v 必然相同。
+   61           *      这不是近似——公式里根本没有 j。
    62           *
-   63           *  内存：IPM_U 5400 + IPM_V 120 + IPM_Image 5400 = 10920 字节
-   64           *============================================================================*/
-   65          static uint8 IPM_U[IPM_H][IPM_W];    //存放俯视图转变到原图对应的列数
-   66          static int16 IPM_V[IPM_H];           //存放俯视图转变到原图对应的行数
-   67          
-   68          //输出
-   69          uint8 IPM_Image[IPM_H][IPM_W];       //俯视图图像
-   70          
-   71          
-   72          void IPM_Init(void)
-   73          {
-   74   1          int16 i;
-   75   1          int16 j;
-   76   1      
-   77   1          float Conversion;               //角度转弧度                              
-   78   1          float ST;                       //sinθ                                    
-   79   1          float CS;                       //cosθ                                    
-   80   1          float Y_Exist;                  // 这一行在地面上距离镜头多远               
-   81   1          float X_Exist;                  // 这一格在地面上，左右偏多少               
-   82   1          float Xr;                       // 相机坐标系 x                            
-   83   1          float Yr;                       // 相机坐标系 y                            
-   84   1          float Zr;                       // 相机坐标系 z,是光轴上的长度                  
-   85   1          float u;                        // 投到源图上的列                          
-   86   1          float v;                        // 投到源图上的行                          
-   87   1          int16 increase_U;               // 四舍五入后的整数列                    
-   88   1      
-   89   1          //转化为弧度
-   90   1          Conversion = Camera_TiltAngle * 0.0174532925f;
-   91   1      
-   92   1          memset(IPM_Mid_Line, -1, sizeof(IPM_Mid_Line));  //首帧之前中线无效，避免转向环使用�
+   63           *  为什么 U 要二维？
+   64           *      u = F_x·(Xr/Zr) + c_x
+   65           *      Xr 随列号变（X_Exist = (j - 44.5)·10），所以每格都不一样。
+   66           *      注意：其实 u 对 j 是一次函数，理论上每行只要存"起点"和"步长"两个数就
+             -够了
+   67           *      （那就是之前的 u0 + du 版本）。这里选择每格存一个，是为了让代码和公�
+             -��
+   68           *      一一对应、方便对照检查；代价是多花 5400 字节。
+   69           *
+   70           *  内存：IPM_U 5400 + IPM_V 120 + IPM_Image 5400 = 10920 字节
+   71           *============================================================================*/
+   72          static uint8 IPM_U[IPM_H][IPM_W];    //存放俯视图转变到原图对应的列数
+   73          static int16 IPM_V[IPM_H];           //存放俯视图转变到原图对应的行数
+   74          
+   75          //输出
+   76          uint8 IPM_Image[IPM_H][IPM_W];       //俯视图图像
+   77          
+   78          
+   79          void IPM_Init(void)
+   80          {
+   81   1          int16 i;
+   82   1          int16 j;
+   83   1      
+   84   1          float Conversion;               //角度转弧度                              
+   85   1          float ST;                       //sinθ                                    
+   86   1          float CS;                       //cosθ                                    
+   87   1          float Y_Exist;                  // 这一行在地面上距离镜头多远               
+   88   1          float X_Exist;                  // 这一格在地面上，左右偏多少               
+   89   1          float Xr;                       // 相机坐标系 x                            
+   90   1          float Yr;                       // 相机坐标系 y                            
+   91   1          float Zr;                       // 相机坐标系 z,是光轴上的长度                  
+   92   1          float u;                        // 投到源图上的列                          
+   93   1          float v;                        // 投到源图上的行                          
+   94   1          int16 increase_U;               // 四舍五入后的整数列                    
+   95   1      
+   96   1          //转化为弧度
+   97   1          Conversion = Camera_TiltAngle * 0.0174532925f;
+   98   1      
+   99   1          memset(IPM_Mid_Line, -1, sizeof(IPM_Mid_Line));  //首帧之前中线无效，避免转向环使用�
              -�认零值
-   93   1      
-   94   1          ST = sin(Conversion);
-   95   1          CS = cos(Conversion);
-   96   1      
-   97   1          /*
-   98   1          地面点在地面系里是 (0, Y, 0)。
-   99   1          先平移到"以光心为原点"：(0, Y, −h)
-  100   1          再乘 R_12 =  ⎡1    0     0  ⎤
-  101   1                      ⎢0  −sinθ −cosθ⎥
-  102   1                      ⎣0   cosθ −sinθ⎦
-  103   1          */
-  104   1      
-  105   1          for (i = (IPM_H - 1); i >= 0; i--)
-  106   1          {
-  107   2       
-  108   2              Y_Exist = (float)IPM_NEAR_MM + (float)IPM_REAL_MM * (float)(IPM_H - 1 - i);
-  109   2      
-  110   2      
-  111   2              Yr = (-ST * Y_Exist) + (CS * Camera_Height);
-  112   2              Zr = ( CS * Y_Exist) + (ST * Camera_Height);
-  113   2      
-  114   2              //转换单位
-  115   2              v = (CAM_FY * Yr) / Zr + CAM_CY;
+  100   1      
+  101   1          ST = sin(Conversion);
+  102   1          CS = cos(Conversion);
+  103   1      
+  104   1          /*
+  105   1          地面点在地面系里是 (0, Y, 0)。
+  106   1          先平移到"以光心为原点"：(0, Y, −h)
+  107   1          再乘 R_12 =  ⎡1    0     0  ⎤
+  108   1                      ⎢0  −sinθ −cosθ⎥
+  109   1                      ⎣0   cosθ −sinθ⎦
+  110   1          */
+  111   1      
+  112   1          for (i = (IPM_H - 1); i >= 0; i--)
+  113   1          {
+  114   2       
+  115   2              Y_Exist = (float)IPM_NEAR_MM + (float)IPM_REAL_MM * (float)(IPM_H - 1 - i);
   116   2      
-  117   2              /* +0.5 再取整 = 四舍五入（直接截断会让正数整体偏小半个像素） */
-  118   2              IPM_V[i] = (int16)(v + 0.5f);
-  119   2      
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 3   
+  117   2      
+  118   2              Yr = (-ST * Y_Exist) + (CS * Camera_Height);
+  119   2              Zr = ( CS * Y_Exist) + (ST * Camera_Height);
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 3   
 
-  120   2              for (j = 0; j < IPM_W; j++)
-  121   2              {
-  122   3                  //这一格在地上左右偏多少
-  123   3                  X_Exist = ((float)j - (float)(IPM_W - 1) * 0.5f) * (float)IPM_REAL_MM;
-  124   3                  Xr = X_Exist;
-  125   3                  u = (CAM_FX * Xr) / Zr + CAM_CX;
-  126   3                  increase_U = (int16)(u + 0.5f);
-  127   3                  if (increase_U >= 0 && increase_U < MT9V03X_W)
-  128   3                  {
-  129   4                      IPM_U[i][j] = (uint8)increase_U;      //储存当前行的X值映射到原图像的X值
-  130   4                  }
-  131   3                  else
-  132   3                  {
-  133   4                      IPM_U[i][j] = IPM_U_NONE;               //超出映射范围，无效
-  134   4                  }
-  135   3              }
-  136   2          }
-  137   1      }
-  138           
-  139          
-  140          /*
-  141          说明：输入值为计算好的灰度值
-  142          */
-  143          void IPM_Run(uint8 threshold)
-  144          {
-  145   1          uint16 i;
-  146   1          uint16 j;
-  147   1          int16  Get_V;   //转换到原图时，对应的行
-  148   1          uint8  Get_U;   //转化到原图时，对应的列
-  149   1          uint8 *src;     //原图第Get_V行的首地址
-  150   1          uint8 *dst;     //俯视图里第i行的首地址
-  151   1      
-  152   1          for (i = 0; i < IPM_H; i++)
-  153   1          {
-  154   2              dst = &IPM_Image[i][0];   //取得第i行的起始地址
-  155   2      
-  156   2              Get_V = IPM_V[i];         //获取映射到原图的行位置
-  157   2      
-  158   2              //整行都在源图外面：直接填白，跳过这一行
-  159   2              if (Get_V < 0 || Get_V >= MT9V03X_H)
-  160   2              {
-  161   3                  //从当前地址开始，往后把这一行的像素全部置1
-  162   3                  for (j = 0; j < IPM_W; j++)
-  163   3                  {
-  164   4                      *(dst + j) = WHITE;      
-  165   4                  }
-  166   3                  continue;
-  167   3              }
-  168   2      
-  169   2              //整行都落在源图的同一行上，所以指针只取一次，内层只挪列 
-  170   2              src = &mt9v03x_image[Get_V][0];             //初值为该行第一个像素点地址
-  171   2      
-  172   2              for (j = 0; j < IPM_W; j++)
-  173   2              {
-  174   3                  Get_U = IPM_U[i][j];     //获取映射到该行的列位置
-  175   3      
-  176   3                  if (Get_U != IPM_U_NONE)
-  177   3                  {
-  178   4                      *(dst + j) = (*(src + Get_U) > threshold) ? WHITE : BLACK;
-  179   4                      //*(src + Get_U)意味取出从Get_V行第一个像素开始，向后移动Get_U个字节
+  120   2      
+  121   2              //转换单位
+  122   2              v = (CAM_FY * Yr) / Zr + CAM_CY;
+  123   2      
+  124   2              /* +0.5 再取整 = 四舍五入（直接截断会让正数整体偏小半个像素） */
+  125   2              IPM_V[i] = (int16)(v + 0.5f);
+  126   2      
+  127   2              for (j = 0; j < IPM_W; j++)
+  128   2              {
+  129   3                  //这一格在地上左右偏多少
+  130   3                  X_Exist = ((float)j - (float)(IPM_W - 1) * 0.5f) * (float)IPM_REAL_MM;
+  131   3                  Xr = X_Exist;
+  132   3                  u = (CAM_FX * Xr) / Zr + CAM_CX;
+  133   3                  increase_U = (int16)(u + 0.5f);
+  134   3                  if (increase_U >= 0 && increase_U < MT9V03X_W)
+  135   3                  {
+  136   4                      IPM_U[i][j] = (uint8)increase_U;      //储存当前行的X值映射到原图像的X值
+  137   4                  }
+  138   3                  else
+  139   3                  {
+  140   4                      IPM_U[i][j] = IPM_U_NONE;               //超出映射范围，无效
+  141   4                  }
+  142   3              }
+  143   2          }
+  144   1      }
+  145           
+  146          
+  147          /*
+  148          说明：输入值为计算好的灰度值
+  149          */
+  150          void IPM_Run(uint8 threshold)
+  151          {
+  152   1          uint16 i;
+  153   1          uint16 j;
+  154   1          int16  Get_V;   //转换到原图时，对应的行
+  155   1          uint8  Get_U;   //转化到原图时，对应的列
+  156   1          uint8 *src;     //原图第Get_V行的首地址
+  157   1          uint8 *dst;     //俯视图里第i行的首地址
+  158   1      
+  159   1          for (i = 0; i < IPM_H; i++)
+  160   1          {
+  161   2              dst = &IPM_Image[i][0];   //取得第i行的起始地址
+  162   2      
+  163   2              Get_V = IPM_V[i];         //获取映射到原图的行位置
+  164   2      
+  165   2              //整行都在源图外面：直接填白，跳过这一行
+  166   2              if (Get_V < 0 || Get_V >= MT9V03X_H)
+  167   2              {
+  168   3                  //从当前地址开始，往后把这一行的像素全部置1
+  169   3                  for (j = 0; j < IPM_W; j++)
+  170   3                  {
+  171   4                      *(dst + j) = WHITE;      
+  172   4                  }
+  173   3                  continue;
+  174   3              }
+  175   2      
+  176   2              //整行都落在源图的同一行上，所以指针只取一次，内层只挪列 
+  177   2              src = &mt9v03x_image[Get_V][0];             //初值为该行第一个像素点地址
+  178   2      
+  179   2              for (j = 0; j < IPM_W; j++)
+  180   2              {
+  181   3                  Get_U = IPM_U[i][j];     //获取映射到该行的列位置
+  182   3      
+  183   3                  if (Get_U != IPM_U_NONE)
+  184   3                  {
+  185   4                      *(dst + j) = (*(src + Get_U) > threshold) ? WHITE : BLACK;
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 4   
+
+  186   4                      //*(src + Get_U)意味取出从Get_V行第一个像素开始，向后移动Get_U个字节
              -的值
-  180   4                  }
-  181   3                  else
-  182   3                  {
-  183   4                      /* 视野外一定要填白。
-  184   4                       * 填黑会被 Find_Edge 当成赛道黑线，左右边线全乱——这是最容易踩
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 4   
-
+  187   4                  }
+  188   3                  else
+  189   3                  {
+  190   4                      /* 视野外一定要填白。
+  191   4                       * 填黑会被 Find_Edge 当成赛道黑线，左右边线全乱——这是最容易踩
              -的坑。 */
-  185   4                      dst[j] = WHITE;
-  186   4                  }
-  187   3              }
-  188   2          }
-  189   1      }
-  190          
-  191          
-  192          /*
-  193          说明：将斜视图（GRAY_W × GRAY_H）中的一个地面点映射到俯视图。
-  194          输入：gray_x / gray_y 为斜视图的列、行。
-  195          输出：ipm_row / ipm_col 为俯视图的行、列。
-  196          返回：1 表示映射成功，0 表示射线无效或落出俯视图。
-  197          注意：当前下采样取原图的偶数行列，因此原图坐标为 (2 × gray_x, 2 × gray_y)。
-  198          */
-  199          uint8 IPM_MapGrayToTop(int16 gray_x, int16 gray_y, int16 *ipm_row, int16 *ipm_col)
-  200          {
-  201   1          float Conversion;
-  202   1          float ST;
-  203   1          float CS;
-  204   1          float Xn;
-  205   1          float Yn;
-  206   1          float D;
-  207   1          float Ground_X;
-  208   1          float Ground_Y;
-  209   1          float Row;
-  210   1          float Col;
-  211   1          int16 Row_Int;
-  212   1          int16 Col_Int;
-  213   1      
-  214   1          *ipm_row = -1;
-  215   1          *ipm_col = -1;
-  216   1      
-  217   1          if(gray_x < 0 || gray_x >= GRAY_W || gray_y < 0 || gray_y >= GRAY_H)
-  218   1          {
-  219   2              return 0;
-  220   2          }
-  221   1      
-  222   1          Xn = ((float)gray_x * 2.0f - CAM_CX) / CAM_FX;
-  223   1          Yn = ((float)gray_y * 2.0f - CAM_CY) / CAM_FY;
-  224   1      
-  225   1          Conversion = Camera_TiltAngle * 0.0174532925f;
-  226   1          ST = sin(Conversion);
-  227   1          CS = cos(Conversion);
+  192   4                      dst[j] = WHITE;
+  193   4                  }
+  194   3              }
+  195   2          }
+  196   1      }
+  197          
+  198          
+  199          /*
+  200          说明：将斜视图（GRAY_W × GRAY_H）中的一个地面点映射到俯视图。
+  201          输入：gray_x / gray_y 为斜视图的列、行。
+  202          输出：ipm_row / ipm_col 为俯视图的行、列。
+  203          返回：1 表示映射成功，0 表示射线无效或落出俯视图。
+  204          注意：当前下采样取原图的偶数行列，因此原图坐标为 (2 × gray_x, 2 × gray_y)。
+  205          */
+  206          uint8 IPM_MapGrayToTop(int16 gray_x, int16 gray_y, int16 *ipm_row, int16 *ipm_col)
+  207          {
+  208   1          float Conversion;
+  209   1          float ST;
+  210   1          float CS;
+  211   1          float Xn;
+  212   1          float Yn;
+  213   1          float D;
+  214   1          float Ground_X;
+  215   1          float Ground_Y;
+  216   1          float Row;
+  217   1          float Col;
+  218   1          int16 Row_Int;
+  219   1          int16 Col_Int;
+  220   1      
+  221   1          *ipm_row = -1;
+  222   1          *ipm_col = -1;
+  223   1      
+  224   1          if(gray_x < 0 || gray_x >= GRAY_W || gray_y < 0 || gray_y >= GRAY_H)
+  225   1          {
+  226   2              return 0;
+  227   2          }
   228   1      
-  229   1          /* 射线与地面相交：D <= 0 表示交点不在相机前方。 */
-  230   1          D = ST + CS * Yn;
-  231   1          if(D <= 0.000001f)
-  232   1          {
-  233   2              return 0;
-  234   2          }
+  229   1          Xn = ((float)gray_x * 2.0f - CAM_CX) / CAM_FX;
+  230   1          Yn = ((float)gray_y * 2.0f - CAM_CY) / CAM_FY;
+  231   1      
+  232   1          Conversion = Camera_TiltAngle * 0.0174532925f;
+  233   1          ST = sin(Conversion);
+  234   1          CS = cos(Conversion);
   235   1      
-  236   1          Ground_X = Camera_Height * Xn / D;
-  237   1          Ground_Y = Camera_Height * (CS - ST * Yn) / D;
-  238   1      
-  239   1          Row = (float)(IPM_H - 1) - (Ground_Y - (float)IPM_NEAR_MM) / (float)IPM_REAL_MM;
-  240   1          Col = Ground_X / (float)IPM_REAL_MM + (float)(IPM_W - 1) * 0.5f;
-  241   1      
-  242   1          /* 先限制浮点范围，再取整，避免异常坐标转换时溢出。 */
-  243   1          if(Row < 0.0f || Row > (float)(IPM_H - 1) ||
-  244   1             Col < 0.0f || Col > (float)(IPM_W - 1))
-  245   1          {
-  246   2              return 0;
-  247   2          }
+  236   1          /* 射线与地面相交：D <= 0 表示交点不在相机前方。 */
+  237   1          D = ST + CS * Yn;
+  238   1          if(D <= 0.000001f)
+  239   1          {
+  240   2              return 0;
+  241   2          }
+  242   1      
+  243   1          Ground_X = Camera_Height * Xn / D;
+  244   1          Ground_Y = Camera_Height * (CS - ST * Yn) / D;
+  245   1      
+  246   1          Row = (float)(IPM_H - 1) - (Ground_Y - (float)IPM_NEAR_MM) / (float)IPM_REAL_MM;
+  247   1          Col = Ground_X / (float)IPM_REAL_MM + (float)(IPM_W - 1) * 0.5f;
   248   1      
-  249   1          Row_Int = (int16)(Row + 0.5f);
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 5   
+  249   1          /* 先限制浮点范围，再取整，避免异常坐标转换时溢出。 */
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 5   
 
-  250   1          Col_Int = (int16)(Col + 0.5f);
-  251   1      
-  252   1          if(Row_Int < 0 || Row_Int >= IPM_H || Col_Int < 0 || Col_Int >= IPM_W)
-  253   1          {
-  254   2              return 0;
-  255   2          }
-  256   1      
-  257   1          *ipm_row = Row_Int;
-  258   1          *ipm_col = Col_Int;
-  259   1          return 1;
-  260   1      }
-  261          
-  262          
-  263          /*==============================================================================
-  264           *  自检 1：有多少行的 v 落在源图里
-  265           *============================================================================*/
-  266          uint16 IPM_CheckRows(void)
-  267          {
-  268   1          uint16 i;
-  269   1          uint16 n = 0;
-  270   1      
-  271   1          for (i = 0; i < IPM_H; i++)
-  272   1          {
-  273   2              if (IPM_V[i] >= 0 && IPM_V[i] < MT9V03X_H)
-  274   2              {
-  275   3                  n++;
-  276   3              }
-  277   2          }
-  278   1      
-  279   1          return n;
-  280   1      }
-  281          
-  282          /*==============================================================================
-  283           *  自检 2：有多少格落在源图里
-  284           *============================================================================*/
-  285          uint16 IPM_CheckCells(void)
-  286          {
-  287   1          uint16 i;
-  288   1          uint16 j;
-  289   1          uint16 n = 0;
-  290   1      
-  291   1          for (i = 0; i < IPM_H; i++)
-  292   1          {
-  293   2              for (j = 0; j < IPM_W; j++)
-  294   2              {
-  295   3                  if (IPM_U[i][j] != IPM_U_NONE)
-  296   3                  {
-  297   4                      n++;
-  298   4                  }
-  299   3              }
-  300   2          }
-  301   1      
-  302   1          return n;
-  303   1      }
-  304          
-  305          
-  306          /*
-  307          说明：用于在俯视图中寻找边界点，在IPM_Run函数之后再调用
-  308          */
-  309          void IPM_FindEdge(void)
-  310          {
-  311   1          int16  LH;      //当前行号
-  312   1        int16  LW;      //当前边界列号
-  313   1        int16  RH;
-  314   1        int16  RW;
-  315   1        uint8  Lfound;    // 置0 ，表示进入丢线逻辑
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 6   
+  250   1          if(Row < 0.0f || Row > (float)(IPM_H - 1) ||
+  251   1             Col < 0.0f || Col > (float)(IPM_W - 1))
+  252   1          {
+  253   2              return 0;
+  254   2          }
+  255   1      
+  256   1          Row_Int = (int16)(Row + 0.5f);
+  257   1          Col_Int = (int16)(Col + 0.5f);
+  258   1      
+  259   1          if(Row_Int < 0 || Row_Int >= IPM_H || Col_Int < 0 || Col_Int >= IPM_W)
+  260   1          {
+  261   2              return 0;
+  262   2          }
+  263   1      
+  264   1          *ipm_row = Row_Int;
+  265   1          *ipm_col = Col_Int;
+  266   1          return 1;
+  267   1      }
+  268          
+  269          
+  270          /*==============================================================================
+  271           *  自检 1：有多少行的 v 落在源图里
+  272           *============================================================================*/
+  273          uint16 IPM_CheckRows(void)
+  274          {
+  275   1          uint16 i;
+  276   1          uint16 n = 0;
+  277   1      
+  278   1          for (i = 0; i < IPM_H; i++)
+  279   1          {
+  280   2              if (IPM_V[i] >= 0 && IPM_V[i] < MT9V03X_H)
+  281   2              {
+  282   3                  n++;
+  283   3              }
+  284   2          }
+  285   1      
+  286   1          return n;
+  287   1      }
+  288          
+  289          /*==============================================================================
+  290           *  自检 2：有多少格落在源图里
+  291           *============================================================================*/
+  292          uint16 IPM_CheckCells(void)
+  293          {
+  294   1          uint16 i;
+  295   1          uint16 j;
+  296   1          uint16 n = 0;
+  297   1      
+  298   1          for (i = 0; i < IPM_H; i++)
+  299   1          {
+  300   2              for (j = 0; j < IPM_W; j++)
+  301   2              {
+  302   3                  if (IPM_U[i][j] != IPM_U_NONE)
+  303   3                  {
+  304   4                      n++;
+  305   4                  }
+  306   3              }
+  307   2          }
+  308   1      
+  309   1          return n;
+  310   1      }
+  311          
+  312          
+  313          /*
+  314          说明：用于在俯视图中寻找边界点，在IPM_Run函数之后再调用
+  315          */
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 6   
 
-  316   1        uint8  Rfound;
-  317   1        int16  LastX_L;   //上一个边界点
-  318   1        int16  LastY_L;
-  319   1        int16  LastX_R;
-  320   1        int16  LastY_R;
-  321   1        int16  step;    //步数计数
-  322   1        int16  step1;
-  323   1        int16  nx;
-  324   1        int16  ny;
-  325   1        int16  y;
-  326   1        int16  r;
-  327   1        int16  x_right;
-  328   1        int16  x_left;
-  329   1        uint8  re_found;  //重新找到线的标志位
-  330   1        uint8  Fake_Edge = 0;   //如果是在边界点处向上延伸得到的LX，那么这个标志位置1
-  331   1        int16  i;
-  332   1        int16  j;
-  333   1      
-  334   1      
-  335   1        /*===================把储存边界点的数组全部置为-1，防止中线错误出现===============
+  316          void IPM_FindEdge(void)
+  317          {
+  318   1          int16  LH;      //当前行号
+  319   1        int16  LW;      //当前边界列号
+  320   1        int16  RH;
+  321   1        int16  RW;
+  322   1        uint8  Lfound;    // 置0 ，表示进入丢线逻辑
+  323   1        uint8  Rfound;
+  324   1        int16  LastX_L;   //上一个边界点
+  325   1        int16  LastY_L;
+  326   1        int16  LastX_R;
+  327   1        int16  LastY_R;
+  328   1        int16  step;    //步数计数
+  329   1        int16  step1;
+  330   1        int16  nx;
+  331   1        int16  ny;
+  332   1        int16  y;
+  333   1        int16  r;
+  334   1        int16  x_right;
+  335   1        int16  x_left;
+  336   1        uint8  re_found;  //重新找到线的标志位
+  337   1        uint8  Fake_Edge = 0;   //如果是在边界点处向上延伸得到的LX，那么这个标志位置1
+  338   1        int16  i;
+  339   1        int16  j;
+  340   1      
+  341   1      
+  342   1        /*===================把储存边界点的数组全部置为-1，防止中线错误出现===============
              -======*/
-  336   1        memset(IPM_L_Edge, -1, sizeof(IPM_L_Edge));
-  337   1        memset(IPM_R_Edge, -1, sizeof(IPM_R_Edge));
-  338   1      
-  339   1        /*========================================左侧寻线=========================================*/
-  340   1        LH = IPM_H - 1;   //当前行号
-  341   1        LW = 0;         //当前边界列号
-  342   1        IPM_NOFind_DiffFlagL = 0; //每帧开始时清除丢线标志
-  343   1        Lfound = 1;       // 置0 ，表示进入丢线逻辑
-  344   1        //找第一个边界
+  343   1        memset(IPM_L_Edge, -1, sizeof(IPM_L_Edge));
+  344   1        memset(IPM_R_Edge, -1, sizeof(IPM_R_Edge));
   345   1      
-  346   1      
-  347   1        //寻找初始有意义的行(逆透视过后，有些行超出视角，那这一行全白)
-  348   1        for(i = (IPM_H - 1); i > 0; i --)
-  349   1        {
-  350   2          if(IPM_V[i] < 0 || IPM_V[i] >= MT9V03X_H)
-  351   2          {
-  352   3            continue;
-  353   3          }
-  354   2          else
-  355   2          {
-  356   3            LH = i;
-  357   3            break;
-  358   3          }
-  359   2        }
-  360   1      
-  361   1        for(i = IPM_W / 2; i > 0 ; i --)
-  362   1        {
-  363   2      
-  364   2          if(IPM_Image[LH][i] == WHITE && IPM_Image[LH][i - 1] == BLACK && IPM_U[LH][i] != IPM_U_NONE)
-  365   2          {
-  366   3            LW = i;
-  367   3            Fake_Edge = 0;
-  368   3            break ;
-  369   3          }
-  370   2          else if(i == 1)
-  371   2          {
-  372   3            Lfound = 0;
-  373   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
-             -�实边界
-  374   3          }
-  375   2        }
-  376   1      
-  377   1        LastX_L = 0;
-  378   1        LastY_L = 0;
-  379   1        step = 0;
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 7   
+  346   1        /*========================================左侧寻线=========================================*/
+  347   1        LH = IPM_H - 1;   //当前行号
+  348   1        LW = 0;         //当前边界列号
+  349   1        IPM_NOFind_DiffFlagL = 0; //每帧开始时清除丢线标志
+  350   1        Lfound = 1;       // 置0 ，表示进入丢线逻辑
+  351   1        //找第一个边界
+  352   1      
+  353   1      
+  354   1        //寻找初始有意义的行(逆透视过后，有些行超出视角，那这一行全白)
+  355   1        for(i = (IPM_H - 1); i > 0; i --)
+  356   1        {
+  357   2          if(IPM_V[i] < 0 || IPM_V[i] >= MT9V03X_H)
+  358   2          {
+  359   3            continue;
+  360   3          }
+  361   2          else
+  362   2          {
+  363   3            LH = i;
+  364   3            break;
+  365   3          }
+  366   2        }
+  367   1      
+  368   1        for(i = IPM_W / 2; i > 0 ; i --)
+  369   1        {
+  370   2      
+  371   2          if(IPM_Image[LH][i] == WHITE && IPM_Image[LH][i - 1] == BLACK && IPM_U[LH][i] != IPM_U_NONE)
+  372   2          {
+  373   3            LW = i;
+  374   3            Fake_Edge = 0;
+  375   3            break ;
+  376   3          }
+  377   2          else if(i == 1)
+  378   2          {
+  379   3            Lfound = 0;
+  380   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 7   
 
-  380   1      
-  381   1        while(LH >= 0 && IPM_NOFind_DiffFlagL == 0 && step < 400)
-  382   1        {
-  383   2      
-  384   2          tft180_draw_point(LW, LH, RGB565_GREEN);
-  385   2          if(Fake_Edge != 1)
-  386   2          {
-  387   3            IPM_L_Edge[LH] = LW;      // 角标是行数，内容是列数
-  388   3          }
-  389   2          
-  390   2          step++;
-  391   2          Lfound = 0;
-  392   2      
-  393   2          //假如爬到图像边缘并且图像上方是白色，那么向上延伸即可
-  394   2          if(LW <= 2 && LH >= 3 && (IPM_Image[LH - 1][LW] == WHITE || IPM_Image[LH - 3][LW] == WHITE))//检测上
+             -�实边界
+  381   3          }
+  382   2        }
+  383   1      
+  384   1        LastX_L = 0;
+  385   1        LastY_L = 0;
+  386   1        step = 0;
+  387   1      
+  388   1        while(LH >= 0 && IPM_NOFind_DiffFlagL == 0 && step < 400)
+  389   1        {
+  390   2      
+  391   2          tft180_draw_point(LW, LH, RGB565_GREEN);
+  392   2          if(Fake_Edge != 1)
+  393   2          {
+  394   3            IPM_L_Edge[LH] = LW;      // 角标是行数，内容是列数
+  395   3          }
+  396   2          
+  397   2          step++;
+  398   2          Lfound = 0;
+  399   2      
+  400   2          //假如爬到图像边缘并且图像上方是白色，那么向上延伸即可
+  401   2          if(LW <= 2 && LH >= 3 && (IPM_Image[LH - 1][LW] == WHITE || IPM_Image[LH - 3][LW] == WHITE))//检测上
              -方是否为白色像素
-  395   2          {
-  396   3            LastX_L = LW;
-  397   3            LastY_L = LH;
-  398   3            LH = LH - 1;
-  399   3            Fake_Edge = 1;               //虚假的边界
-  400   3            Lfound = 1;
-  401   3          }
-  402   2      
-  403   2          //逆时针搜索
-  404   2          if(Lfound == 0)
-  405   2          {
-  406   3            for(i = 0; i < 8; i++)       //设置寻找点的坐标偏移
-  407   3            {
-  408   4              nx = LW + IPM_LX_Plus[i];
-  409   4              ny = LH + IPM_LY_Plus[i];
-  410   4      
-  411   4              //越界检查；同时跳过视野外（那里是填的白，不是赛道）
-  412   4              if(nx < 1 || nx >= IPM_W || ny < 0 || ny >= IPM_H
-  413   4                 || IPM_U[ny][nx] == IPM_U_NONE)
-  414   4              {
-  415   5                continue;
-  416   5              }
-  417   4              //不返回上一个点，防止两个点之间来回震荡
-  418   4              if(nx == LastX_L && ny == LastY_L)
-  419   4              {
-  420   5                continue;
-  421   5              }
-  422   4      
-  423   4              if((IPM_Image[ny][nx] == WHITE && IPM_Image[ny][nx - 1] == BLACK)
-  424   4                 || (ny < IPM_H - 1 && (IPM_Image[ny][nx] == WHITE && IPM_Image[ny + 1][nx] == BLACK) ) )//针对横
+  402   2          {
+  403   3            LastX_L = LW;
+  404   3            LastY_L = LH;
+  405   3            LH = LH - 1;
+  406   3            Fake_Edge = 1;               //虚假的边界
+  407   3            Lfound = 1;
+  408   3          }
+  409   2      
+  410   2          //逆时针搜索
+  411   2          if(Lfound == 0)
+  412   2          {
+  413   3            for(i = 0; i < 8; i++)       //设置寻找点的坐标偏移
+  414   3            {
+  415   4              nx = LW + IPM_LX_Plus[i];
+  416   4              ny = LH + IPM_LY_Plus[i];
+  417   4      
+  418   4              //越界检查；同时跳过视野外（那里是填的白，不是赛道）
+  419   4              if(nx < 1 || nx >= IPM_W || ny < 0 || ny >= IPM_H
+  420   4                 || IPM_U[ny][nx] == IPM_U_NONE)
+  421   4              {
+  422   5                continue;
+  423   5              }
+  424   4              //不返回上一个点，防止两个点之间来回震荡
+  425   4              if(nx == LastX_L && ny == LastY_L)
+  426   4              {
+  427   5                continue;
+  428   5              }
+  429   4      
+  430   4              if((IPM_Image[ny][nx] == WHITE && IPM_Image[ny][nx - 1] == BLACK)
+  431   4                 || (ny < IPM_H - 1 && (IPM_Image[ny][nx] == WHITE && IPM_Image[ny + 1][nx] == BLACK) ) )//针对横
              -向的边界判断,(此时，只检测下边界，上边界舍弃)
-  425   4              {
-  426   5                LastX_L  = LW;
-  427   5                LastY_L  = LH;
-  428   5                LW = nx;
-  429   5                LH = ny;
-  430   5                Lfound = 1;
-  431   5                Fake_Edge = 0;
-  432   5                break ;
-  433   5              }
-  434   4            }
-  435   3          }
-  436   2      
-  437   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
-  438   2          if(Lfound == 0 && LH > 0)
-  439   2          {
-  440   3            y = LH ;
-  441   3            for(r = 2; r <= 3 && !Lfound; r++)
-  442   3            {
-  443   4              x_right = LW + r;
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 8   
+  432   4              {
+  433   5                LastX_L  = LW;
+  434   5                LastY_L  = LH;
+  435   5                LW = nx;
+  436   5                LH = ny;
+  437   5                Lfound = 1;
+  438   5                Fake_Edge = 0;
+  439   5                break ;
+  440   5              }
+  441   4            }
+  442   3          }
+  443   2      
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 8   
 
-  444   4              x_left  = LW - r;
-  445   4      
-  446   4              if( x_left < 1 || x_right >= IPM_W ||
-  447   4                IPM_U[LH][x_left] == IPM_U_NONE || IPM_U[LH][x_right] == IPM_U_NONE)
-  448   4              {
-  449   5                continue;
-  450   5              }
-  451   4              if(x_right >= 2 && x_right < IPM_W- 1 &&
-  452   4                 IPM_Image[y][x_right] == WHITE && IPM_Image[y][x_right - 1] == BLACK)
-  453   4              {
-  454   5                LastX_L = LW;
-  455   5                LastY_L = LH;
-  456   5                LW = x_right;
-  457   5                LH = y;
-  458   5                IPM_L_Edge[LH] = LW;    // 角标是行数，内容是列数
-  459   5                Fake_Edge = 0;
-  460   5                Lfound = 1;
-  461   5                break ;
-  462   5              }
-  463   4              if(x_left >= 2 && x_left < IPM_W - 1 &&
-  464   4                 IPM_Image[y][x_left] == WHITE && IPM_Image[y][x_left - 1] == BLACK)
-  465   4              {
-  466   5                LastX_L = LW;
-  467   5                LastY_L = LH;
-  468   5                LW = x_left;
-  469   5                LH = y;
-  470   5                IPM_L_Edge[LH] = LW;    // 角标是行数，内容是列数
-  471   5                Fake_Edge = 0;
-  472   5                Lfound = 1;
-  473   5                break ;
-  474   5              }
-  475   4            }
-  476   3          }
-  477   2      
-  478   2          //丢线逻辑
-  479   2          if(Lfound == 0)
-  480   2          {
-  481   3            IPM_NOFind_DiffFlagL = 1;   //丢线
-  482   3            re_found = 0 ;        //重新找到线的标志位
-  483   3      
-  484   3            //进入丢线逻辑，从最后一次找到边界的位置向上找
-  485   3            for (i = LH - 1 ; i >= 0 && re_found == 0; i--)
-  486   3            {
-  487   4              //横向方向寻找
-  488   4              for (j = IPM_W / 2 ; j >= 1; j--)
-  489   4              {
-  490   5                if (IPM_U[i][j] != IPM_U_NONE
-  491   5                  && ((IPM_Image[i][j] == WHITE && IPM_Image[i][j - 1] == BLACK)
-  492   5                  || (i > 0 && IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK)))
-  493   5                {
-  494   6                  LW = j;
-  495   6                  LH = i;
-  496   6                  IPM_L_Edge[LH] = LW;
-  497   6                  IPM_NOFind_DiffFlagL = 0 ;
-  498   6                  Fake_Edge = 0;
-  499   6                  re_found = 1 ;
-  500   6                  break ;
-  501   6                }
-  502   5              }
-  503   4            }
-  504   3          }
-  505   2         }
-  506   1      
-  507   1        //重置
-  508   1        LH = IPM_H - 1;
-  509   1      
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 9   
+  444   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
+  445   2          if(Lfound == 0 && LH > 0)
+  446   2          {
+  447   3            y = LH ;
+  448   3            for(r = 2; r <= 3 && !Lfound; r++)
+  449   3            {
+  450   4              x_right = LW + r;
+  451   4              x_left  = LW - r;
+  452   4      
+  453   4              if( x_left < 1 || x_right >= IPM_W ||
+  454   4                IPM_U[LH][x_left] == IPM_U_NONE || IPM_U[LH][x_right] == IPM_U_NONE)
+  455   4              {
+  456   5                continue;
+  457   5              }
+  458   4              if(x_right >= 2 && x_right < IPM_W- 1 &&
+  459   4                 IPM_Image[y][x_right] == WHITE && IPM_Image[y][x_right - 1] == BLACK)
+  460   4              {
+  461   5                LastX_L = LW;
+  462   5                LastY_L = LH;
+  463   5                LW = x_right;
+  464   5                LH = y;
+  465   5                IPM_L_Edge[LH] = LW;    // 角标是行数，内容是列数
+  466   5                Fake_Edge = 0;
+  467   5                Lfound = 1;
+  468   5                break ;
+  469   5              }
+  470   4              if(x_left >= 2 && x_left < IPM_W - 1 &&
+  471   4                 IPM_Image[y][x_left] == WHITE && IPM_Image[y][x_left - 1] == BLACK)
+  472   4              {
+  473   5                LastX_L = LW;
+  474   5                LastY_L = LH;
+  475   5                LW = x_left;
+  476   5                LH = y;
+  477   5                IPM_L_Edge[LH] = LW;    // 角标是行数，内容是列数
+  478   5                Fake_Edge = 0;
+  479   5                Lfound = 1;
+  480   5                break ;
+  481   5              }
+  482   4            }
+  483   3          }
+  484   2      
+  485   2          //丢线逻辑
+  486   2          if(Lfound == 0)
+  487   2          {
+  488   3            IPM_NOFind_DiffFlagL = 1;   //丢线
+  489   3            re_found = 0 ;        //重新找到线的标志位
+  490   3      
+  491   3            //进入丢线逻辑，从最后一次找到边界的位置向上找
+  492   3            for (i = LH - 1 ; i >= 0 && re_found == 0; i--)
+  493   3            {
+  494   4              //横向方向寻找
+  495   4              for (j = IPM_W / 2 ; j >= 1; j--)
+  496   4              {
+  497   5                if (IPM_U[i][j] != IPM_U_NONE
+  498   5                  && ((IPM_Image[i][j] == WHITE && IPM_Image[i][j - 1] == BLACK)
+  499   5                  || (i > 0 && IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK)))
+  500   5                {
+  501   6                  LW = j;
+  502   6                  LH = i;
+  503   6                  IPM_L_Edge[LH] = LW;
+  504   6                  IPM_NOFind_DiffFlagL = 0 ;
+  505   6                  Fake_Edge = 0;
+  506   6                  re_found = 1 ;
+  507   6                  break ;
+  508   6                }
+  509   5              }
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 9   
 
-  510   1        /*===================右侧寻线==================*/
-  511   1        RH = IPM_H - 1;   //当前行号
-  512   1        RW = IPM_W - 1;        //底边没有找到，那么初始值应该设置为最右侧         
-  513   1        IPM_NOFind_DiffFlagR = 0; //每帧开始时清除丢线标志
-  514   1        Rfound = 1;       //置0，表示进入丢线逻辑
-  515   1      
-  516   1        for(i = (IPM_H - 1); i > 0; i --)
-  517   1        {
-  518   2          if(IPM_V[i] < 0 || IPM_V[i] >= MT9V03X_H)
-  519   2          {
-  520   3            continue;
-  521   3          }
-  522   2          else
-  523   2          {
-  524   3            RH = i;
-  525   3            break;
-  526   3          }
-  527   2        }
-  528   1      
-  529   1        //找第一个边界
-  530   1        for(i = IPM_W / 2; i <= IPM_W - 2 ; i ++)
-  531   1        {
-  532   2          if(IPM_Image[RH][i] == WHITE && IPM_Image[RH][i + 1] == BLACK && IPM_U[RH][i] != IPM_U_NONE)
-  533   2          {
-  534   3            RW = i;
-  535   3            Fake_Edge = 0; 
-  536   3            break ;
-  537   3          }
-  538   2          else if(i == IPM_W - 2)
-  539   2          {
-  540   3            Rfound = 0;
-  541   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
+  510   4            }
+  511   3          }
+  512   2         }
+  513   1      
+  514   1        //重置
+  515   1        LH = IPM_H - 1;
+  516   1      
+  517   1        /*===================右侧寻线==================*/
+  518   1        RH = IPM_H - 1;   //当前行号
+  519   1        RW = IPM_W - 1;        //底边没有找到，那么初始值应该设置为最右侧         
+  520   1        IPM_NOFind_DiffFlagR = 0; //每帧开始时清除丢线标志
+  521   1        Rfound = 1;       //置0，表示进入丢线逻辑
+  522   1      
+  523   1        for(i = (IPM_H - 1); i > 0; i --)
+  524   1        {
+  525   2          if(IPM_V[i] < 0 || IPM_V[i] >= MT9V03X_H)
+  526   2          {
+  527   3            continue;
+  528   3          }
+  529   2          else
+  530   2          {
+  531   3            RH = i;
+  532   3            break;
+  533   3          }
+  534   2        }
+  535   1      
+  536   1        //找第一个边界
+  537   1        for(i = IPM_W / 2; i <= IPM_W - 2 ; i ++)
+  538   1        {
+  539   2          if(IPM_Image[RH][i] == WHITE && IPM_Image[RH][i + 1] == BLACK && IPM_U[RH][i] != IPM_U_NONE)
+  540   2          {
+  541   3            RW = i;
+  542   3            Fake_Edge = 0; 
+  543   3            break ;
+  544   3          }
+  545   2          else if(i == IPM_W - 2)
+  546   2          {
+  547   3            Rfound = 0;
+  548   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
              -�实边界
-  542   3          }
-  543   2        }
-  544   1        
-  545   1        LastX_R = 0;
-  546   1        LastY_R = 0;
-  547   1        step1 = 0;
-  548   1        
-  549   1        while(RH >= 0 && IPM_NOFind_DiffFlagR == 0 && step1 < 400)
-  550   1        {
-  551   2          tft180_draw_point(RW, RH, RGB565_CYAN);  //青色
-  552   2          if(Fake_Edge != 1)
-  553   2          {
-  554   3            IPM_R_Edge[RH] = RW;
-  555   3          }
-  556   2          step1++;
-  557   2          Rfound = 0;   //初始时，清零，保证逻辑可以正常进入
-  558   2      
-  559   2          //爬到图像右边界且上方是白色,贴着图像边缘直接向上延伸
-  560   2          if(RW >= IPM_W - 3 && RH >= 3 && (IPM_Image[RH - 1][RW] == WHITE || IPM_Image[RH - 3][RW] == WHITE))
-  561   2          {
-  562   3            LastX_R = RW;
-  563   3            LastY_R = RH;
-  564   3            RH = RH - 1;
-  565   3            Fake_Edge = 1;
-  566   3            Rfound = 1;
-  567   3          }
-  568   2      
-  569   2          //顺时针搜索
-  570   2          if(Rfound == 0)
-  571   2          {
-  572   3            for(i = 0; i < 8; i++)
-  573   3            {
-  574   4      
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 10  
+  549   3          }
+  550   2        }
+  551   1        
+  552   1        LastX_R = 0;
+  553   1        LastY_R = 0;
+  554   1        step1 = 0;
+  555   1        
+  556   1        while(RH >= 0 && IPM_NOFind_DiffFlagR == 0 && step1 < 400)
+  557   1        {
+  558   2          tft180_draw_point(RW, RH, RGB565_CYAN);  //青色
+  559   2          if(Fake_Edge != 1)
+  560   2          {
+  561   3            IPM_R_Edge[RH] = RW;
+  562   3          }
+  563   2          step1++;
+  564   2          Rfound = 0;   //初始时，清零，保证逻辑可以正常进入
+  565   2      
+  566   2          //爬到图像右边界且上方是白色,贴着图像边缘直接向上延伸
+  567   2          if(RW >= IPM_W - 3 && RH >= 3 && (IPM_Image[RH - 1][RW] == WHITE || IPM_Image[RH - 3][RW] == WHITE))
+  568   2          {
+  569   3            LastX_R = RW;
+  570   3            LastY_R = RH;
+  571   3            RH = RH - 1;
+  572   3            Fake_Edge = 1;
+  573   3            Rfound = 1;
+  574   3          }
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 10  
 
-  575   4              nx = RW + IPM_RX_Plus[i];
-  576   4              ny = RH + IPM_RY_Plus[i];
-  577   4      
-  578   4              //越界检查
-  579   4              if(nx < 1 || nx >= IPM_W - 1 || ny < 0 || ny >= IPM_H
-  580   4                 || IPM_U[ny][nx] == IPM_U_NONE)
-  581   4              {
-  582   5                continue;
-  583   5              }
-  584   4              //不返回上一个点，防止两个点之间来回震荡
-  585   4              if(nx == LastX_R && ny == LastY_R)
-  586   4              {
-  587   5                continue;
-  588   5              }
-  589   4      
-  590   4              if((IPM_Image[ny][nx] == WHITE && IPM_Image[ny][nx + 1] == BLACK)
-  591   4                 ||( ny < IPM_H - 1 && (IPM_Image[ny][nx] == WHITE  &&  IPM_Image[ny + 1][nx] == BLACK) ) )
-  592   4              {
-  593   5                LastX_R  = RW;
-  594   5                LastY_R  = RH;
-  595   5                RW = nx;
-  596   5                RH = ny;
-  597   5                IPM_R_Edge[RH] = RW;
-  598   5                Fake_Edge = 0;
-  599   5                Rfound = 1;
-  600   5                break ;
-  601   5              }
-  602   4            }
-  603   3          }
-  604   2      
-  605   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
-  606   2          if(Rfound == 0 && RH > 0)
-  607   2          {
-  608   3            y = RH;
-  609   3            for(r = 2; r <= 3 && !Rfound; r++)
-  610   3            {
-  611   4              x_right = RW + r;
-  612   4              x_left  = RW - r;
-  613   4              
-  614   4              if( x_left < 1 || x_right >= IPM_W ||
-  615   4                IPM_U[RH][x_left] == IPM_U_NONE || IPM_U[RH][x_right] == IPM_U_NONE)
-  616   4              {
-  617   5                continue;
-  618   5              }
-  619   4      
-  620   4              if(x_right >= 2 && x_right < IPM_W - 1 &&
-  621   4                 IPM_Image[y][x_right] == WHITE && IPM_Image[y][x_right + 1] == BLACK)
-  622   4              {
-  623   5                LastX_R = RW;
-  624   5                LastY_R = RH;
-  625   5                RW = x_right;
-  626   5                RH = y;
-  627   5                IPM_R_Edge[RH] = RW;
-  628   5                Fake_Edge = 0;
-  629   5                Rfound = 1;
-  630   5                break ;
-  631   5              }
-  632   4              if(x_left >= 2 && x_left < IPM_W - 1 &&
-  633   4                 IPM_Image[y][x_left] == WHITE && IPM_Image[y][x_left + 1] == BLACK)
-  634   4              {
-  635   5                LastX_R = RW;
-  636   5                LastY_R = RH;
-  637   5                RW = x_left;
-  638   5                RH = y;
-  639   5                IPM_R_Edge[RH] = RW;
-  640   5                Fake_Edge = 0;
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 11  
+  575   2      
+  576   2          //顺时针搜索
+  577   2          if(Rfound == 0)
+  578   2          {
+  579   3            for(i = 0; i < 8; i++)
+  580   3            {
+  581   4      
+  582   4              nx = RW + IPM_RX_Plus[i];
+  583   4              ny = RH + IPM_RY_Plus[i];
+  584   4      
+  585   4              //越界检查
+  586   4              if(nx < 1 || nx >= IPM_W - 1 || ny < 0 || ny >= IPM_H
+  587   4                 || IPM_U[ny][nx] == IPM_U_NONE)
+  588   4              {
+  589   5                continue;
+  590   5              }
+  591   4              //不返回上一个点，防止两个点之间来回震荡
+  592   4              if(nx == LastX_R && ny == LastY_R)
+  593   4              {
+  594   5                continue;
+  595   5              }
+  596   4      
+  597   4              if((IPM_Image[ny][nx] == WHITE && IPM_Image[ny][nx + 1] == BLACK)
+  598   4                 ||( ny < IPM_H - 1 && (IPM_Image[ny][nx] == WHITE  &&  IPM_Image[ny + 1][nx] == BLACK) ) )
+  599   4              {
+  600   5                LastX_R  = RW;
+  601   5                LastY_R  = RH;
+  602   5                RW = nx;
+  603   5                RH = ny;
+  604   5                IPM_R_Edge[RH] = RW;
+  605   5                Fake_Edge = 0;
+  606   5                Rfound = 1;
+  607   5                break ;
+  608   5              }
+  609   4            }
+  610   3          }
+  611   2      
+  612   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
+  613   2          if(Rfound == 0 && RH > 0)
+  614   2          {
+  615   3            y = RH;
+  616   3            for(r = 2; r <= 3 && !Rfound; r++)
+  617   3            {
+  618   4              x_right = RW + r;
+  619   4              x_left  = RW - r;
+  620   4              
+  621   4              if( x_left < 1 || x_right >= IPM_W ||
+  622   4                IPM_U[RH][x_left] == IPM_U_NONE || IPM_U[RH][x_right] == IPM_U_NONE)
+  623   4              {
+  624   5                continue;
+  625   5              }
+  626   4      
+  627   4              if(x_right >= 2 && x_right < IPM_W - 1 &&
+  628   4                 IPM_Image[y][x_right] == WHITE && IPM_Image[y][x_right + 1] == BLACK)
+  629   4              {
+  630   5                LastX_R = RW;
+  631   5                LastY_R = RH;
+  632   5                RW = x_right;
+  633   5                RH = y;
+  634   5                IPM_R_Edge[RH] = RW;
+  635   5                Fake_Edge = 0;
+  636   5                Rfound = 1;
+  637   5                break ;
+  638   5              }
+  639   4              if(x_left >= 2 && x_left < IPM_W - 1 &&
+  640   4                 IPM_Image[y][x_left] == WHITE && IPM_Image[y][x_left + 1] == BLACK)
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 11  
 
-  641   5                Rfound = 1;
-  642   5                break ;
-  643   5              }
-  644   4            }
-  645   3          }
-  646   2      
-  647   2          if(Rfound == 0 )
-  648   2          {
-  649   3            IPM_NOFind_DiffFlagR = 1;   //丢线
-  650   3            re_found = 0;       //重新找到线的标志位
-  651   3            for(i = RH - 1 ; i >= 0 && re_found == 0; i--)
-  652   3            {
-  653   4              for(j = IPM_W / 2 ; j <= IPM_W - 2 ; j++)
-  654   4              {
-  655   5                if (IPM_U[i][j] != IPM_U_NONE
-  656   5                  && ((IPM_Image[i][j] == WHITE && IPM_Image[i][j + 1] == BLACK)
-  657   5                    || (i > 0 && IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK)))
-  658   5                {
-  659   6                  RW = j;
-  660   6                  RH = i;
-  661   6                  IPM_R_Edge[RH] = RW;
-  662   6                  Fake_Edge = 0;
-  663   6                  IPM_NOFind_DiffFlagR = 0 ;
-  664   6                  re_found = 1 ;  //重新找到线
-  665   6                  break ;
-  666   6                }
-  667   5              }
-  668   4            }
-  669   3          }
-  670   2           }
-  671   1      
-  672   1        //重置
-  673   1        RH = IPM_H - 1;
-  674   1      }
-  675          
-  676          /*
-  677          说明：该函数用于计算在俯视图中十字路口宽度，在重映射函数内部调用
-  678          输入：分别为重映射的A,B点是否有效的标志位，这个标志位在函数Mapping_Point_To_I
+  641   4              {
+  642   5                LastX_R = RW;
+  643   5                LastY_R = RH;
+  644   5                RW = x_left;
+  645   5                RH = y;
+  646   5                IPM_R_Edge[RH] = RW;
+  647   5                Fake_Edge = 0;
+  648   5                Rfound = 1;
+  649   5                break ;
+  650   5              }
+  651   4            }
+  652   3          }
+  653   2      
+  654   2          if(Rfound == 0 )
+  655   2          {
+  656   3            IPM_NOFind_DiffFlagR = 1;   //丢线
+  657   3            re_found = 0;       //重新找到线的标志位
+  658   3            for(i = RH - 1 ; i >= 0 && re_found == 0; i--)
+  659   3            {
+  660   4              for(j = IPM_W / 2 ; j <= IPM_W - 2 ; j++)
+  661   4              {
+  662   5                if (IPM_U[i][j] != IPM_U_NONE
+  663   5                  && ((IPM_Image[i][j] == WHITE && IPM_Image[i][j + 1] == BLACK)
+  664   5                    || (i > 0 && IPM_Image[i][j] == WHITE && IPM_Image[i - 1][j] == BLACK)))
+  665   5                {
+  666   6                  RW = j;
+  667   6                  RH = i;
+  668   6                  IPM_R_Edge[RH] = RW;
+  669   6                  Fake_Edge = 0;
+  670   6                  IPM_NOFind_DiffFlagR = 0 ;
+  671   6                  re_found = 1 ;  //重新找到线
+  672   6                  break ;
+  673   6                }
+  674   5              }
+  675   4            }
+  676   3          }
+  677   2           }
+  678   1      
+  679   1        //重置
+  680   1        RH = IPM_H - 1;
+  681   1      }
+  682          
+  683          /*
+  684          说明：该函数用于计算在俯视图中十字路口宽度，在重映射函数内部调用
+  685          输入：分别为重映射的A,B点是否有效的标志位，这个标志位在函数Mapping_Point_To_I
              -PM中
-  679          */
-  680          void IPM_Find_LenghtAB(uint8 Vallue1, uint8 Vallue2)
-  681          {
-  682   1        uint16 i;
-  683   1        uint16 j;
-  684   1        uint16 CY = 0;
-  685   1        uint16 DY = 0;
-  686   1      
-  687   1        IPM_Length_A = 0;
-  688   1        IPM_Length_B = 0;
-  689   1      
-  690   1        if(Vallue1 == 1 && Mapping_PointA_X > 0 && Mapping_PointA_X < IPM_W && Mapping_PointA_Y < IPM_H)
-  691   1        {
-  692   2          for(i = Mapping_PointA_Y; i > 1; i --)
-  693   2          {
-  694   3            if(IPM_Image[i][Mapping_PointA_X - 1] == WHITE && IPM_Image[i - 2][Mapping_PointA_X - 1] == BLACK)
-  695   3            {
-  696   4              CY = i - 1;
-  697   4              IPM_Length_A = Mapping_PointA_Y - CY;
-  698   4              break;
-  699   4            }
-  700   3          }
-  701   2        }
-  702   1        if(Vallue2 == 1 && Mapping_PointB_X + 1 < IPM_W && Mapping_PointB_Y < IPM_H)
-  703   1        {
-  704   2          for(j = Mapping_PointB_Y; j > 1; j --)
-  705   2          {
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 12  
+  686          */
+  687          void IPM_Find_LenghtAB(uint8 Vallue1, uint8 Vallue2)
+  688          {
+  689   1        uint16 i;
+  690   1        uint16 j;
+  691   1        uint16 CY = 0;
+  692   1        uint16 DY = 0;
+  693   1      
+  694   1        IPM_Length_A = 0;
+  695   1        IPM_Length_B = 0;
+  696   1      
+  697   1        if(Vallue1 == 1 && Mapping_PointA_X > 0 && Mapping_PointA_X < IPM_W && Mapping_PointA_Y < IPM_H)
+  698   1        {
+  699   2          for(i = Mapping_PointA_Y; i > 1; i --)
+  700   2          {
+  701   3            if(IPM_Image[i][Mapping_PointA_X - 1] == WHITE && IPM_Image[i - 2][Mapping_PointA_X - 1] == BLACK)
+  702   3            {
+  703   4              CY = i - 1;
+  704   4              IPM_Length_A = Mapping_PointA_Y - CY;
+  705   4              break;
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 12  
 
-  706   3            if(IPM_Image[j][Mapping_PointB_X + 1] == WHITE && IPM_Image[j - 2][Mapping_PointB_X + 1] == BLACK)
-  707   3            {
-  708   4              DY = j - 1;
-  709   4              IPM_Length_B = Mapping_PointB_Y - DY;
-  710   4              break;
-  711   4            }
-  712   3          }
-  713   2        }
-  714   1      }
-  715          
-  716          
-  717          void IPM_FindMidLine()
-  718          {
-  719   1        int16 i;
-  720   1      
-  721   1        memset(IPM_Mid_Line, -1, sizeof(IPM_Mid_Line));
-  722   1      
-  723   1          for(i = IPM_H - 1 ; i >= 0 ; i --)
-  724   1        {
-  725   2          if(IPM_L_Edge[i] >= 0 && IPM_R_Edge[i] > 0 )            //假如，左右两边都可以找到边界（左边
+  706   4            }
+  707   3          }
+  708   2        }
+  709   1        if(Vallue2 == 1 && Mapping_PointB_X + 1 < IPM_W && Mapping_PointB_Y < IPM_H)
+  710   1        {
+  711   2          for(j = Mapping_PointB_Y; j > 1; j --)
+  712   2          {
+  713   3            if(IPM_Image[j][Mapping_PointB_X + 1] == WHITE && IPM_Image[j - 2][Mapping_PointB_X + 1] == BLACK)
+  714   3            {
+  715   4              DY = j - 1;
+  716   4              IPM_Length_B = Mapping_PointB_Y - DY;
+  717   4              break;
+  718   4            }
+  719   3          }
+  720   2        }
+  721   1      }
+  722          
+  723          
+  724          void IPM_FindMidLine()
+  725          {
+  726   1        int16 i;
+  727   1      
+  728   1        memset(IPM_Mid_Line, -1, sizeof(IPM_Mid_Line));
+  729   1      
+  730   1          for(i = IPM_H - 1 ; i >= 0 ; i --)
+  731   1        {
+  732   2          if(IPM_L_Edge[i] >= 0 && IPM_R_Edge[i] > 0 )            //假如，左右两边都可以找到边界（左边
              -界贴在图像第0列也是合法的）
-  726   2          {
-  727   3            IPM_Mid_Line[i] = (IPM_L_Edge[i] + IPM_R_Edge[i]) >> 1;
-  728   3          }
-  729   2          else if(RE_State == Cross_State_OnlyA && IPM_L_Edge[i] >= 0 && i >= 30 && i <= 49)
-  730   2          {
-  731   3            IPM_Mid_Line[i] = IPM_L_Edge[i] + IPM_HalfWidth;      //OnlyA：左侧为人为补出的边界，右侧�
+  733   2          {
+  734   3            IPM_Mid_Line[i] = (IPM_L_Edge[i] + IPM_R_Edge[i]) >> 1;
+  735   3          }
+  736   2          else if(RE_State == Cross_State_OnlyA && Mapping_NormalPoint1_Valid == 1 && i > Mapping_NormalPoint1_Y)
+             -      // 角点上方才补
+*** WARNING C173 IN LINE 736 OF ..\..\Harderware\IPM.c: '>': signed/unsigned type mismatch
+  737   2          {
+  738   3            IPM_Mid_Line[i] = IPM_L_Edge[i] + IPM_HalfWidth;      //OnlyA：左侧为人为补出的边界，右侧�
              -�线时用半宽兜底
-  732   3            // Mid_Line[i] = (L_Edge[i] + GRAY_W) >> 1;         //OnlyA：左侧为人为补出的边界，右侧丢�
+  739   3            // Mid_Line[i] = (L_Edge[i] + GRAY_W) >> 1;         //OnlyA：左侧为人为补出的边界，右侧丢�
              -�时用半宽兜底
-  733   3            if(IPM_Mid_Line[i] >= IPM_W)
-  734   3            {
-  735   4              IPM_Mid_Line[i] = -1;                                   //超出边界，失效
-  736   4            }
-  737   3          }
-  738   2          else if(RE_State == Cross_State_OnlyB && IPM_R_Edge[i] >= 0 && i >= 30 && i <= 49)
-  739   2          {
-  740   3            IPM_Mid_Line[i] = IPM_R_Edge[i] - IPM_HalfWidth;
-  741   3            // Mid_Line[i] = R_Edge[i] >> 1;
-  742   3            if(IPM_Mid_Line[i] <= 0)
-  743   3            {
-  744   4              IPM_Mid_Line[i] = -1;                                   //超出边界，失效
-  745   4            }
-  746   3          }
-  747   2          else if(IPM_R_Edge[i] < 0 && IPM_L_Edge[i] >= 0)          //右侧丢线且左侧有效（含左边界贴第
-             -0列）
-  748   2          {
-  749   3            if(i >= IPM_H - 10)
-  750   3            { 
-  751   4              IPM_Mid_Line[i] = (IPM_L_Edge[i] + IPM_W) >> 1; 
-  752   4            }     
+  740   3            if(IPM_Mid_Line[i] >= IPM_W)
+  741   3            {
+  742   4              IPM_Mid_Line[i] = -1;                                   //超出边界，失效
+  743   4            }
+  744   3          }
+  745   2          else if(RE_State == Cross_State_OnlyB && IPM_R_Edge[i] >= 0 && i >= 30 && i <= 49)
+  746   2          {
+  747   3            IPM_Mid_Line[i] = IPM_R_Edge[i] - IPM_HalfWidth;
+  748   3            // Mid_Line[i] = R_Edge[i] >> 1;
+  749   3            if(IPM_Mid_Line[i] <= 0)
+  750   3            {
+  751   4              IPM_Mid_Line[i] = -1;                                   //超出边界，失效
+  752   4            }
   753   3          }
-  754   2          else if(IPM_L_Edge[i] <= 0 && IPM_R_Edge[i] > 0)          //左侧丢线且右侧有效
+  754   2          else if(IPM_R_Edge[i] < 0 && IPM_L_Edge[i] >= 0)          //右侧丢线且左侧有效（含左边界贴第
+             -0列）
   755   2          {
   756   3            if(i >= IPM_H - 10)
-  757   3            {
-  758   4              IPM_Mid_Line[i] = IPM_R_Edge[i] >> 1;
-  759   4            }
+  757   3            { 
+  758   4              IPM_Mid_Line[i] = (IPM_L_Edge[i] + IPM_W) >> 1; 
+  759   4            }     
   760   3          }
-  761   2          
-  762   2          if(IPM_Mid_Line[i] >= 0 )                   //左右都丢线时为-1，不画，防止画到界外
-  763   2          {
-  764   3            tft180_draw_point(IPM_Mid_Line[i], i, 0xF800 );       // 坐标为下采样后的坐标，可直接显示
-  765   3          }
-  766   2        }
-  767   1      }
-C251 COMPILER V5.60.0,  IPM                                                                05/12/26  23:28:07  PAGE 13  
+  761   2          else if(IPM_L_Edge[i] <= 0 && IPM_R_Edge[i] > 0)          //左侧丢线且右侧有效
+  762   2          {
+  763   3            if(i >= IPM_H - 10)
+  764   3            {
+  765   4              IPM_Mid_Line[i] = IPM_R_Edge[i] >> 1;
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 13  
 
-  768          
-  769          
-  770          
-*** WARNING C183 IN LINE 90 OF ..\..\Harderware\IPM.c: dead assignment eliminated
-*** WARNING C183 IN LINE 225 OF ..\..\Harderware\IPM.c: dead assignment eliminated
-*** WARNING C183 IN LINE 684 OF ..\..\Harderware\IPM.c: dead assignment eliminated
-*** WARNING C183 IN LINE 685 OF ..\..\Harderware\IPM.c: dead assignment eliminated
+  766   4            }
+  767   3          }
+  768   2          
+  769   2          if(IPM_Mid_Line[i] >= 0 )                   //左右都丢线时为-1，不画，防止画到界外
+  770   2          {
+  771   3            tft180_draw_point(IPM_Mid_Line[i], i, 0xF800 );       // 坐标为下采样后的坐标，可直接显示
+  772   3          }
+  773   2        }
+  774   1      }
+  775          
+  776          
+  777          
+*** WARNING C183 IN LINE 97 OF ..\..\Harderware\IPM.c: dead assignment eliminated
+*** WARNING C183 IN LINE 232 OF ..\..\Harderware\IPM.c: dead assignment eliminated
+*** WARNING C183 IN LINE 691 OF ..\..\Harderware\IPM.c: dead assignment eliminated
+*** WARNING C183 IN LINE 692 OF ..\..\Harderware\IPM.c: dead assignment eliminated
 
 
 Module Information          Static   Overlayable
 ------------------------------------------------
   code size            =    ------     ------
-  ecode size           =      4587     ------
+  ecode size           =      4586     ------
   data size            =    ------     ------
   idata size           =    ------     ------
   pdata size           =    ------     ------
-  xdata size           =     11297         78
+  xdata size           =     11307         78
   xdata-const size     =    ------     ------
   edata size           =    ------     ------
   bit size             =    ------     ------
@@ -842,8 +851,8 @@ Module Information          Static   Overlayable
   far data size        =    ------     ------
   huge data size       =    ------     ------
   const size           =    ------     ------
-  hconst size          =       104     ------
+  hconst size          =       144     ------
 End of Module Information.
 
 
-C251 COMPILATION COMPLETE.  4 WARNING(S),  0 ERROR(S)
+C251 COMPILATION COMPLETE.  5 WARNING(S),  0 ERROR(S)

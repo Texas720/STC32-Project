@@ -929,6 +929,16 @@
               <FileType>5</FileType>
               <FilePath>..\..\Harderware\IPM.h</FilePath>
             </File>
+            <File>
+              <FileName>IPMStateMachine.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Harderware\IPMStateMachine.c</FilePath>
+            </File>
+            <File>
+              <FileName>IPMStateMachine.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\Harderware\IPMStateMachine.h</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>
