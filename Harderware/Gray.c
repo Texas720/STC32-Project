@@ -2,6 +2,7 @@
 #include <string.h>
 #include "Gray.h"
 #include "Element.h"
+#include "RingElement.h"
 #include "IPM.h"
 
 #define WHITE 0xFF
@@ -15,19 +16,21 @@
 
 //找偏差值相关
 #define Max_LoseLineTimes 5                 //找偏差时最大丢线行数，多余这个行数判断为找到的中点不可信
-#define Min_RoadWeidth    34				//最小赛道宽度，当宽度小于这个值，过远，得到的中线不考虑
+#define Min_RoadWeidth    14				//最小赛道宽度，当宽度小于这个值，过远，得到的中线不考虑
 #define Forward_LookingLine_Max   30        //前瞻行的最大值
 #define Forward_LookingLine_Min   50        //前瞻行的最小值
 #define Frame_Mind     (IPM_W >> 1)		//俯视图中心
 #define Confirm_Delay    3                  //确认角点存在的延迟
 static const uint8 Weight[9] = {60, 70, 80, 90, 100, 90, 80, 70,  60};           //前瞻区域的权重
 
-/*=================赛道半宽================*/
-//半宽从30行一直到第50行
-static uint16 Half_Width[21] = {13, 14, 15, 19, 20, 20,
-								23, 23, 24, 24, 24, 25,
-								26, 27, 28, 30, 31, 33,
-								33, 33, 34 };
+
+//这里的赛道半宽弃用
+// /*=================赛道半宽================*/
+// //半宽从30行一直到第50行
+// static uint16 Half_Width[21] = {13, 14, 15, 19, 20, 20,
+// 								23, 23, 24, 24, 24, 25,
+// 								26, 27, 28, 30, 31, 33,
+// 								33, 33, 34 };
 
 // 左侧方向偏移
 static const int8 LX_Plus[8] = { 1,  1,  0, -1, -1, -1,  0,  1};
@@ -37,7 +40,9 @@ static const int8 RX_Plus[8] = {-1, -1,  0,  1,  1,  1,  0, -1};
 static const int8 RY_Plus[8] = { 0, -1, -1, -1,  0,  1,  1,  1};
 
 //用于记录角点存在的帧数
-static uint8 Key_PointExisi_Flag = 0;
+static uint8 Key_Point_AorBExisi_Flag = 0;
+static uint8 Key_Point_OnlyAExisi_Flag = 0;
+static uint8 Key_point_OnlyBExisi_Flag = 0;
 
 //用于储存找到的左,右边线
 int16 L_Edge[GRAY_H];
@@ -633,11 +638,15 @@ void Find_KeyPoint(int16 L_Edge[GRAY_H] , int16 R_Edge[GRAY_H])
 */
 void Normal_Image_StatusCheck(void)
 {	
-	if(Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B) == 2)    //判断为十字
-	{
-		Cross_Statemachine(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);	//输入的点的坐标是在斜视图中的
-	}
-	else
+	uint8 Distinguish_State = Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B);
+	/*
+	TIPS:Distinguish_Circle_Cross(AY,BY,AB_Exist,OnlyA_or_B)== 2不能直接作为下面if的条件，因为假如A,B不存在，或者单侧A/B也不存在，这个函数的返回值是0
+	*/
+
+	//注意这里每帧都要调用，因为十字状态4,5也会用到
+	Mapping_Point_To_IPM(AX, AY, BX, BY, AB_Exist, OnlyA_or_B);
+	Cross_Statemachine(AX, AY, BX, BY, AB_Exist,OnlyA_or_B);	//输入的点的坐标是在斜视图中的
+	if(Distinguish_State == 1 || RE_RingState != No_Detecte_Ring)   //判定为圆环
 	{
 		//圆环状态机
 	}
@@ -877,26 +886,26 @@ uint8 Distinguish_Circle_Cross(uint16 A_Y, uint16 B_Y, uint8 AB_StateFlag, uint8
 	if(AB_StateFlag == 1)  //A,B点同时存在
 	{
 		//加延时确认
-		Key_PointExisi_Flag ++;
-		if(Key_PointExisi_Flag >= Confirm_Delay)
+		Key_Point_AorBExisi_Flag ++;
+		if(Key_Point_AorBExisi_Flag >= Confirm_Delay)
 		{
-			Key_PointExisi_Flag = 0;
+			Key_Point_AorBExisi_Flag = 0;
 			return 2;
 		}
 	}
 	else
 	{
-		Key_PointExisi_Flag = 0;
+		Key_Point_AorBExisi_Flag = 0;        // 
 	}
 
 
 	switch (Only_AorB_StateFlag)
 	{
 		case 1:
-			Key_PointExisi_Flag ++;
-			if(Key_PointExisi_Flag >= Confirm_Delay)
+			Key_Point_OnlyAExisi_Flag ++;
+			if(Key_Point_OnlyAExisi_Flag >= Confirm_Delay)
 			{
-				Key_PointExisi_Flag = 0;
+				Key_Point_OnlyAExisi_Flag = 0;
 				for(i = A_Y; i >= (A_Y - 10); i --)
 				{
 					if(R_Edge[i] >= 0)
@@ -917,10 +926,10 @@ uint8 Distinguish_Circle_Cross(uint16 A_Y, uint16 B_Y, uint8 AB_StateFlag, uint8
 	
 		case 2:
 			//加延时确认
-			Key_PointExisi_Flag ++;
-			if(Key_PointExisi_Flag >= Confirm_Delay)
+			Key_point_OnlyBExisi_Flag ++;
+			if(Key_point_OnlyBExisi_Flag >= Confirm_Delay)
 			{
-				Key_PointExisi_Flag = 0;
+				Key_point_OnlyBExisi_Flag = 0;
 				for(i = B_Y; i >= (B_Y - 10); i --)
 				{
 					if(L_Edge[i] >= 0)

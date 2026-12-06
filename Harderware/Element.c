@@ -29,7 +29,7 @@
 #define CheckfromOnly_to_Normal_Cols   3    //从单侧丢失跳到正常状态时，判断状态是否稳定的延时
 #define Mid_Linex                     (GRAY_W / 2)    //画面中心  
 #define Key_Row                       (GRAY_H - 6)    //取边界基准点所在的列
-#define WhiteBlock_Num                 50             //左右两侧的白色像素个数的最小值
+#define WhiteBlock_Num                 30             //左右两侧的白色像素个数的最小值
 #define Real_AorB_LoseCon              2              //符合上方条件的最小行数
 #define Expansion_BlackBlock           4              //膨胀点周围黑点数
 #define Max_Expansion_Step             10             //最大膨胀次数
@@ -78,12 +78,11 @@ uint8 Temp_AorBLose = 0;                            //用于暂存是哪边丢�
 
 void Cross_Statemachine(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB_StateFlag, uint8 Only_AorB_StateFlag)
 {   
-    RE_State = Cross_State;
-
 
     switch(Cross_State)
     {
     case Cross_State_Normal:
+        RE_State = Cross_State;
         Cross_State_Normal_Action();
         if(AB_StateFlag == 1)                       //A,B点存在
         {
@@ -111,6 +110,7 @@ void Cross_Statemachine(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB
         break;
 
     case Cross_State_ABExist:
+        RE_State = Cross_State;
         Cross_State_ABExist_Action(A_X, A_Y, B_X, B_Y);
         Last_E_PointX = 0;
         Last_E_PointY = 0;
@@ -136,6 +136,7 @@ void Cross_Statemachine(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB
         break;
     
     case Cross_State_ABLost:
+        RE_State = Cross_State;
         Cross_State_ABLost_Action();
         Back_Normal_StateFlag = Check_BackNormalState();
         if(Back_Normal_StateFlag == 1)             //退出惯性补线，加延时防抖
@@ -168,6 +169,7 @@ void Cross_Statemachine(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB
     
 
     case Cross_State_OnlyA:
+        RE_State = Cross_State;
         Wrong_judgment_AorBLostFlag  = Cross_State_OnlyA_Action(A_X, A_Y);
         Back_Normal_StateFlag = Check_BackNormalState();
         if(Back_Normal_StateFlag == 1  || Wrong_judgment_AorBLostFlag == 1)
@@ -193,28 +195,29 @@ void Cross_Statemachine(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 AB
 
 
     case Cross_State_OnlyB:
-    Wrong_judgment_AorBLostFlag = Cross_State_OnlyB_Action(B_X, B_Y);
-    Back_Normal_StateFlag = Check_BackNormalState();
-    if(Back_Normal_StateFlag == 1  || Wrong_judgment_AorBLostFlag == 1)
-    {
-        Cross_State = Cross_State_Normal;
-    }
-    else if(AB_StateFlag == 1)                     //检测到AB存在
-    {
-        //加入延时
-        AB_Exist_Count ++; 
-        if(AB_Exist_Count >= AB_Confirm_Frames)
+        RE_State = Cross_State;
+        Wrong_judgment_AorBLostFlag = Cross_State_OnlyB_Action(B_X, B_Y);
+        Back_Normal_StateFlag = Check_BackNormalState();
+        if(Back_Normal_StateFlag == 1  || Wrong_judgment_AorBLostFlag == 1)
         {
-            Cross_State = Cross_State_ABExist;
+            Cross_State = Cross_State_Normal;
+        }
+        else if(AB_StateFlag == 1)                     //检测到AB存在
+        {
+            //加入延时
+            AB_Exist_Count ++; 
+            if(AB_Exist_Count >= AB_Confirm_Frames)
+            {
+                Cross_State = Cross_State_ABExist;
+                AB_Exist_Count = 0;
+            }
+            
+        }
+        else if(AB_StateFlag == 0)                   //AB丢失
+        {
             AB_Exist_Count = 0;
         }
-        
-    }
-    else if(AB_StateFlag == 0)                   //AB丢失
-    {
-        AB_Exist_Count = 0;
-    }
-    break;
+        break;
 
 
     default:
@@ -236,7 +239,8 @@ void Cross_State_Normal_Action()              //无十字状态的响应
 /*=========A,B点均存在时的响应============*/
 void Cross_State_ABExist_Action(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y)             
 {   
-    Mapping_Point_To_IPM(A_X, A_Y, B_X, B_Y, AB_Exist,OnlyA_or_B);      //把斜视图中的A,B点映射到
+    //角点映射已统一挪到 Normal_Image_StatusCheck() 里，每帧一次
+    //这里不再重复调用，否则同一帧会映射两遍（画点也会画两遍）
 }
 
 

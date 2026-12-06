@@ -148,7 +148,7 @@ void main(void)
 		if(Flag1 == 1)
 		{
 			Tick = 0;
-			tft180_show_uint8(60,130,FPS);		//1s 到，显示并清零帧计数
+			// tft180_show_uint8(60,130,FPS);		//1s 到，显示并清零帧计数
 			FPS = 0;
 
 		}
@@ -184,8 +184,9 @@ void main(void)
 			}
 
 			Find_Edge();                               //斜视图，找边界
-			Find_KeyPoint(L_Edge, R_Edge);			   //斜视图，找角点
+			Find_KeyPoint(L_Edge, R_Edge);			   //斜视图，找角点	
 			Normal_Image_StatusCheck();				   //斜视图识别，俯视图补线
+			tft180_show_gray_image(0, 70, mt9v03x_image[0], MT9V03X_W, MT9V03X_H, MT9V03X_W / 2, MT9V03X_H / 2, Final_Gray);
 			IPM_Cross_Element_Handling();
 			IPM_FindMidLine();                         //根据补线后的俯视图边界计算中线
 				
@@ -199,7 +200,7 @@ void main(void)
 
 
 		//   tft180_show_int16(0,90,Turn_Result);
-		//   tft180_show_uint8(0,130,RE_State);
+		  tft180_show_uint8(0,130,RE_State);
 		  
 		  
 	}

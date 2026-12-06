@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 1   
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE RingElement
@@ -10,703 +10,713 @@ COMPILER INVOKED BY: E:\Keil5\C251\BIN\C251.EXE ..\..\Harderware\RingElement.c L
 
 stmt  level    source
 
-    1          // #include "zf_common_headfile.h"
-    2          // #include "Gray.h"
-    3          // #include "RingElement.h"
+    1          #include "zf_common_headfile.h"
+    2          #include "Gray.h"
+    3          #include "RingElement.h"
     4          
-    5          // #define WHITE                             0xFF      //白色
-    6          // #define BLACK                             0x00      //黑色
+    5          #define WHITE                             0xFF      //白色
+    6          #define BLACK                             0x00      //黑色
     7          
-    8          // #define Mid_Linex                          47           //中线位置
-    9          // #define Cross_Top_Gap                       2           //找到十字白色区域上边界后，再�
-             -�上偏移的行数，用于定位远端拐点 
-   10          // #define EdgeSkip                            3           //跳过画面最外侧N列
-   11          // #define Max_Detecte_Length                 15           //最远检测距离
-   12          // #define Min_LoseCount                      10           //圆环的最小断裂数
-   13          // #define Min_Reply                           5           //确认断裂后，边界点重新出现的�
-             -�数
-   14          // #define Key_Row                       (GRAY_H - 6)      //取边界基准点所在的列    
+    8          #define Mid_Linex                          47           //中线位置
+    9          #define Cross_Top_Gap                       2           //找到十字白色区域上边界后，再向�
+             -�偏移的行数，用于定位远端拐点 
+   10          #define EdgeSkip                            3           //跳过画面最外侧N列
+   11          #define Max_Detecte_Length                 15           //最远检测距离
+   12          #define Min_LoseCount                      10           //圆环的最小断裂数
+   13          #define Min_Reply                           5           //确认断裂后，边界点重新出现的个�
+             -�
+   14          #define Key_Row                       (GRAY_H - 6)      //取边界基准点所在的列    
    15                 
    16          
-   17          // #define WhiteBlock_Num                      50      //左右两侧的白色像素个数的最小值   
-   18          // #define Real_AorB_LoseCon                   2       //符合上方条件的最小行数  
-   19          // #define CheckAorBLose_Confirm_Cols          5       //N列满足条件，则判断为只是弯道而�
-             -�十字
-   20          // #define Ring_Top_Gap                        2       //找到白色区域上边界后，再向上偏移
-             -的行数，用于定位远端拐点
+   17          #define WhiteBlock_Num                      50      //左右两侧的白色像素个数的最小值   
+   18          #define Real_AorB_LoseCon                   2       //符合上方条件的最小行数  
+   19          #define CheckAorBLose_Confirm_Cols          5       //N列满足条件，则判断为只是弯道而非�
+             -�字
+   20          #define Ring_Top_Gap                        2       //找到白色区域上边界后，再向上偏移的
+             -行数，用于定位远端拐点
    21          
-   22          // static uint8 Ring_State = No_Detecte_Ring;
-   23          // static uint8 Choose_LeftorRight = 0;                //选择方向（1. 左圆环      2.右圆环）
+   22          static uint8 Ring_State = No_Detecte_Ring;
+   23          static uint8 Choose_LeftorRight = 0;                //选择方向（1. 左圆环      2.右圆环）
    24          
-   25          // void Ring_Statemachine(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 Only_AorB_StateFlag)     
-             -       //右侧圆环状态机（进入8字第一个圆环）
-   26          // {
-   27              
-   28          
-   29          //     switch (Ring_State)
-   30          //     {
-   31          //         case No_Detecte_Ring:
-   32          //             /**/
-   33          //             /*TIps：在弯道接圆环的时候，A,B点可能找不到，仍需要一个A,B点之外
-             -的判据*/
-   34          //             if(Only_AorB_StateFlag == 1 || (Confirm_Ring_No_KeyPoint(1) == 1))              //进入�
-             -�侧圆环的条件
-   35          //             {
-   36          //                 Ring_State = 2;
-   37          //                 Choose_LeftorRight = 1;
-   38          //             }
-   39          //             else if(Only_AorB_StateFlag == 2  || (Confirm_Ring_No_KeyPoint(2) == 2))        //进入�
-             -�侧圆环的条件
-   40          //             {
-   41          //                 Ring_State = 2;
-   42          //                 Choose_LeftorRight = 2;
-   43          //             }
-   44                  
-   45          //             break;
-   46          
-   47          //         case Ring_State_Normal:
-   48          //             /**/
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 2   
+   25          uint8 RE_RingState = 0;                             //用于外部观察圆环状态机状态
+   26          
+   27          void Ring_Statemachine(uint16 A_X, uint16 A_Y, uint16 B_X, uint16 B_Y, uint8 Only_AorB_StateFlag)        
+             -    //右侧圆环状态机（进入8字第一个圆环）
+   28          {
+   29   1          RE_RingState = Ring_State;
+   30   1      
+   31   1          switch (Ring_State)
+   32   1          {
+   33   2              case No_Detecte_Ring:
+   34   2                  /**/
+   35   2                  /*TIps：在弯道接圆环的时候，A,B点可能找不到，仍需要一个A,B点之外的
+             -判据*/
+   36   2                  if(Only_AorB_StateFlag == 1 || (Confirm_Ring_No_KeyPoint(1) == 1))              //进入左�
+             -�圆环的条件
+   37   2                  {
+   38   3                      Ring_State = 2;
+   39   3                      Choose_LeftorRight = 1;
+   40   3                  }
+   41   2                  else if(Only_AorB_StateFlag == 2  || (Confirm_Ring_No_KeyPoint(2) == 2))        //进入右�
+             -�圆环的条件
+   42   2                  {
+   43   3                      Ring_State = 2;
+   44   3                      Choose_LeftorRight = 2;
+   45   3                  }
+   46   2              
+   47   2                  break;
+   48   2      
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 2   
 
-   49          //             break;
-   50                  
-   51          //         case Ring_State_RingEntry_Confirmation:
-   52          //             if(Choose_LeftorRight == 1)
-   53          //             {
-   54          //                 RingEntry_Confirmation_Action(1, A_X, A_Y);
-   55          //             }
-   56          //             else if(Choose_LeftorRight == 2)
-   57          //             {
-   58          //                 RingEntry_Confirmation_Action(2, B_X, B_Y);
-   59          //             }
-   60                      
-   61          //             /**/
-   62          //             break;
-   63          
-   64          //         case Ring_State_RingEntry_Patchline:
-   65          //             /**/
-   66          //             break;
-   67                  
-   68          //         case Ring_State_Ready_take_outRing:
-   69          //             /**/
-   70          //             break;
-   71                  
-   72          //         case Ring_State_Ring_Removal_Patching:
-   73          //             /**/
-   74          //             break;
-   75          
-   76          //     default:
-   77          //         break;
-   78          //     }
-   79          // }
-   80          
-   81          
-   82          // /*============确认是是圆环的响应 + 入环补线===============*/
-   83          // /*
-   84          //     参数1：选择是左还是右侧圆环  1.左圆环    2，右圆环
-   85          //     参数2，3    传入点的坐标
-   86          //     返回值：
-   87          // */
-   88          // uint8 RingEntry_Confirmation_Action(uint8 Flag ,uint16 Point_X, uint16 Point_Y)
-   89          // {
-   90          //     //A,B点补线
-   91          //     uint16 i;
-   92          //     uint16 j;
-   93          //     uint16 F_PointX = 0;
-   94          //     uint16 F_PointY = 0;
-   95          //     uint8  F_Found  = 0;
-   96          //     int16  Base_X = 0;                             //补线锚点坐标
-   97          //     int16  Base_Y = 0;                             //补线锚点坐标
-   98          //     int16  Rx_Plus = 0;
-   99          //     uint8  Out_Flag = 0;
-  100          //     int16  State5_KR     = 0;                     //右侧补线斜率
-  101          //     uint8  F_SlopeValid  = 0;                     //F侧斜率是否成功算出过
-  102          
-  103          //     uint16 E_PointX = 0;
-  104          //     uint16 E_PointY = 0;
-  105          //     uint8  E_Found  = 0;
-  106          //     int16  Lx_Plus = 0;
-  107          //     int16  State4_KL     = 0;                     //缓存左侧补线斜率
-  108          //     uint8  E_SlopeValid  = 0;                     //E侧斜率是否成功算出过
-  109          
-  110          
-  111          //     //还缺少
-  112          
-  113          //     if (Flag == 1)
-  114          //     {
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 3   
+   49   2              case Ring_State_Normal:
+   50   2                  /**/
+   51   2                  break;
+   52   2              
+   53   2              case Ring_State_RingEntry_Confirmation:
+   54   2                  if(Choose_LeftorRight == 1)
+   55   2                  {
+   56   3                      RingEntry_Confirmation_Action(1, A_X, A_Y);
+   57   3                  }
+   58   2                  else if(Choose_LeftorRight == 2)
+   59   2                  {
+   60   3                      RingEntry_Confirmation_Action(2, B_X, B_Y);
+   61   3                  }
+   62   2                  
+   63   2                  /**/
+   64   2                  break;
+   65   2      
+   66   2              case Ring_State_RingEntry_Patchline:
+   67   2                  /**/
+   68   2                  break;
+   69   2              
+   70   2              case Ring_State_Ready_take_outRing:
+   71   2                  /**/
+   72   2                  break;
+   73   2              
+   74   2              case Ring_State_Ring_Removal_Patching:
+   75   2                  /**/
+   76   2                  break;
+   77   2      
+   78   2          default:
+   79   2              break;
+   80   2          }
+   81   1      }
+   82          
+   83          
+   84          /*============确认是是圆环的响应 + 入环补线===============*/
+   85          /*
+   86              参数1：选择是左还是右侧圆环  1.左圆环    2，右圆环
+   87              参数2，3    传入点的坐标
+   88              返回值：
+   89          */
+   90          uint8 RingEntry_Confirmation_Action(uint8 Flag ,uint16 Point_X, uint16 Point_Y)
+   91          {
+   92   1          //A,B点补线
+   93   1          uint16 i;
+   94   1          uint16 j;
+   95   1          uint16 F_PointX = 0;
+   96   1          uint16 F_PointY = 0;
+   97   1          uint8  F_Found  = 0;
+   98   1          int16  Base_X = 0;                             //补线锚点坐标
+   99   1          int16  Base_Y = 0;                             //补线锚点坐标
+  100   1          int16  Rx_Plus = 0;
+  101   1          uint8  Out_Flag = 0;
+  102   1          int16  State5_KR     = 0;                     //右侧补线斜率
+  103   1          uint8  F_SlopeValid  = 0;                     //F侧斜率是否成功算出过
+  104   1      
+  105   1          uint16 E_PointX = 0;
+  106   1          uint16 E_PointY = 0;
+  107   1          uint8  E_Found  = 0;
+  108   1          int16  Lx_Plus = 0;
+  109   1          int16  State4_KL     = 0;                     //缓存左侧补线斜率
+  110   1          uint8  E_SlopeValid  = 0;                     //E侧斜率是否成功算出过
+  111   1      
+  112   1      
+  113   1          //还缺少
+  114   1      
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 3   
 
-  115          //         //B点丢失：以A点所在列向上找十字上边界，再向上Cross_Top_Gap行，向右�
-             -�右侧边界点F
-  116          //         if(Point_Y > 3 && Point_Y < GRAY_H && Point_X > 0 && Point_X < GRAY_W)              
-  117          //         {
-  118          //             for(j = Point_X; j < (Mid_Linex + 10); j ++)
-  119          //             {
-  120          //                 E_PointY = 0;                       //每列重置，避免沿用上一列的行号
-  121          //                 for(i = Point_Y; i > 2; i --)
-  122          //                 {
-  123          //                     if(Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK && Image1[j][i - 2] == BLACK
-             -)
-  124          //                     {
-  125          //                         E_PointY = i;
-  126          //                         break;
-  127          //                     }
-  128          //                 }
-  129          
-  130          //                 if(E_PointY <= Cross_Top_Gap + 1)
-  131          //                 {
-  132          //                     continue;
-  133          //                 }
-  134          
-  135          //                 E_PointY = E_PointY - Cross_Top_Gap;    //统一成上移后的判定行，斜率/补�
-             -��起点都用它
-  136          
-  137          //                 if(Image1[j][E_PointY] == BLACK
-  138          //                     && Image1[j + 1][E_PointY] == WHITE 
-  139          //                     && Image1[j + 2][E_PointY] == WHITE)
-  140          //                 {
-  141          //                     E_PointX = j;
-  142          //                     E_Found = 1;
-  143          //                     break;
-  144          //                 }
-  145          //             }
-  146          //         }
-  147          
-  148          //         //补线
-  149          //         if(E_Found == 1)
-  150          //         {
-  151                      
-  152          //             if(L_Edge[Key_Row] > 0)                    //假如边界基准行，存在L_Edge[Key_Row]
-             - > 0,即存在有效值
-  153          //             {
-  154          //                 Base_X = L_Edge[Key_Row];
-  155          //                 Base_Y = Key_Row;
-  156          //             }
-  157          //             else if(Point_X != 0 && Point_Y != 0 && Point_Y > E_PointY)             //基准行不存�
-             -��，使用A点坐标
-  158          //             {
-  159          //                 Base_X = Point_X;
-  160          //                 Base_Y = Point_Y;
-  161          //             }
-  162                      
-  163          //             if(Base_Y >E_PointY)
-  164          //             {
-  165          //                 State4_KL = (int16)(((int32)((int16)(E_PointX + 1) - Base_X) * 100) / (Base_Y - (int16
-             -)E_PointY));
-  166          //                 E_SlopeValid = 1;                                       //计算出正确斜率，可�
-             -��缓存
-  167          //             }
-  168          //         }
-  169                  
-  170          //         for (j = E_PointY; j < (GRAY_H - 1); j ++)
-  171          //         {
-  172          //             if(E_Found == 1 && E_SlopeValid == 1)
-  173          //             {
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 4   
+  115   1          if (Flag == 1)
+  116   1          {
+  117   2              //B点丢失：以A点所在列向上找十字上边界，再向上Cross_Top_Gap行，向右找�
+             -�侧边界点F
+  118   2              if(Point_Y > 3 && Point_Y < GRAY_H && Point_X > 0 && Point_X < GRAY_W)              
+  119   2              {
+  120   3                  for(j = Point_X; j < (Mid_Linex + 10); j ++)
+  121   3                  {
+  122   4                      E_PointY = 0;                       //每列重置，避免沿用上一列的行号
+  123   4                      for(i = Point_Y; i > 2; i --)
+  124   4                      {
+  125   5                          if(Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK && Image1[j][i - 2] == BLACK)
+  126   5                          {
+  127   6                              E_PointY = i;
+  128   6                              break;
+  129   6                          }
+  130   5                      }
+  131   4      
+  132   4                      if(E_PointY <= Cross_Top_Gap + 1)
+  133   4                      {
+  134   5                          continue;
+  135   5                      }
+  136   4      
+  137   4                      E_PointY = E_PointY - Cross_Top_Gap;    //统一成上移后的判定行，斜率/补线�
+             -��点都用它
+  138   4      
+  139   4                      if(Image1[j][E_PointY] == BLACK
+  140   4                          && Image1[j + 1][E_PointY] == WHITE 
+  141   4                          && Image1[j + 2][E_PointY] == WHITE)
+  142   4                      {
+  143   5                          E_PointX = j;
+  144   5                          E_Found = 1;
+  145   5                          break;
+  146   5                      }
+  147   4                  }
+  148   3              }
+  149   2      
+  150   2              //补线
+  151   2              if(E_Found == 1)
+  152   2              {
+  153   3                  
+  154   3                  if(L_Edge[Key_Row] > 0)                    //假如边界基准行，存在L_Edge[Key_Row] > 
+             -0,即存在有效值
+  155   3                  {
+  156   4                      Base_X = L_Edge[Key_Row];
+  157   4                      Base_Y = Key_Row;
+  158   4                  }
+  159   3                  else if(Point_X != 0 && Point_Y != 0 && Point_Y > E_PointY)             //基准行不存在�
+             -��使用A点坐标
+  160   3                  {
+  161   4                      Base_X = Point_X;
+  162   4                      Base_Y = Point_Y;
+  163   4                  }
+  164   3                  
+  165   3                  if(Base_Y >E_PointY)
+*** WARNING C173 IN LINE 165 OF ..\..\Harderware\RingElement.c: '>': signed/unsigned type mismatch
+  166   3                  {
+  167   4                      State4_KL = (int16)(((int32)((int16)(E_PointX + 1) - Base_X) * 100) / (Base_Y - (int16)E_
+             -PointY));
+  168   4                      E_SlopeValid = 1;                                       //计算出正确斜率，可以�
+             -��存
+  169   4                  }
+  170   3              }
+  171   2              
+  172   2              for (j = E_PointY; j < (GRAY_H - 1); j ++)
+  173   2              {
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 4   
 
-  174          //                 Lx_Plus =  (int16)((E_PointX + 1) - (((int32)State4_KL * ((int32)j - (int32)E_PointY))
-             - / 100));
-  175          //                 if(Lx_Plus < 1)
-  176          //                 {
-  177          //                     Lx_Plus = 1;
-  178          //                 }
-  179          //                 if(Lx_Plus > GRAY_W - 3)
-  180          //                 {
-  181          //                     Lx_Plus = GRAY_W - 3;
-  182          //                 }
-  183          //                 Out_Flag = Ring_Check_A_or_B_ConfirmLoseOne(2,j);
-  184          //                 if(Out_Flag == 1)
-  185          //                 {
-  186          //                     return Out_Flag;
-  187          //                 }
-  188          //                 else
-  189          //                 {
-  190          //                     L_Edge[j] = Lx_Plus;
-  191          //                     tft180_draw_point(L_Edge[j], j, RGB565_BLUE);
-  192          //                 }
-  193          //             }
-  194          //             else
-  195          //             {
-  196          //                 break;
-  197          //             }
-  198          //         }
-  199          //     }
-  200          
-  201          //     else if (Flag == 2)
-  202          //     {
-  203          //         //A点丢失：从B点所在列起逐列向左，每列向上找十字上边界，再上移Cro
-             -ss_Top_Gap行判定右边界点B
-  204          //         if(Point_Y > 3 && Point_Y < GRAY_H && Point_X > 0 && Point_X < GRAY_W)
-  205          //         {              
-  206          //             for(j = Point_X; j > (Mid_Linex - 10); j --)   //必要：限制搜索宽度
-  207          //             {
-  208          //                 F_PointY = 0;                       //每列重置，避免沿用上一列的行号
-  209          //                 for(i = Point_Y; i > 2; i --)
-  210          //                 {
-  211          //                     if(Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK && Image1[j][i - 2] == BLACK
-             -)
-  212          //                     {
-  213          //                         F_PointY = i;
-  214          //                         break;
-  215          //                     }
-  216          //                 }
-  217          
-  218          //                 if(F_PointY <= Cross_Top_Gap + 1)
-  219          //                 {
-  220          //                     continue;
-  221          //                 }
-  222          
-  223          //                 F_PointY = F_PointY - Cross_Top_Gap;    //统一成上移后的判定行，斜率/补�
-             -��起点都用它
-  224          
-  225          //                 if(Image1[j][F_PointY] == BLACK
-  226          //                     && Image1[j - 1][F_PointY] == WHITE
-  227          //                     && Image1[j - 2][F_PointY] == WHITE)
-  228          //                 {
-  229          //                     F_PointX = j;
-  230          //                     F_Found = 1;
-  231          //                     break;
-  232          //                 }
-  233          //             }
-  234          //         }
-  235          
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 5   
+  174   3                  if(E_Found == 1 && E_SlopeValid == 1)
+  175   3                  {
+  176   4                      Lx_Plus =  (int16)((E_PointX + 1) - (((int32)State4_KL * ((int32)j - (int32)E_PointY)) / 
+             -100));
+  177   4                      if(Lx_Plus < 1)
+  178   4                      {
+  179   5                          Lx_Plus = 1;
+  180   5                      }
+  181   4                      if(Lx_Plus > GRAY_W - 3)
+  182   4                      {
+  183   5                          Lx_Plus = GRAY_W - 3;
+  184   5                      }
+  185   4                      Out_Flag = Ring_Check_A_or_B_ConfirmLoseOne(2,j);
+  186   4                      if(Out_Flag == 1)
+  187   4                      {
+  188   5                          return Out_Flag;
+  189   5                      }
+  190   4                      else
+  191   4                      {
+  192   5                          L_Edge[j] = Lx_Plus;
+  193   5                          tft180_draw_point(L_Edge[j], j, RGB565_BLUE);
+  194   5                      }
+  195   4                  }
+  196   3                  else
+  197   3                  {
+  198   4                      break;
+  199   4                  }
+  200   3              }
+  201   2          }
+  202   1      
+  203   1          else if (Flag == 2)
+  204   1          {
+  205   2              //A点丢失：从B点所在列起逐列向左，每列向上找十字上边界，再上移Cross_
+             -Top_Gap行判定右边界点B
+  206   2              if(Point_Y > 3 && Point_Y < GRAY_H && Point_X > 0 && Point_X < GRAY_W)
+  207   2              {              
+  208   3                  for(j = Point_X; j > (Mid_Linex - 10); j --)   //必要：限制搜索宽度
+  209   3                  {
+  210   4                      F_PointY = 0;                       //每列重置，避免沿用上一列的行号
+  211   4                      for(i = Point_Y; i > 2; i --)
+  212   4                      {
+  213   5                          if(Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK && Image1[j][i - 2] == BLACK)
+  214   5                          {
+  215   6                              F_PointY = i;
+  216   6                              break;
+  217   6                          }
+  218   5                      }
+  219   4      
+  220   4                      if(F_PointY <= Cross_Top_Gap + 1)
+  221   4                      {
+  222   5                          continue;
+  223   5                      }
+  224   4      
+  225   4                      F_PointY = F_PointY - Cross_Top_Gap;    //统一成上移后的判定行，斜率/补线�
+             -��点都用它
+  226   4      
+  227   4                      if(Image1[j][F_PointY] == BLACK
+  228   4                          && Image1[j - 1][F_PointY] == WHITE
+  229   4                          && Image1[j - 2][F_PointY] == WHITE)
+  230   4                      {
+  231   5                          F_PointX = j;
+  232   5                          F_Found = 1;
+  233   5                          break;
+  234   5                      }
+  235   4                  }
+  236   3              }
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 5   
 
-  236          //         if(F_Found == 1)
-  237          //         {
-  238          //             if(R_Edge[Key_Row] > 0)                    //优先用底行真实右边界
-  239          //             {
-  240          //                 Base_X = R_Edge[Key_Row];
-  241          //                 Base_Y = Key_Row;
-  242          //             }
-  243          //             else if(Point_X != 0 && Point_Y != 0 && Point_Y > F_PointY)   //基准行不存在，使�
-             -�B点坐标
-  244          //             {
-  245          //                 Base_X = Point_X;
-  246          //                 Base_Y = Point_Y;
-  247          //             }
-  248          
-  249          //             if(Base_Y > F_PointY)
-  250          //             {
-  251          //                 State5_KR = (int16)(((int32)((int16)F_PointX - Base_X) * 100) / (Base_Y - (int16)F_Poi
-             -ntY));
-  252          //                 F_SlopeValid = 1;
-  253          //             }
-  254          //         }
-  255          
-  256          //         for(i = F_PointY; i < (GRAY_H - 1); i ++)
-  257          //         {
-  258          //             if(F_Found == 1 && F_SlopeValid == 1)
-  259          //             {
-  260          //                 Rx_Plus = (int16)((int32)F_PointX - (((int32)State5_KR * ((int32)i - (int32)F_PointY))
-             - / 100));   //以F为锚点向下补线
-  261          //                 if(Rx_Plus < 1)
-  262          //                 {
-  263          //                     Rx_Plus = 1;
-  264          //                 }
-  265          //                 if(Rx_Plus > GRAY_W - 3)
-  266          //                 {
-  267          //                     Rx_Plus = GRAY_W - 3;
-  268          //                 }
-  269          //                 Out_Flag = Ring_Check_A_or_B_ConfirmLoseOne(1,i);
-  270          //                 if(Out_Flag == 1)
-  271          //                 {
-  272          //                     return Out_Flag;
-  273          //                 }
-  274          //                 else
-  275          //                 {
-  276          //                     R_Edge[i] = Rx_Plus;
-  277          //                     tft180_draw_point(R_Edge[i], i, RGB565_BLUE);
-  278          //                 }
-  279          //             }
-  280          //             else
-  281          //             {
-  282          //                 break;
-  283          //             }
-  284          //         }
-  285          //     }
-  286              
-  287              
-  288              
-  289          
-  290          //     return Out_Flag;
-  291          // }
-  292          
-  293          
-  294          // /*=========当角点找不到时，判断是不是圆环=========*/ 
-  295          // //输入参数：圆环方向（1：左圆环       2：右圆环）
-  296          // //返回值：  0：不是圆环   1：是左圆环    2：是右圆环
-  297          // uint8 Confirm_Ring_No_KeyPoint(uint8 Ring_Side)
-  298          // {
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 6   
+  237   2      
+  238   2              if(F_Found == 1)
+  239   2              {
+  240   3                  if(R_Edge[Key_Row] > 0)                    //优先用底行真实右边界
+  241   3                  {
+  242   4                      Base_X = R_Edge[Key_Row];
+  243   4                      Base_Y = Key_Row;
+  244   4                  }
+  245   3                  else if(Point_X != 0 && Point_Y != 0 && Point_Y > F_PointY)   //基准行不存在，使用B�
+             -��坐标
+  246   3                  {
+  247   4                      Base_X = Point_X;
+  248   4                      Base_Y = Point_Y;
+  249   4                  }
+  250   3      
+  251   3                  if(Base_Y > F_PointY)
+*** WARNING C173 IN LINE 251 OF ..\..\Harderware\RingElement.c: '>': signed/unsigned type mismatch
+  252   3                  {
+  253   4                      State5_KR = (int16)(((int32)((int16)F_PointX - Base_X) * 100) / (Base_Y - (int16)F_PointY
+             -));
+  254   4                      F_SlopeValid = 1;
+  255   4                  }
+  256   3              }
+  257   2      
+  258   2              for(i = F_PointY; i < (GRAY_H - 1); i ++)
+  259   2              {
+  260   3                  if(F_Found == 1 && F_SlopeValid == 1)
+  261   3                  {
+  262   4                      Rx_Plus = (int16)((int32)F_PointX - (((int32)State5_KR * ((int32)i - (int32)F_PointY)) / 
+             -100));   //以F为锚点向下补线
+  263   4                      if(Rx_Plus < 1)
+  264   4                      {
+  265   5                          Rx_Plus = 1;
+  266   5                      }
+  267   4                      if(Rx_Plus > GRAY_W - 3)
+  268   4                      {
+  269   5                          Rx_Plus = GRAY_W - 3;
+  270   5                      }
+  271   4                      Out_Flag = Ring_Check_A_or_B_ConfirmLoseOne(1,i);
+  272   4                      if(Out_Flag == 1)
+  273   4                      {
+  274   5                          return Out_Flag;
+  275   5                      }
+  276   4                      else
+  277   4                      {
+  278   5                          R_Edge[i] = Rx_Plus;
+  279   5                          tft180_draw_point(R_Edge[i], i, RGB565_BLUE);
+  280   5                      }
+  281   4                  }
+  282   3                  else
+  283   3                  {
+  284   4                      break;
+  285   4                  }
+  286   3              }
+  287   2          }
+  288   1          
+  289   1          
+  290   1          
+  291   1      
+  292   1          return Out_Flag;
+  293   1      }
+  294          
+  295          
+  296          /*=========当角点找不到时，判断是不是圆环=========*/ 
+  297          //输入参数：圆环方向（1：左圆环       2：右圆环）
+  298          //返回值：  0：不是圆环   1：是左圆环    2：是右圆环
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 6   
 
-  299          //     uint8 i;
-  300          //     uint8 Lose_Count = 0;           //有断裂的次数   
-  301          //     uint8 Reply_Count = 0;          //检测为孤立段的次数         
-  302          //     uint8 Step = 0;                 //检测阶段1:检测第一段断裂    2：检测孤立段   
-  303          
-  304          //     if(Ring_Side == 1)          //左圆环
-  305          //     {
-  306          //         //在一段距离以内，判断右侧边界是否单调，左边边界是不是有断裂
-  307          //         for(i = (GRAY_H - 1); i > Max_Detecte_Length; i --)
-  308          //         {
-  309          //             if(R_Edge[i] >= 0 && L_Edge[i] < 0 && Step == 0)     //有断裂
-  310          //             {
-  311          //                 Lose_Count ++;
-  312          //                 if(Lose_Count >= Min_LoseCount)   //确认是断裂
-  313          //                 {
-  314          //                   Step = 1; 
-  315          //                   Lose_Count = 0; 
-  316          //                 }
-  317          //             }
-  318          //             if(Step == 1)
-  319          //             {
-  320          //                 if(L_Edge[i] >= 0 && R_Edge[i] >= 0)  //检测是否有孤立段
-  321          //                 {
-  322          //                     Reply_Count ++;
-  323          //                 }
-  324          //             }
-  325                      
-  326          //             if(Reply_Count >= Min_Reply)            //确认是孤立段
-  327          //             {
-  328          //                 Reply_Count = 0;    
-  329          //                 Step = 0;
-  330          //                 return 1;                          
-  331          //             }
-  332          
-  333          //         }
-  334          //     }
-  335          //     if(Ring_Side == 2)          //右圆环
-  336          //     {
-  337          //         //在一段距离以内，判断左侧边界是否单调，右边边界是不是有断裂
-  338          //         for(i = (GRAY_H - 1); i > Max_Detecte_Length; i --)
-  339          //         {
-  340          //             if(L_Edge[i] >= 0 && R_Edge[i] < 0 && Step == 0)     //有断裂
-  341          //             {
-  342          //                 Lose_Count ++;
-  343          //                 if(Lose_Count >= Min_LoseCount)   //确认是断裂
-  344          //                 {
-  345          //                   Step = 1; 
-  346          //                   Lose_Count = 0; 
-  347          //                 }
-  348          //             }
-  349          //             if(Step == 1)
-  350          //             {
-  351          //                 if(L_Edge[i] >= 0 && R_Edge[i] >= 0)  //检测是否有孤立段
-  352          //                 {
-  353          //                     Reply_Count ++;
-  354          //                 }
-  355          //             }
-  356                      
-  357          //             if(Reply_Count >= Min_Reply)            //确认是孤立段
-  358          //             {
-  359          //                 Reply_Count = 0;    
-  360          //                 Step = 0;
-  361          //                 return 2;                          
-  362          //             }
-  363          
-  364          //         }
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 7   
+  299          uint8 Confirm_Ring_No_KeyPoint(uint8 Ring_Side)
+  300          {
+  301   1          uint8 i;
+  302   1          uint8 Lose_Count = 0;           //有断裂的次数   
+  303   1          uint8 Reply_Count = 0;          //检测为孤立段的次数         
+  304   1          uint8 Step = 0;                 //检测阶段1:检测第一段断裂    2：检测孤立段   
+  305   1      
+  306   1          if(Ring_Side == 1)          //左圆环
+  307   1          {
+  308   2              //在一段距离以内，判断右侧边界是否单调，左边边界是不是有断裂
+  309   2              for(i = (GRAY_H - 1); i > Max_Detecte_Length; i --)
+  310   2              {
+  311   3                  if(R_Edge[i] >= 0 && L_Edge[i] < 0 && Step == 0)     //有断裂
+  312   3                  {
+  313   4                      Lose_Count ++;
+  314   4                      if(Lose_Count >= Min_LoseCount)   //确认是断裂
+  315   4                      {
+  316   5                        Step = 1; 
+  317   5                        Lose_Count = 0; 
+  318   5                      }
+  319   4                  }
+  320   3                  if(Step == 1)
+  321   3                  {
+  322   4                      if(L_Edge[i] >= 0 && R_Edge[i] >= 0)  //检测是否有孤立段
+  323   4                      {
+  324   5                          Reply_Count ++;
+  325   5                      }
+  326   4                  }
+  327   3                  
+  328   3                  if(Reply_Count >= Min_Reply)            //确认是孤立段
+  329   3                  {
+  330   4                      Reply_Count = 0;    
+  331   4                      Step = 0;
+  332   4                      return 1;                          
+  333   4                  }
+  334   3      
+  335   3              }
+  336   2          }
+  337   1          if(Ring_Side == 2)          //右圆环
+  338   1          {
+  339   2              //在一段距离以内，判断左侧边界是否单调，右边边界是不是有断裂
+  340   2              for(i = (GRAY_H - 1); i > Max_Detecte_Length; i --)
+  341   2              {
+  342   3                  if(L_Edge[i] >= 0 && R_Edge[i] < 0 && Step == 0)     //有断裂
+  343   3                  {
+  344   4                      Lose_Count ++;
+  345   4                      if(Lose_Count >= Min_LoseCount)   //确认是断裂
+  346   4                      {
+  347   5                        Step = 1; 
+  348   5                        Lose_Count = 0; 
+  349   5                      }
+  350   4                  }
+  351   3                  if(Step == 1)
+  352   3                  {
+  353   4                      if(L_Edge[i] >= 0 && R_Edge[i] >= 0)  //检测是否有孤立段
+  354   4                      {
+  355   5                          Reply_Count ++;
+  356   5                      }
+  357   4                  }
+  358   3                  
+  359   3                  if(Reply_Count >= Min_Reply)            //确认是孤立段
+  360   3                  {
+  361   4                      Reply_Count = 0;    
+  362   4                      Step = 0;
+  363   4                      return 2;                          
+  364   4                  }
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 7   
 
-  365          //     }
-  366          
-  367          
-  368          //     //检测为非圆环
-  369          //     return 0;
-  370          // }
-  371          
-  372          
-  373          // /*
-  374          // C点拉线入环的响应
-  375          // 输入参数 Direction 1:左圆环  2：右侧圆环
-  376          // */
-  377          // void RingEntry_Patchline_Action(uint8 Direction)
-  378          // { 
-  379          //     uint8 i;
-  380          //     uint8 j;
-  381          //     int16 LTemp_X;          //用于标定左圆环外凸点
-  382          //     int16 RTemp_X;          //用于标定右圆环外凸点
-  383          //     uint16 Start_XL;        //找到的左圆环外凸点
-  384          //     uint16 Start_YL;
-  385          //     uint16 Start_XR;        //找到的右圆环外凸点
-  386          //     uint16 Start_YR;
-  387          
-  388          
-  389          //     uint16 C_PointX = 0;        //拉线起始点坐标
-  390          //     uint16 C_PointY = 0;  
-  391          //     uint8  C_Found = 0;
-  392          //     int16  Base_X = 0;          //补线锚点坐标
-  393          //     int16  Base_Y = 0;          //补线锚点坐标
-  394          //     int16  Lx_Plus = 0;
-  395          //     int16  Rx_Plus = 0;
-  396          //     int16  KL = 0;              //右圆环补线斜率
-  397          //     int16  KR = 0;              //左圆环补线斜率
-  398          //     uint8  C_SlopeValid  = 0;                     //C侧斜率是否成功算出过
-  399          
-  400          
-  401          //     LTemp_X = 0;
-  402          //     RTemp_X = 94;
-  403          
-  404          //     if(Direction == 1)//左侧圆环
-  405          //     {
-  406          
-  407          //     }
-  408          //     else if(Direction == 2) //右侧圆环
-  409          //     {
-  410          //         for(i = (GRAY_H - 1); i > Max_Detecte_Length; i --)
-  411          //         {
-  412          //             if(R_Edge[i] < RTemp_X)
-  413          //             {
-  414          //                 RTemp_X = R_Edge[i];
-  415          //                 Start_YR = i;
-  416          //             }
-  417          //         }
-  418          //         Start_XR = RTemp_X;
-  419          
-  420          //         //向上找边界点
-  421          //         if(Start_XR > 3 && Start_XR < GRAY_W)  
-  422          //         {
-  423          //             for(j = Start_XR; j > (Mid_Linex - 10); j --)
-  424          //             {
-  425          //                 C_PointY = 0;
-  426          
-  427          //                 for(i = (GRAY_H - 1); i > 0; i --)
-  428          //                 {
-  429          //                     if(Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK && Image1[j][i - 2] == BLACK
-             -)
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 8   
+  365   3      
+  366   3              }
+  367   2          }
+  368   1      
+  369   1      
+  370   1          //检测为非圆环
+  371   1          return 0;
+  372   1      }
+  373          
+  374          
+  375          /*
+  376          C点拉线入环的响应
+  377          输入参数 Direction 1:左圆环  2：右侧圆环
+  378          */
+  379          void RingEntry_Patchline_Action(uint8 Direction)
+  380          { 
+  381   1          uint8 i;
+  382   1          uint8 j;
+  383   1          int16 LTemp_X;          //用于标定左圆环外凸点
+  384   1          int16 RTemp_X;          //用于标定右圆环外凸点
+  385   1          uint16 Start_XL;        //找到的左圆环外凸点
+  386   1          uint16 Start_YL;
+  387   1          uint16 Start_XR;        //找到的右圆环外凸点
+  388   1          uint16 Start_YR;
+  389   1      
+  390   1      
+  391   1          uint16 C_PointX = 0;        //拉线起始点坐标
+  392   1          uint16 C_PointY = 0;  
+  393   1          uint8  C_Found = 0;
+  394   1          int16  Base_X = 0;          //补线锚点坐标
+  395   1          int16  Base_Y = 0;          //补线锚点坐标
+  396   1          int16  Lx_Plus = 0;
+  397   1          int16  Rx_Plus = 0;
+  398   1          int16  KL = 0;              //右圆环补线斜率
+  399   1          int16  KR = 0;              //左圆环补线斜率
+  400   1          uint8  C_SlopeValid  = 0;                     //C侧斜率是否成功算出过
+  401   1      
+  402   1      
+  403   1          LTemp_X = 0;
+  404   1          RTemp_X = 94;
+  405   1      
+  406   1          if(Direction == 1)//左侧圆环
+  407   1          {
+  408   2      
+  409   2          }
+  410   1          else if(Direction == 2) //右侧圆环
+  411   1          {
+  412   2              for(i = (GRAY_H - 1); i > Max_Detecte_Length; i --)
+  413   2              {
+  414   3                  if(R_Edge[i] < RTemp_X)
+  415   3                  {
+  416   4                      RTemp_X = R_Edge[i];
+  417   4                      Start_YR = i;
+  418   4                  }
+  419   3              }
+  420   2              Start_XR = RTemp_X;
+  421   2      
+  422   2              //向上找边界点
+  423   2              if(Start_XR > 3 && Start_XR < GRAY_W)  
+  424   2              {
+  425   3                  for(j = Start_XR; j > (Mid_Linex - 10); j --)
+  426   3                  {
+  427   4                      C_PointY = 0;
+  428   4      
+  429   4                      for(i = (GRAY_H - 1); i > 0; i --)
+  430   4                      {
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 8   
 
-  430          //                     {
-  431          //                         C_PointY = i;
-  432          //                         break;
-  433          //                     }
-  434          //                 }
-  435          
-  436          //                 if(C_PointY <= Cross_Top_Gap + 1)
-  437          //                 {
-  438          //                     continue;
-  439          //                 }
-  440          
-  441          //                 C_PointY = C_PointY - Cross_Top_Gap;    
-  442          
-  443          //                 if(Image1[j][C_PointY] == BLACK
-  444          //                     && Image1[j - 1][C_PointY] == WHITE
-  445          //                     && Image1[j - 2][C_PointY] == WHITE)
-  446          //                 {
-  447          //                     C_PointX = j;
-  448          //                     C_Found = 1;
-  449          //                     break;
-  450          //                 }
-  451          //             }
-  452          //         }
-  453          
-  454          //         //补线
-  455          //         if(C_Found == 1)
-  456          //         {
-  457                      
-  458          //             if(L_Edge[Start_YR] >= 0)                    //假如边界基准行，存在L_Edge[Key_Ro
-             -w] > 0,即存在有效值
-  459          //             {
-  460          //                 Base_X = L_Edge[Start_YR];
-  461          //                 Base_Y = Start_YR;
-  462          //             }
-  463          //             else if(L_Edge[Start_YR] < 0 )             //基准行不存在,使用画面左下点
-  464          //             {
-  465          //                 Base_X = 3;
-  466          //                 Base_Y = 59;
-  467          //             }
-  468                      
-  469          //             if(Base_Y >C_PointY)
-  470          //             {
-  471          //                 KL = (int16)(((int32)((int16)(C_PointX + 1) - Base_X) * 100) / (Base_Y - (int16)C_Poin
-             -tY));
-  472          //                 C_SlopeValid = 1;                                       //计算出正确斜率，可�
-             -��缓存
-  473          //             }
-  474          //         }
-  475                  
-  476          //         for (j = C_PointY; j < (GRAY_H - 1); j ++)
-  477          //         {
-  478          //             if(C_Found == 1 && C_SlopeValid == 1)
-  479          //             {
-  480          //                 Lx_Plus =  (int16)((C_PointX + 1) - (((int32)KL * ((int32)j - (int32)C_PointY)) / 100)
+  431   5                          if(Image1[j][i] == WHITE && Image1[j][i - 1] == BLACK && Image1[j][i - 2] == BLACK)
+  432   5                          {
+  433   6                              C_PointY = i;
+  434   6                              break;
+  435   6                          }
+  436   5                      }
+  437   4      
+  438   4                      if(C_PointY <= Cross_Top_Gap + 1)
+  439   4                      {
+  440   5                          continue;
+  441   5                      }
+  442   4      
+  443   4                      C_PointY = C_PointY - Cross_Top_Gap;    
+  444   4      
+  445   4                      if(Image1[j][C_PointY] == BLACK
+  446   4                          && Image1[j - 1][C_PointY] == WHITE
+  447   4                          && Image1[j - 2][C_PointY] == WHITE)
+  448   4                      {
+  449   5                          C_PointX = j;
+  450   5                          C_Found = 1;
+  451   5                          break;
+  452   5                      }
+  453   4                  }
+  454   3              }
+  455   2      
+  456   2              //补线
+  457   2              if(C_Found == 1)
+  458   2              {
+  459   3                  
+  460   3                  if(L_Edge[Start_YR] >= 0)                    //假如边界基准行，存在L_Edge[Key_Row] 
+             -> 0,即存在有效值
+  461   3                  {
+  462   4                      Base_X = L_Edge[Start_YR];
+  463   4                      Base_Y = Start_YR;
+  464   4                  }
+  465   3                  else if(L_Edge[Start_YR] < 0 )             //基准行不存在,使用画面左下点
+  466   3                  {
+  467   4                      Base_X = 3;
+  468   4                      Base_Y = 59;
+  469   4                  }
+  470   3                  
+  471   3                  if(Base_Y >C_PointY)
+*** WARNING C173 IN LINE 471 OF ..\..\Harderware\RingElement.c: '>': signed/unsigned type mismatch
+  472   3                  {
+  473   4                      KL = (int16)(((int32)((int16)(C_PointX + 1) - Base_X) * 100) / (Base_Y - (int16)C_PointY)
              -);
-  481          //                 if(Lx_Plus < 1)
-  482          //                 {
-  483          //                     Lx_Plus = 1;
-  484          //                 }
-  485          //                 if(Lx_Plus > GRAY_W - 3)
-  486          //                 {
-  487          //                     Lx_Plus = GRAY_W - 3;
-  488          //                 }
-  489          //                 L_Edge[j] = Lx_Plus;
-  490          //                 tft180_draw_point(L_Edge[j], j, RGB565_BLUE);
-  491          //             }
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 9   
+  474   4                      C_SlopeValid = 1;                                       //计算出正确斜率，可以�
+             -��存
+  475   4                  }
+  476   3              }
+  477   2              
+  478   2              for (j = C_PointY; j < (GRAY_H - 1); j ++)
+  479   2              {
+  480   3                  if(C_Found == 1 && C_SlopeValid == 1)
+  481   3                  {
+  482   4                      Lx_Plus =  (int16)((C_PointX + 1) - (((int32)KL * ((int32)j - (int32)C_PointY)) / 100));
+  483   4                      if(Lx_Plus < 1)
+  484   4                      {
+  485   5                          Lx_Plus = 1;
+  486   5                      }
+  487   4                      if(Lx_Plus > GRAY_W - 3)
+  488   4                      {
+  489   5                          Lx_Plus = GRAY_W - 3;
+  490   5                      }
+  491   4                      L_Edge[j] = Lx_Plus;
+  492   4                      tft180_draw_point(L_Edge[j], j, RGB565_BLUE);
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 9   
 
-  492          //         }
-  493          //     }
-  494          // }
-  495          
-  496          
+  493   4                  }
+  494   3              }
+  495   2          }
+  496   1      }
+*** WARNING C47 IN LINE 385 OF ..\..\Harderware\RingElement.c: 'Start_XL': unreferenced local variable
+*** WARNING C47 IN LINE 386 OF ..\..\Harderware\RingElement.c: 'Start_YL': unreferenced local variable
   497          
-  498          // /*****************************************************************************************************
-             -****************************** */
+  498          
   499          
-  500          
+  500          /********************************************************************************************************
+             -*************************** */
   501          
-  502          // /*确认进入A/B单个丢失逻辑*/
-  503          // //输入参数1： 选择A点或者B点丢失， 1为A丢失， 2为B丢失
-  504          // //输入参数2： 当前点的Y轴位置
-  505          // uint8 Ring_Check_A_or_B_ConfirmLoseOne(uint8 Choose_AorB_Lose, int16 Point_LocationY)
-  506          // {
-  507              
-  508          //     static int16 LastL_StopX = 0;             //A点丢失时，左侧Ledge的历史值
-  509          //     static int16 LastR_StopX = 0;             //B点丢失时，右测Redge的历史值
-  510          //     static int16 NowL_StopX = 0;              //A点丢失时，左侧Ledge的更新值
-  511          //     static int16 NowR_StopX = 0;              //B点丢失时，右侧Redge的更新值
-  512          //     static int16 Qualified_Num = 0;
-  513          //     uint8 Out_AorBlose_Flag = 0;
-  514          
-  515          
-  516          //     Out_AorBlose_Flag = 0;
-  517              
-  518          //     //逻辑：补线的时候，检查左或者右边界点外扩趋势，假如外扩趋势大于2�
-             -�像素/行，且连续3次，判定为弯道
-  519              
-  520          //     if(Choose_AorB_Lose == 1)               // A点丢失
-  521          //     {
-  522          //         if(L_Edge[Point_LocationY] >= 0)
-  523          //         {
-  524          //             LastL_StopX = NowL_StopX;
-  525          //             NowL_StopX  = L_Edge[Point_LocationY];
-  526          //             if(LastL_StopX >= NowL_StopX && LastL_StopX - NowL_StopX >= 3)
-  527          //             {
-  528          //                 Qualified_Num ++;
-  529          //                 if(Qualified_Num >= CheckAorBLose_Confirm_Cols)
-  530          //                 {
-  531          //                     Qualified_Num = 0;
-  532          //                     Out_AorBlose_Flag = 1;
-  533          //                 }
-  534          //             }
-  535          //         }
-  536          //         else
-  537          //         {
-  538          //             Out_AorBlose_Flag = 0;
-  539          //         }
-  540          
-  541          //     }
-  542          
-  543              
-  544          //     if(Choose_AorB_Lose == 2)              //B点丢失
-  545          //     {
-  546          //          if(R_Edge[Point_LocationY] >= 0)
-  547          //         {
-  548          //             LastR_StopX = NowR_StopX;
-  549          //             NowR_StopX  = R_Edge[Point_LocationY];
-  550          //             if(LastR_StopX <= NowR_StopX && NowR_StopX - LastR_StopX >= 3)
-  551          //             {
-  552          //                 Qualified_Num ++;
-  553          //                 if(Qualified_Num >= CheckAorBLose_Confirm_Cols)
-  554          //                 {
-  555          //                     Qualified_Num = 0;
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 10  
+  502          
+  503          
+  504          /*确认进入A/B单个丢失逻辑*/
+  505          //输入参数1： 选择A点或者B点丢失， 1为A丢失， 2为B丢失
+  506          //输入参数2： 当前点的Y轴位置
+  507          uint8 Ring_Check_A_or_B_ConfirmLoseOne(uint8 Choose_AorB_Lose, int16 Point_LocationY)
+  508          {
+  509   1          
+  510   1          static int16 LastL_StopX = 0;             //A点丢失时，左侧Ledge的历史值
+  511   1          static int16 LastR_StopX = 0;             //B点丢失时，右测Redge的历史值
+  512   1          static int16 NowL_StopX = 0;              //A点丢失时，左侧Ledge的更新值
+  513   1          static int16 NowR_StopX = 0;              //B点丢失时，右侧Redge的更新值
+  514   1          static int16 Qualified_Num = 0;
+  515   1          uint8 Out_AorBlose_Flag = 0;
+  516   1      
+  517   1      
+  518   1          Out_AorBlose_Flag = 0;
+  519   1          
+  520   1          //逻辑：补线的时候，检查左或者右边界点外扩趋势，假如外扩趋势大于2个�
+             -�素/行，且连续3次，判定为弯道
+  521   1          
+  522   1          if(Choose_AorB_Lose == 1)               // A点丢失
+  523   1          {
+  524   2              if(L_Edge[Point_LocationY] >= 0)
+  525   2              {
+  526   3                  LastL_StopX = NowL_StopX;
+  527   3                  NowL_StopX  = L_Edge[Point_LocationY];
+  528   3                  if(LastL_StopX >= NowL_StopX && LastL_StopX - NowL_StopX >= 3)
+  529   3                  {
+  530   4                      Qualified_Num ++;
+  531   4                      if(Qualified_Num >= CheckAorBLose_Confirm_Cols)
+  532   4                      {
+  533   5                          Qualified_Num = 0;
+  534   5                          Out_AorBlose_Flag = 1;
+  535   5                      }
+  536   4                  }
+  537   3              }
+  538   2              else
+  539   2              {
+  540   3                  Out_AorBlose_Flag = 0;
+  541   3              }
+  542   2      
+  543   2          }
+  544   1      
+  545   1          
+  546   1          if(Choose_AorB_Lose == 2)              //B点丢失
+  547   1          {
+  548   2               if(R_Edge[Point_LocationY] >= 0)
+  549   2              {
+  550   3                  LastR_StopX = NowR_StopX;
+  551   3                  NowR_StopX  = R_Edge[Point_LocationY];
+  552   3                  if(LastR_StopX <= NowR_StopX && NowR_StopX - LastR_StopX >= 3)
+  553   3                  {
+  554   4                      Qualified_Num ++;
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 10  
 
-  556          //                     Out_AorBlose_Flag = 1;
-  557          //                 }
-  558          //             }
-  559          //         }
-  560          //         else
-  561          //         {
-  562          //             Out_AorBlose_Flag = 0;
-  563          //         }
-  564          
-  565          //     }   
-  566          
-  567          
-  568          //     return Out_AorBlose_Flag;
-  569          // }
-  570          
-  571          
+  555   4                      if(Qualified_Num >= CheckAorBLose_Confirm_Cols)
+  556   4                      {
+  557   5                          Qualified_Num = 0;
+  558   5                          Out_AorBlose_Flag = 1;
+  559   5                      }
+  560   4                  }
+  561   3              }
+  562   2              else
+  563   2              {
+  564   3                  Out_AorBlose_Flag = 0;
+  565   3              }
+  566   2      
+  567   2          }   
+  568   1      
+  569   1      
+  570   1          return Out_AorBlose_Flag;
+  571   1      }
   572          
-  573          // /*=====检查单侧丢线角点是否具有真实十字的横向白色支路==========*/
-  574          // //参数：1.选择哪边丢失（1，A点丢失，检查B点    2.B点丢失，检查A点），以及
-             -存在点的坐标
-  575          // //返回：1为真十字单侧丢线，0为弯道伪角点或特征不足
-  576          // uint8 Ring_Check_A_or_B_RealLose(uint8 Lose_Side, uint16 PointX, uint16 PointY)
-  577          // {
-  578          //     int16 i;
-  579          //     int16 j;
-  580          //     uint8 Quali_Times;                //朝外连续白长度符合要求的行数
-  581          //     uint8 White_Length;               //当前行从角点朝外的连续白长度
-  582          //     uint8 Out_Flag;
-  583          
-  584          //     Quali_Times = 0;
-  585          //     Out_Flag = 0;
-  586          
-  587          //     if((Lose_Side != 1 && Lose_Side != 2) || PointX >= GRAY_W || PointY < 3 || PointY >= GRAY_H)
-  588          //     {
-  589          //         return 0;
-  590          //     }
-  591          
-  592          //     for(i = 1; i < 4; i ++)
-  593          //     {
-  594          //         White_Length = 0;
-  595          
-  596          //         if(Lose_Side == 1)               //A点丢失，从B点向左检查横向支路
-  597          //         {
-  598          //             for(j = (int16)PointX; j > 0; j --)
-  599          //             {
-  600          //                 if(Image1[j][(int16)PointY - i] == BLACK)
-  601          //                 {
-  602          //                     break;
-  603          //                 }
-  604          //                 White_Length ++;
-  605          //             }
-  606          //         }
-  607          //         else                             //B点丢失，从A点向右检查横向支路
-  608          //         {
-  609          //             for(j = (int16)PointX; j < GRAY_W; j ++)
-  610          //             {
-  611          //                 if(Image1[j][(int16)PointY - i] == BLACK)
-  612          //                 {
-  613          //                     break;
-  614          //                 }
-  615          //                 White_Length ++;
-  616          //             }
-  617          //         }
-  618          
-  619          //         if(White_Length >= WhiteBlock_Num)
-  620          //         {
-C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  04:50:23  PAGE 11  
+  573          
+  574          
+  575          /*=====检查单侧丢线角点是否具有真实十字的横向白色支路==========*/
+  576          //参数：1.选择哪边丢失（1，A点丢失，检查B点    2.B点丢失，检查A点），以及存
+             -在点的坐标
+  577          //返回：1为真十字单侧丢线，0为弯道伪角点或特征不足
+  578          uint8 Ring_Check_A_or_B_RealLose(uint8 Lose_Side, uint16 PointX, uint16 PointY)
+  579          {
+  580   1          int16 i;
+  581   1          int16 j;
+  582   1          uint8 Quali_Times;                //朝外连续白长度符合要求的行数
+  583   1          uint8 White_Length;               //当前行从角点朝外的连续白长度
+  584   1          uint8 Out_Flag;
+  585   1      
+  586   1          Quali_Times = 0;
+  587   1          Out_Flag = 0;
+  588   1      
+  589   1          if((Lose_Side != 1 && Lose_Side != 2) || PointX >= GRAY_W || PointY < 3 || PointY >= GRAY_H)
+  590   1          {
+  591   2              return 0;
+  592   2          }
+  593   1      
+  594   1          for(i = 1; i < 4; i ++)
+  595   1          {
+  596   2              White_Length = 0;
+  597   2      
+  598   2              if(Lose_Side == 1)               //A点丢失，从B点向左检查横向支路
+  599   2              {
+  600   3                  for(j = (int16)PointX; j > 0; j --)
+  601   3                  {
+  602   4                      if(Image1[j][(int16)PointY - i] == BLACK)
+  603   4                      {
+  604   5                          break;
+  605   5                      }
+  606   4                      White_Length ++;
+  607   4                  }
+  608   3              }
+  609   2              else                             //B点丢失，从A点向右检查横向支路
+  610   2              {
+  611   3                  for(j = (int16)PointX; j < GRAY_W; j ++)
+  612   3                  {
+  613   4                      if(Image1[j][(int16)PointY - i] == BLACK)
+  614   4                      {
+  615   5                          break;
+  616   5                      }
+  617   4                      White_Length ++;
+  618   4                  }
+  619   3              }
+C251 COMPILER V5.60.0,  RingElement                                                        06/12/26  23:34:55  PAGE 11  
 
-  621          //             Quali_Times ++;
-  622          //         }
-  623          //     }
-  624          
-  625          //     if(Quali_Times >= Real_AorB_LoseCon)
-  626          //     {
-  627          //         Out_Flag = 1;
-  628          //     }
-  629          //     return Out_Flag;
-  630          // }
-  631          
-  632          
+  620   2      
+  621   2              if(White_Length >= WhiteBlock_Num)
+  622   2              {
+  623   3                  Quali_Times ++;
+  624   3              }
+  625   2          }
+  626   1      
+  627   1          if(Quali_Times >= Real_AorB_LoseCon)
+  628   1          {
+  629   2              Out_Flag = 1;
+  630   2          }
+  631   1          return Out_Flag;
+  632   1      }
   633          
-  634          // /*
-  635          //     TIPS；可以写一个标志位，让各个圆环和状态机同时只能有一个响应
-  636          // */
-*** WARNING C38 IN LINE 636 OF ..\..\Harderware\RingElement.c: empty translation unit
+  634          
+  635          
+  636          // /*
+  637          //     TIPS；可以写一个标志位，让各个圆环和状态机同时只能有一个响应
+  638          // */
+*** WARNING C183 IN LINE 361 OF ..\..\Harderware\RingElement.c: dead assignment eliminated
+*** WARNING C183 IN LINE 362 OF ..\..\Harderware\RingElement.c: dead assignment eliminated
+*** WARNING C183 IN LINE 397 OF ..\..\Harderware\RingElement.c: dead assignment eliminated
+*** WARNING C183 IN LINE 399 OF ..\..\Harderware\RingElement.c: dead assignment eliminated
+*** WARNING C183 IN LINE 403 OF ..\..\Harderware\RingElement.c: dead assignment eliminated
+*** WARNING C184 IN LINE 460 OF ..\..\Harderware\RingElement.c: value of 'Start_YR' possibly undefined
+*** WARNING C184 IN LINE 462 OF ..\..\Harderware\RingElement.c: value of 'Start_YR' possibly undefined
+*** WARNING C184 IN LINE 465 OF ..\..\Harderware\RingElement.c: value of 'Start_YR' possibly undefined
 
 
 Module Information          Static   Overlayable
 ------------------------------------------------
   code size            =    ------     ------
-  ecode size           =    ------     ------
+  ecode size           =      2835     ------
   data size            =    ------     ------
   idata size           =    ------     ------
   pdata size           =    ------     ------
-  xdata size           =    ------     ------
+  xdata size           =        13         46
   xdata-const size     =    ------     ------
   edata size           =    ------     ------
   bit size             =    ------     ------
@@ -716,8 +726,8 @@ Module Information          Static   Overlayable
   far data size        =    ------     ------
   huge data size       =    ------     ------
   const size           =    ------     ------
-  hconst size          =    ------     ------
+  hconst size          =        53     ------
 End of Module Information.
 
 
-C251 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)
+C251 COMPILATION COMPLETE.  13 WARNING(S),  0 ERROR(S)
