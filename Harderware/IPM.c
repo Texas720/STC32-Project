@@ -733,7 +733,7 @@ void IPM_FindMidLine()
 		{
 			IPM_Mid_Line[i] = (IPM_L_Edge[i] + IPM_R_Edge[i]) >> 1;
 		}
-		else if(RE_State == Cross_State_OnlyA && Mapping_NormalPoint1_Valid == 1 && i > Mapping_NormalPoint1_Y)      // 角点上方才补
+		else if(RE_State == Cross_State_OnlyA && Mapping_NormalPoint1_Valid == 1 && IPM_L_Edge[i] >= 0 && i >= Mapping_NormalPoint1_Y)      
 		{
 			IPM_Mid_Line[i] = IPM_L_Edge[i] + IPM_HalfWidth;			//OnlyA：左侧为人为补出的边界，右侧丢线时用半宽兜底
 			// Mid_Line[i] = (L_Edge[i] + GRAY_W) >> 1;					//OnlyA：左侧为人为补出的边界，右侧丢线时用半宽兜底
@@ -742,7 +742,7 @@ void IPM_FindMidLine()
 				IPM_Mid_Line[i] = -1;                                   //超出边界，失效
 			}
 		}
-		else if(RE_State == Cross_State_OnlyB && IPM_R_Edge[i] >= 0 && i >= 30 && i <= 49)
+		else if(RE_State == Cross_State_OnlyB && Mapping_NormalPoint2_Valid == 1 && IPM_R_Edge[i] >= 0 && i >= Mapping_NormalPoint2_Y )
 		{
 			IPM_Mid_Line[i] = IPM_R_Edge[i] - IPM_HalfWidth;
 			// Mid_Line[i] = R_Edge[i] >> 1;

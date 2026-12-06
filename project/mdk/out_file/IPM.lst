@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 1   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE IPM
@@ -66,7 +66,7 @@ stmt  level    source
    54           *  IPM_U[i][j] : 俯视图第 i 行第 j 格 → 源图第几列（0~187，255 = 看不见）
    55           *  IPM_V[i]    : 俯视图第 i 行     → 源图第几行（整行共用）
    56           *
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 2   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 2   
 
    57           *  为什么 V 只要一维？
    58           *      v = F_y·(Yr/Zr) + c_y
@@ -134,7 +134,7 @@ stmt  level    source
   117   2      
   118   2              Yr = (-ST * Y_Exist) + (CS * Camera_Height);
   119   2              Zr = ( CS * Y_Exist) + (ST * Camera_Height);
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 3   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 3   
 
   120   2      
   121   2              //转换单位
@@ -202,7 +202,7 @@ stmt  level    source
   183   3                  if (Get_U != IPM_U_NONE)
   184   3                  {
   185   4                      *(dst + j) = (*(src + Get_U) > threshold) ? WHITE : BLACK;
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 4   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 4   
 
   186   4                      //*(src + Get_U)意味取出从Get_V行第一个像素开始，向后移动Get_U个字节
              -的值
@@ -270,7 +270,7 @@ stmt  level    source
   247   1          Col = Ground_X / (float)IPM_REAL_MM + (float)(IPM_W - 1) * 0.5f;
   248   1      
   249   1          /* 先限制浮点范围，再取整，避免异常坐标转换时溢出。 */
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 5   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 5   
 
   250   1          if(Row < 0.0f || Row > (float)(IPM_H - 1) ||
   251   1             Col < 0.0f || Col > (float)(IPM_W - 1))
@@ -338,7 +338,7 @@ stmt  level    source
   313          /*
   314          说明：用于在俯视图中寻找边界点，在IPM_Run函数之后再调用
   315          */
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 6   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 6   
 
   316          void IPM_FindEdge(void)
   317          {
@@ -406,7 +406,7 @@ stmt  level    source
   378   2          {
   379   3            Lfound = 0;
   380   3            Fake_Edge = 1;      //底边没找到：本行不写值，但继续向上搜索，由丢线重搜找回�
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 7   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 7   
 
              -�实边界
   381   3          }
@@ -474,7 +474,7 @@ stmt  level    source
   441   4            }
   442   3          }
   443   2      
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 8   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 8   
 
   444   2          //八邻域找不到，那么在当前点的左右两边分别向外找3个像素
   445   2          if(Lfound == 0 && LH > 0)
@@ -542,7 +542,7 @@ stmt  level    source
   507   6                  break ;
   508   6                }
   509   5              }
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 9   
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 9   
 
   510   4            }
   511   3          }
@@ -610,7 +610,7 @@ stmt  level    source
   572   3            Fake_Edge = 1;
   573   3            Rfound = 1;
   574   3          }
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 10  
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 10  
 
   575   2      
   576   2          //顺时针搜索
@@ -678,7 +678,7 @@ stmt  level    source
   638   5              }
   639   4              if(x_left >= 2 && x_left < IPM_W - 1 &&
   640   4                 IPM_Image[y][x_left] == WHITE && IPM_Image[y][x_left + 1] == BLACK)
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 11  
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 11  
 
   641   4              {
   642   5                LastX_R = RW;
@@ -746,7 +746,7 @@ stmt  level    source
   703   4              CY = i - 1;
   704   4              IPM_Length_A = Mapping_PointA_Y - CY;
   705   4              break;
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 12  
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 12  
 
   706   4            }
   707   3          }
@@ -779,9 +779,9 @@ stmt  level    source
   733   2          {
   734   3            IPM_Mid_Line[i] = (IPM_L_Edge[i] + IPM_R_Edge[i]) >> 1;
   735   3          }
-  736   2          else if(RE_State == Cross_State_OnlyA && Mapping_NormalPoint1_Valid == 1 && i > Mapping_NormalPoint1_Y)
-             -      // 角点上方才补
-*** WARNING C173 IN LINE 736 OF ..\..\Harderware\IPM.c: '>': signed/unsigned type mismatch
+  736   2          else if(RE_State == Cross_State_OnlyA && Mapping_NormalPoint1_Valid == 1 && IPM_L_Edge[i] >= 0 && i >= 
+             -Mapping_NormalPoint1_Y)      
+*** WARNING C173 IN LINE 736 OF ..\..\Harderware\IPM.c: '>=': signed/unsigned type mismatch
   737   2          {
   738   3            IPM_Mid_Line[i] = IPM_L_Edge[i] + IPM_HalfWidth;      //OnlyA：左侧为人为补出的边界，右侧�
              -�线时用半宽兜底
@@ -792,7 +792,9 @@ stmt  level    source
   742   4              IPM_Mid_Line[i] = -1;                                   //超出边界，失效
   743   4            }
   744   3          }
-  745   2          else if(RE_State == Cross_State_OnlyB && IPM_R_Edge[i] >= 0 && i >= 30 && i <= 49)
+  745   2          else if(RE_State == Cross_State_OnlyB && Mapping_NormalPoint2_Valid == 1 && IPM_R_Edge[i] >= 0 && i >= 
+             -Mapping_NormalPoint2_Y )
+*** WARNING C173 IN LINE 745 OF ..\..\Harderware\IPM.c: '>=': signed/unsigned type mismatch
   746   2          {
   747   3            IPM_Mid_Line[i] = IPM_R_Edge[i] - IPM_HalfWidth;
   748   3            // Mid_Line[i] = R_Edge[i] >> 1;
@@ -812,10 +814,10 @@ stmt  level    source
   761   2          else if(IPM_L_Edge[i] <= 0 && IPM_R_Edge[i] > 0)          //左侧丢线且右侧有效
   762   2          {
   763   3            if(i >= IPM_H - 10)
+C251 COMPILER V5.60.0,  IPM                                                                06/12/26  05:05:01  PAGE 13  
+
   764   3            {
   765   4              IPM_Mid_Line[i] = IPM_R_Edge[i] >> 1;
-C251 COMPILER V5.60.0,  IPM                                                                06/12/26  04:50:23  PAGE 13  
-
   766   4            }
   767   3          }
   768   2          
@@ -837,7 +839,7 @@ stmt  level    source
 Module Information          Static   Overlayable
 ------------------------------------------------
   code size            =    ------     ------
-  ecode size           =      4586     ------
+  ecode size           =      4597     ------
   data size            =    ------     ------
   idata size           =    ------     ------
   pdata size           =    ------     ------
@@ -855,4 +857,4 @@ Module Information          Static   Overlayable
 End of Module Information.
 
 
-C251 COMPILATION COMPLETE.  5 WARNING(S),  0 ERROR(S)
+C251 COMPILATION COMPLETE.  6 WARNING(S),  0 ERROR(S)

@@ -1,4 +1,4 @@
-C251 COMPILER V5.60.0,  main                                                               06/12/26  04:51:26  PAGE 1   
+C251 COMPILER V5.60.0,  main                                                               06/12/26  17:37:00  PAGE 1   
 
 
 C251 COMPILER V5.60.0, COMPILATION OF MODULE main
@@ -66,7 +66,7 @@ stmt  level    source
    50          * 欢迎各位使用并传播本程序 但修改内容时必须保留逐飞科技的版权声明（即本
              -声明）
    51          *
-C251 COMPILER V5.60.0,  main                                                               06/12/26  04:51:26  PAGE 2   
+C251 COMPILER V5.60.0,  main                                                               06/12/26  17:37:00  PAGE 2   
 
    52          * 文件名称          
    53          * 公司名称          成都逐飞科技有限公司
@@ -134,7 +134,7 @@ stmt  level    source
   114   2        } 
   115   1      }
   116          
-C251 COMPILER V5.60.0,  main                                                               06/12/26  04:51:26  PAGE 3   
+C251 COMPILER V5.60.0,  main                                                               06/12/26  17:37:00  PAGE 3   
 
   117          
   118          void main(void)
@@ -202,7 +202,7 @@ stmt  level    source
   180   6                  Image1[j][i] = BLACK;
   181   6                }
   182   5              }
-C251 COMPILER V5.60.0,  main                                                               06/12/26  04:51:26  PAGE 4   
+C251 COMPILER V5.60.0,  main                                                               06/12/26  17:37:00  PAGE 4   
 
   183   4      
   184   4            }

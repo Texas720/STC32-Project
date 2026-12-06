@@ -12,7 +12,9 @@ void IPM_Cross_Element_Handling(void);
 
 
 /*================以下为内部函数============*/
-uint8 IPM_Cross_State_ABExist_Action(void) ;
-void IPM_Cross_State_Normal_Action(void);
-uint8 IPM_Cross_State_OnlyA_Action(void);
+uint8 IPM_Cross_State_ABExist_Action() ;
+void IPM_Cross_State_Normal_Action();
+uint8 IPM_Cross_State_OnlyA_Action();
+uint8 IPM_Cross_State_OnlyB_Action();
+uint8 IPM_Cross_State_ABLost_Action();    
 #endif
